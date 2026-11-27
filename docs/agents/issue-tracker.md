@@ -1,7 +1,6 @@
 # Issue tracker: GitHub
 
-> Not active yet: this project is not a git repository and has no GitHub remote (as of 2026-11-28).
-> Until it is pushed to GitHub, `gh` commands will fail. Say so and stop, rather than falling back to another tracker.
+The repository is `clarel-gtech/adrobotics-website` on GitHub.
 
 Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
