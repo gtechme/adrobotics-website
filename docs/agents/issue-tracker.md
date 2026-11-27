@@ -1,6 +1,6 @@
 # Issue tracker: GitHub
 
-The repository is `clarel-gtech/adrobotics-website` on GitHub.
+The repository is `gtechme/adrobotics-website` on GitHub.
 
 Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 

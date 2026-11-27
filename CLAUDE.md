@@ -76,10 +76,12 @@ pnpm 11 reads build approvals from `pnpm-workspace.yaml` (`allowBuilds`), not fr
 - **Database:** Turso (hosted SQLite, from the Vercel Marketplace), through `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, which Vercel sets on the project. Same `@payloadcms/db-sqlite` adapter as development; with those variables set, automatic schema updates are off and the structure changes only through the migrations in `src/migrations`.
 - **Never put the Turso values in a local `.env`.** To run something against production, pass them for that one command only.
 - **Changing the schema:** make the change, test it locally (the dev database updates itself, with the caveat under "Schema changes on SQLite"), then `pnpm migrate:create <name>` and commit the new files in `src/migrations`. The deploy applies them.
-- **Deploy command:** `pnpm ci` (set it as the Build Command on Vercel). It runs the pending migrations, regenerates the admin import map, then builds.
+- **Deploy command:** `pnpm ci`, set in `vercel.json`. It runs the pending migrations, regenerates the admin import map, then builds.
+- **Region:** `vercel.json` runs the site's functions in Mumbai (`bom1`), next to the Turso database (`aws-ap-south-1`). With the default region (Washington) every database call crossed the globe and pages took 3.5 to 4.5 seconds to respond. Keep the two together if either moves.
+- **Live address:** https://adrobotics.gtechme.info
 - **Uploads:** `@payloadcms/storage-vercel-blob`, switched on only when `BLOB_READ_WRITE_TOKEN` is set (connect a Vercel Blob store to the project). Locally uploads stay in `./media`. Files are uploaded from the browser straight to Blob because videos exceed Vercel's 4.5 MB request limit.
 - **Production content** was loaded on 2026-11-28 by running `pnpm seed` once with the Turso and Blob variables set for that command (and the local `media/` folder moved aside, so filenames did not get a `-1` suffix). The seed refuses to run again while content exists.
-- **Still to do for go-live:** import the GitHub repository (`clarel-gtech/adrobotics-website`) into the Vercel project and deploy it, set `PAYLOAD_SECRET`, `SITE_URL` and the `GRAPH_*` / `MAIL_FROM` variables on Vercel, create the first admin user on the live site, and replace the contact form's in-memory rate limit, which does not hold across serverless instances.
+- **Still to do for go-live:** import the GitHub repository (`gtechme/adrobotics-website`) into the Vercel project and deploy it, set `PAYLOAD_SECRET`, `SITE_URL` and the `GRAPH_*` / `MAIL_FROM` variables on Vercel, create the first admin user on the live site, and replace the contact form's in-memory rate limit, which does not hold across serverless instances.
 
 ### Admin branding
 
@@ -145,7 +147,7 @@ After changing anything in `public/assets`, bump `V` in `src/components/Document
 
 ### Issue tracker
 
-Issues and PRDs live in this repo's GitHub Issues (`clarel-gtech/adrobotics-website`), via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues and PRDs live in this repo's GitHub Issues (`gtechme/adrobotics-website`), via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
