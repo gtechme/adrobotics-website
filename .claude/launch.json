@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "adr-payload",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": ["-c", "PATH=/opt/homebrew/opt/node@22/bin:$PATH exec pnpm dev -p 4390"],
+      "port": 4390
+    },
+    {
+      "name": "adr-static-reference",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4391", "--bind", "127.0.0.1"],
+      "port": 4391
+    }
+  ]
+}

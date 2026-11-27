@@ -1,0 +1,45 @@
+import type { CollectionConfig } from 'payload'
+import { headline } from '../fields/headline'
+
+/** The full-screen solutions on the home page, one per industry. Pages choose and order them in their Solutions section. */
+export const Solutions: CollectionConfig = {
+  slug: 'solutions',
+  orderable: true,
+  access: { read: () => true },
+  admin: {
+    hideAPIURL: true,
+    group: 'Content',
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'slug'],
+    description: 'One full-screen panel per industry. Which ones appear on the home page, and in what order, is set in Pages → Home → Solutions.',
+  },
+  fields: [
+    {
+      // unnamed tabs: they only group the fields in the admin, the stored data keeps its shape
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Text',
+          fields: [
+            { name: 'name', type: 'text', label: 'Industry name', required: true, admin: { description: 'For example Security. Shown in the small list at the side of the panel and read out by screen readers.' } },
+            headline({ label: 'Headline' }),
+            { name: 'description', type: 'textarea', label: 'Text', required: true },
+          ],
+        },
+        {
+          label: 'Photo and video',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'still', type: 'upload', relationTo: 'media', label: 'Photo', required: true, admin: { width: '50%', description: 'Shown first, filling the screen, before the video fades in.' } },
+                { name: 'film', type: 'upload', relationTo: 'media', label: 'Video', admin: { width: '50%', description: 'Optional. A short silent loop of about 8 to 10 seconds.' } },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    { name: 'slug', type: 'text', label: 'Link name', required: true, unique: true, index: true, admin: { position: 'sidebar', description: 'Used in links: "security" makes /#security jump to this solution. Lowercase, hyphens for spaces. Changing it breaks existing links, including the footer.' } },
+  ],
+}

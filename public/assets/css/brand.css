@@ -1,0 +1,279 @@
+/* AD Robotics brand layer on top of v6 (Brand Guidelines, Nov 2026)
+   Only what the brand round changes: Inter as the primary face, PP Eiko Thin upright for highlight words,
+   the hand-drawn highlight elements from slide 119, the menu mark and the logo construction loader.
+   Everything else (layout, sizes, colours, copy) is v6. */
+:root{--ease-hand:cubic-bezier(.65,0,.35,1)}
+
+/* ---------- graphic highlight elements (slide 119): hand-drawn annotation on a selected word ---------- */
+.hl-host{position:relative}
+[data-hl]{position:relative;display:inline-block;white-space:nowrap}
+.hl-svg{position:absolute;overflow:visible;pointer-events:none;z-index:2}
+.hl-stroke path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.hl-fill path{fill:currentColor;stroke:none}
+
+/* ---------- menu: the item you click is marked with the guideline underline (slide 119), nothing on hover or scroll ---------- */
+.nav-links a::after{left:-4px;right:-4px;width:auto;height:13px;margin:0;bottom:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='632.3 673.8 298.6 51.1' preserveAspectRatio='none'%3E%3Cpath fill='%2386AAC3' d='M 636.67 721.88 C 651.42 716.22 666.38 711.10 681.50 706.54 C 696.63 701.98 711.92 697.98 727.34 694.55 C 742.76 691.11 758.31 688.24 773.94 685.93 C 789.70 683.61 805.55 681.89 821.44 680.75 C 837.19 679.61 852.99 679.06 868.79 679.09 C 870.75 679.09 872.70 679.11 874.66 679.13 C 874.55 678.39 874.46 677.66 874.35 676.92 C 852.14 680.63 829.92 684.34 807.71 688.05 C 785.5 691.76 763.28 695.47 741.06 699.18 C 728.60 701.26 716.14 703.34 703.68 705.42 C 702.25 705.66 702.87 707.82 704.28 707.59 C 733.07 703.01 761.99 699.28 791 696.43 C 819.94 693.58 848.97 691.60 878.03 690.49 C 894.29 689.87 910.55 689.52 926.82 689.44 C 928.27 689.43 928.27 687.18 926.82 687.19 C 897.57 687.33 868.33 688.35 839.14 690.25 C 810.12 692.14 781.16 694.89 752.30 698.51 C 736.05 700.54 719.85 702.85 703.68 705.42 C 703.88 706.14 704.08 706.87 704.28 707.59 C 726.5 703.88 748.71 700.17 770.92 696.46 C 793.14 692.75 815.36 689.04 837.57 685.33 C 850.03 683.25 862.49 681.17 874.95 679.09 C 876.23 678.87 875.89 676.89 874.66 676.88 C 858.78 676.71 842.90 677.11 827.05 678.11 C 811.26 679.11 795.51 680.69 779.84 682.84 C 764.11 685 748.46 687.73 732.93 691.03 C 717.41 694.33 702.00 698.21 686.75 702.64 C 671.51 707.08 656.43 712.08 641.56 717.63 C 639.73 718.32 637.90 719.01 636.08 719.71 C 634.74 720.22 635.32 722.40 636.67 721.88 '/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;opacity:1;transform:none;clip-path:inset(0 100% 0 0);transition:clip-path .7s var(--ease)}
+.nav-links a:hover::after,.nav-links a[aria-current="true"]::after{opacity:1;transform:none;clip-path:inset(0 100% 0 0)}
+.nav-links a.is-picked::after{opacity:1;transform:none;clip-path:inset(0 0 0 0)}
+
+/* ---------- loader: logo construction (slide 143) and opening through the emblem (slide 144) ---------- */
+#ldr .ld-svg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2}
+#ldr.on-blue .lb-f{fill:#000;transition:fill .35s}
+#ldr.on-blue #ldImg{filter:invert(1)}
+#ldr.on-blue .lb-o{stroke:#000}
+#ldr .lb-o{fill:none;stroke:#FFFEFA;stroke-width:3;stroke-linejoin:round}
+#ldr .lb-f{fill:#FFFEFA;opacity:0}
+#ldr .lb-dot,#ldr .lb-cur{fill:#FFFEFA}
+#ldr .lb-line{stroke:#FFFEFA;stroke-width:6;stroke-linecap:round}
+#ldr .ld-foot,#ldr .ld-line{z-index:3}
+
+/* full stop after a headline set in Sky Blue, as in the brand headline examples */
+.dot{color:#86AAC3 !important}
+
+/* ---------- body copy (slide 110, web typeface): Inter Light, at a comfortable reading size ---------- */
+@media (min-width:901px){
+  .hero2 .side p,.ab-lede{font-size:20px !important;line-height:1.5}
+  .nh-p,.ct-intro p{font-size:19px;line-height:1.55}
+  .cp-d,.faq-a p{font-size:18px;line-height:1.55}
+  .nw-x{font-size:17px;line-height:1.5}
+  .pc2-text{font-size:16px;line-height:1.5}
+  .ft3-links a{font-size:18px}
+  .fld input,.fld select,.fld textarea{font-size:17px}
+  .fld>span,.ccx-feed figcaption{font-size:12px}
+  .ct-consent span{font-size:15px !important}
+  .nav-links a{font-size:13px}
+  .sq-lb{font-size:14px !important}
+}
+@media (max-width:900px){
+  .hero2 .side p,.ab-lede,.nh-p,.ct-intro p,.cp-d,.faq-a p{font-size:17px;line-height:1.5}
+  .nw-x,.pc2-text{font-size:16px}
+}
+
+/* Autonomy at work: every line of copy on one line */
+.sv-intro .nh-h,.sv-intro .nh-p,.sv-name,.sv-line{white-space:nowrap}
+/* no numbers on the solution banners */
+.sv-num{display:none !important}
+.sv-index li::before{content:none !important}
+.sv-intro .nh-p{max-width:none}
+.sv-line{max-width:none !important}
+@media (max-width:700px){.sv-line,.sv-intro .nh-p{white-space:normal}}
+
+/* menu box only over imagery; none on the plain black background */
+.nav-plain .is-scrolled .nav-links,.nav-plain .nav-links,html.nav-plain .is-scrolled .nav-links{background:transparent !important;border-color:transparent !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+
+/* contact: minimal form, name and company email only */
+.ct-form.ct-min{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.ct-form.ct-min .ct-foot{grid-column:1/-1}
+@media (max-width:900px){.ct-form.ct-min{grid-template-columns:minmax(0,1fr)}}
+/* contact: head office sits above the two fields, with a rule beneath it */
+.ct-form.ct-min{align-self:start;row-gap:18px}
+.ct-form .ct-office{grid-column:1/-1;margin:0 0 22px;padding-bottom:22px;border-bottom:1px solid rgba(255,254,250,.14)}
+.ct-form .ct-office div{padding-top:0;border-top:0}
+
+/* PP Eiko Thin in headlines: open spacing so the hairline reads as thin, as in the brand headline example ("to human.") */
+.hl .eiko,.nh-h .eiko,.cp-h .eiko,.ft3-h .eiko,.ab-intro-copy .eiko{letter-spacing:0 !important;font-size:1.06em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#ldr .lb-u{fill:none;stroke:#86AAC3;stroke-width:3.2;stroke-linecap:round}
+#ldr .lb-e{fill:none;stroke:#86AAC3;stroke-width:2;stroke-linecap:round}
+
+/* loader: no oversized logo before the script sizes it; the lift runs on the compositor */
+#ldr{will-change:transform}
+/* the loader is skipped when the visitor comes from another page of the site (set in PageView.tsx before first paint) */
+html.ld-skip #ldr{display:none}
+#ldr:not(.ld-go) .ld-svg{visibility:hidden}
+
+/* ---------- Website Copy V1 (27 Nov) ---------- */
+/* hero: the subheading sits on two lines and the two buttons share one width and height, aligned to the text column */
+#para{text-wrap:balance}
+.hero2 .ctas{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.hero2 .ctas .sq{width:100%}
+.hero2 .ctas .sq-lb{flex:1;justify-content:center;gap:12px;height:48px;padding:0 14px}
+@media (max-width:900px){.hero2 .side #para{font-size:16px !important}.hero2 .ctas{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:901px){
+  :root{--heroCol:clamp(420px,32.6vw,470px);--heroP:clamp(17px,1.39vw,20px)}
+  .hero2 .content{grid-template-columns:minmax(0,1fr) var(--heroCol);gap:32px}
+  .hero2 .side #para{font-size:var(--heroP) !important;line-height:1.5}
+  /* Solutions intro: same column and size as the hero subheading */
+  .sv-intro{grid-template-columns:minmax(0,1fr) var(--heroCol) !important;gap:24px 32px !important}
+  .sv-intro .nh-p{justify-self:start !important;font-size:var(--heroP) !important;line-height:1.5 !important}
+}
+/* Solutions: tagline, description and a named button on every banner */
+.sv-desc{margin:16px 0 0;max-width:46ch;font-size:clamp(16px,1.2vw,18px);line-height:1.55;color:rgba(255,254,250,.8);text-wrap:pretty}
+.sv-cta{margin-top:26px}
+.sv-cta .sq-lb{height:48px}
+.sv-body > :nth-child(4){transition-delay:.24s}.sv-body > :nth-child(5){transition-delay:.32s}.sv-body > :nth-child(6){transition-delay:.4s}
+@media (max-width:900px){.sv-desc{font-size:16px;max-width:none}.sv-cta{margin-top:20px}}
+/* Products: heading and intro */
+.cp2 .cp-h{max-width:10em}
+.cp-intro{margin:34px 0 0;max-width:36ch;font-size:18px;line-height:1.55;color:rgba(255,254,250,.72)}
+@media (max-width:900px){.cp-intro{font-size:16px;margin:14px 0 18px}}
+/* full stop straight after an Eiko highlight (the mark's box adds side room) */
+.hl-stop{margin-left:-.16em}
+/* Solutions banners: the tagline is the headline (the industry name is already in the list on the side) */
+.sv-name .eiko{letter-spacing:0 !important;font-size:1.06em;-webkit-font-smoothing:antialiased}
+.sv-body{max-width:none !important}
+.sv-name + .sv-desc{margin-top:22px}
+@media (max-width:700px){.sv-name{white-space:normal}}
+@media (max-width:700px){.sv-cta{display:flex;width:100%}.sv-cta .sq-lb{flex:1;min-width:0;justify-content:space-between;gap:10px;padding:0 14px;font-size:11.5px !important;letter-spacing:.03em}}
+/* body copy across the site at the hero subheading size (27 Nov): 20px on wide screens, easing to 17px, and 16px on mobile */
+:root{--bodyP:clamp(17px,1.39vw,20px)}
+@media (max-width:900px){:root{--bodyP:16px}}
+.sv-desc,.cp-intro,.cp2 .cp-d,.cp-d,.nw-x,.pc2-text,.ct-intro p,.faq-a p,.ab-lede,.nh-p,.hero2 .side #para{font-size:var(--bodyP) !important;line-height:1.5 !important}
+.cp-d,.cp-intro,.sv-desc{max-width:40ch}
+.cp2 .cp-it.on .cp-d{max-height:160px}
+/* Products (copy V1): longer tab text, and the line beneath each robot name, shown as the card opens */
+.cp2 .cp-it.on .cp-d{max-height:240px}
+.cp-d{max-width:42ch}
+.prod-info .prod-desc{margin:0;max-width:34ch;font-size:var(--bodyP);line-height:1.5;color:rgba(255,254,250,.84);white-space:normal}
+@media (hover:none),(max-width:900px){.prod .prod-info{max-height:none;opacity:1;margin-top:12px}}
+.cc-card .cc-st{white-space:nowrap}
+@media (max-width:900px){.cp2 .cp-stage .cp-cc{position:relative;inset:auto;height:auto;min-height:0;aspect-ratio:5/4}}
+/* robot names: "Delivery Bot" may break onto two lines when its card is narrow */
+.cp-robots .prod-name{font-size:clamp(26px,2.2vw,40px);white-space:normal;line-height:1}
+/* control-room notes: a note with only a headline or a routing line sits evenly */
+.cp-anoms li b:last-child{margin-bottom:0}
+.cp-anoms li b + time{margin-top:4px}
+/* ---------- Website Copy V1 · section 4 (News, Social, Contact, closing, footer) ---------- */
+.ct-intro .ct-sub{margin:28px 0 0;max-width:none;font-size:clamp(22px,1.9vw,30px) !important;line-height:1.25 !important;letter-spacing:-.02em;color:#FFFEFA}
+.ct-intro .ct-sub + p{margin-top:16px}
+.ct-form{align-self:start;row-gap:18px}
+.soc-head .nh-p{justify-self:start;text-align:left;margin:20px 0 0;max-width:44ch}
+.soc-links{display:flex;flex-wrap:wrap;gap:10px 28px;margin:24px 0 0}
+.soc-links a{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:rgba(255,254,250,.8);padding-bottom:4px;border-bottom:1px solid rgba(255,254,250,.22);transition:color .3s,border-color .3s}
+.soc-links a:hover{color:#FFFEFA;border-color:#86AAC3}
+/* one body size everywhere (27 Nov): every intro, subheading and description at the hero subheading size; short intros balanced over two lines */
+.ct-intro .ct-sub,.ct-intro p,.soc-head .nh-p,.nw-aside .nh-p,.sv-intro .nh-p,.ab-lede,.prod-info .prod-desc{font-size:var(--bodyP) !important;line-height:1.5 !important;letter-spacing:0}
+.ct-intro .ct-sub{color:#FFFEFA;margin-top:24px}
+.soc-head .nh-p,.nw-aside .nh-p,.cp-intro,.ct-intro p,.sv-intro .nh-p{text-wrap:balance}
+/* Follow us: intro on the right, in the same column as "Autonomy at work" and the hero subheading */
+@media (min-width:901px){
+  .soc-head{grid-template-columns:minmax(0,1fr) var(--heroCol) !important;gap:24px 32px !important;align-items:end}
+  .soc-head .nh-p{justify-self:start !important;text-align:left !important;margin:0 !important}
+}
+/* News: intro and button on the right, in the same column as "Autonomy at work" and the hero subheading */
+@media (min-width:901px){
+  .nw .nw-head{grid-template-columns:minmax(0,1fr) var(--heroCol) !important;gap:24px 32px !important;align-items:end}
+  .nw .nw-aside{justify-self:stretch !important;align-self:end !important}
+  .nw .nw-aside .nh-p{margin:0;max-width:none}
+}
+/* ---------- About (copy V1, section 5) ---------- */
+/* intro: headline on the left, intro and buttons in the same right-hand column as the home page */
+@media (min-width:901px){
+  .ab-intro-grid.ab-intro-v1{grid-template-columns:minmax(0,1fr) var(--heroCol);align-items:end;gap:32px}
+}
+.ab-intro-v1 .ab-intro-side{display:grid;gap:28px;justify-items:start}
+.ab-intro-v1 .ab-lede{margin:0;text-wrap:balance}
+.ab-intro-v1 .ab-ctas,.ab-team .ab-ctas{margin-top:0}
+/* text sections: heading on the left, copy on the right */
+.ab-txt{padding-top:calc(var(--sec-y) * .6);padding-bottom:calc(var(--sec-y) * .6);background:#000}
+.ab-txt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:32px 64px;align-items:start;padding-top:40px;border-top:1px solid rgba(255,254,250,.12)}
+.ab-txt-grid .nh-h{margin:0}
+.ab-txt-body{display:grid;gap:20px}
+.ab-txt-body p,.ab-people-copy p{margin:0;max-width:62ch;font-size:var(--bodyP);line-height:1.5;color:rgba(255,254,250,.8);text-wrap:pretty}
+.ab-team .ab-txt-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}
+.ab-people-copy{display:grid;gap:24px;justify-items:start}
+.ab-people-copy p{max-width:40ch}
+.ab-slide figcaption{bottom:24px}
+.ab-slide .ab-role{font-size:12px}
+@media (max-width:900px){.ab-txt-grid,.ab-team .ab-txt-grid{grid-template-columns:minmax(0,1fr);gap:20px}.ab-txt{padding-top:40px;padding-bottom:40px}}
+/* About intro set like the home hero: two lines at the hero size, the second in PP Eiko with the Raw Amber underline;
+   intro balanced over the right-hand column and two equal buttons */
+.ab-intro-copy .ab-h1{font-size:clamp(36px,6.6vw,110px) !important;line-height:.98 !important;letter-spacing:-.045em}
+.ab-h1 .ab-ln{display:block;white-space:nowrap}
+.ab-intro-v1 .ab-intro-side{justify-items:stretch;padding-bottom:.6vw}
+.ab-intro-v1 .ab-ctas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ab-intro-v1 .ab-ctas .sq{width:100%}
+.ab-intro-v1 .ab-ctas .sq-lb{flex:1;justify-content:center;gap:12px;height:48px;padding:0 14px}
+@media (max-width:900px){.ab-intro-v1 .ab-ctas{grid-template-columns:minmax(0,1fr)}.ab-h1 .ab-ln{white-space:normal}}
+/* About text sections: the copy fills the right-hand column to the page margin, its first line level with the heading */
+@media (min-width:901px){
+  .ab-txt-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+  .ab-txt-body p{max-width:none}
+  .ab-txt-body{padding-top:.9vw}
+}
+/* What we do: heading and copy on the left, Vision and Mission stacked on the right */
+.ab-do .ab-txt-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) !important;gap:32px 64px}
+.ab-do-copy{display:grid;gap:28px;align-content:start}
+.ab-do .ab-txt-body{padding-top:0}
+.ab-do .ab-txt-body p{max-width:58ch}
+.about .ab-do .ab-vm{grid-template-columns:minmax(0,1fr);gap:16px;margin:0}
+@media (max-width:900px){.ab-do .ab-txt-grid{grid-template-columns:minmax(0,1fr) !important}}
+/* job board link (About: people section; Contact: careers block) */
+.jb-link{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:#FFFEFA;padding-bottom:6px;border-bottom:1px solid rgba(255,254,250,.3);transition:border-color .3s,color .3s}
+.jb-link svg{width:12px;height:12px;transition:transform .3s var(--ease)}
+.jb-link:hover{border-color:#86AAC3;color:#86AAC3}.jb-link:hover svg{transform:translate(2px,-2px)}
+.ct-careers{display:grid;gap:12px;justify-items:start;margin-top:40px;padding-top:24px;border-top:1px solid rgba(255,254,250,.14);max-width:34ch}
+.ct-careers-lb{font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,254,250,.55)}
+/* Careers card (About and Contact): label, short headline, one line, and the job board button */
+.jb-sec{padding-top:calc(var(--sec-y) * .4);padding-bottom:calc(var(--sec-y) * .4);background:#000}
+.jb-wrap{margin-top:clamp(56px,8vh,96px)}
+.jb-card{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 48px;flex-wrap:wrap;padding:clamp(28px,3vw,44px);border:1px solid rgba(255,254,250,.1);border-radius:12px;background:#141112}
+.jb-copy{display:grid;gap:14px;justify-items:start}
+.jb-lb{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#86AAC3}
+.jb-h{margin:0;font-weight:300;font-size:clamp(34px,3.4vw,56px);line-height:1.02;letter-spacing:-.045em;color:#FFFEFA}
+.jb-h .eiko{letter-spacing:0 !important;font-size:1.06em}
+.jb-copy p{margin:0;font-size:var(--bodyP);line-height:1.5;color:rgba(255,254,250,.8)}
+.jb-btn .sq-lb{height:48px;gap:12px}
+.jb-btn svg{width:12px;height:12px}
+@media (max-width:700px){.jb-card{align-items:flex-start}.jb-btn{width:100%}.jb-btn .sq-lb{flex:1;justify-content:space-between}}
+/* Careers card: line and button on the right, in the same column as the News intro */
+.jb-card{--jbPad:clamp(28px,3vw,44px);padding:var(--jbPad);display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.jb-side{display:grid;gap:22px;justify-items:start}
+.jb-side p{margin:0;font-size:var(--bodyP);line-height:1.5;color:rgba(255,254,250,.8)}
+@media (min-width:901px){.jb-card{grid-template-columns:minmax(0,1fr) calc(var(--heroCol) - var(--jbPad));align-items:end;column-gap:32px}}
+/* Hero headlines on small laptops (901px to about 1300px): the right-hand column stops shrinking at 420px while the
+   headline keeps scaling with the window, so the Eiko line ran into the column. Cap the headline at the size whose
+   longest line fits the left column (6.92em on Home, 8.53em on About), keeping the 32px column gap. The cap is measured
+   from the grid itself (container units), so it holds with or without a visible scrollbar. Wider screens are unchanged. */
+@media (min-width:901px){
+  .hero2 .content,.ab-intro-grid.ab-intro-v1{container-type:inline-size}
+  .hero2 .hl{font-size:min(clamp(52px,8.4vw,140px),calc((100cqw - var(--heroCol) - 32px) / 6.92))}
+  .ab-intro-v1 .ab-intro-copy .ab-h1{font-size:min(clamp(36px,6.6vw,110px),calc((100cqw - var(--heroCol) - 32px) / 8.53)) !important}
+}
+/* Products tabs: no box around a tab when it takes keyboard focus (it showed after using the arrow keys on a tab).
+   Keyboard focus is shown on the tab's own top line and title instead, in Sky Blue. */
+.cp2 .cp-it > button:focus-visible{outline:none}
+.cp2 .cp-it > button:focus-visible .cp-t{color:#86AAC3}
+.cp2 .cp-it:has(> button:focus-visible)::before{background:#86AAC3;transform:scaleX(1)}
+/* Careers (About): two columns, set like the other About sections (rule on top, section heading size).
+   Left: the title with a photo under it.
+   Right: the Greenhouse job listing. It is Greenhouse's own page in an iframe, so its colours are set in Greenhouse, not here. */
+.ab-jobs .ab-jobs-fig{aspect-ratio:16 / 10}
+/* desktop: the title sits on its own line; the photo and the listing start level beneath it, and the photo stays in view */
+@media (min-width:901px){
+  .ab-jobs .ab-txt-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"title ." "photo list";align-items:start;gap:28px 64px}
+  .ab-jobs .nh-h{grid-area:title}
+  .ab-jobs .ab-jobs-fig{grid-area:photo;position:sticky;top:calc(var(--navH) + 24px);aspect-ratio:auto;height:min(60vh,640px)}
+  .ab-jobs .jb-embed{grid-area:list}
+}
+.jb-embed{min-height:320px;border-radius:12px;overflow:hidden;background:#fff}
+.jb-embed iframe{display:block;width:100%;border:0}
+.jb-fallback{display:block;padding:28px;font-size:var(--bodyP);color:#141112;text-decoration:underline;text-underline-offset:3px}
+/* FAQ questions: no box on keyboard focus (same as the Products tabs); the focused question turns Sky Blue instead */
+.faq-it summary:focus-visible{outline:none;color:#86AAC3}
+/* About text sections with a photo ("Services, not hardware", "From Abu Dhabi"): heading and copy stacked in one column,
+   the photo in the other, framed like the engineers' reel. The second section is mirrored so the photos alternate sides. */
+.ab-pic-copy{display:grid;gap:24px;align-content:center}
+.ab-fig{margin:0;aspect-ratio:16 / 10;overflow:hidden;border-radius:12px;border:1px solid rgba(255,254,250,.08);background:#141112}
+.ab-fig img{display:block;width:100%;height:100%;object-fit:cover}
+@media (min-width:901px){
+  .ab-pic .ab-txt-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:32px 64px}
+  .ab-pic--flip .ab-txt-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .ab-pic--flip .ab-fig{order:-1}
+  .ab-pic .ab-txt-body{padding-top:0}
+  .ab-pic .ab-txt-body p{max-width:46ch}
+}
+/* FAQ: while an answer is closing (it stays open until the move ends) its plus sign already turns back */
+.faq-it.is-closing summary i::after{transform:rotate(90deg)}
+/* job listing: while the page is scrolling, wheel turns pass through the embedded listing to the page (site.js) */
+.jb-embed.is-scrolling iframe{pointer-events:none}
+
+/* ---------- contact form: the success message in Sage (a lighter tint for small text on black, as the error uses a lighter Raw Amber) ---------- */
+.ct-status.ok{color:#A9BA7E}
+
+/* ---------- the admin's live preview (html.in-preview): it reloads as the editor types, so nothing animates in ---------- */
+.in-preview [data-rv], .in-preview [data-rv] > *{transition:none !important}
+.in-preview.js-rv [data-rv]:not(.is-in){opacity:1 !important;transform:none !important}
+.in-preview.js-rv [data-rv="open"]:not(.is-in), .in-preview.js-rv [data-rv="unveil"]:not(.is-in){clip-path:inset(0 0 0 0 round 12px) !important}
+.in-preview.js-rv [data-rv]:not(.is-in) > video, .in-preview.js-rv [data-rv]:not(.is-in) > img{scale:1 !important}
+.in-preview.js-rv [data-rv="unveil"]:not(.is-in) > .ab-soon{opacity:1 !important}
+.in-preview .hero2, .in-preview .hero2 *{animation:none !important}

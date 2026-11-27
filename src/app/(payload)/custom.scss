@@ -1,0 +1,62 @@
+/* AD Robotics branding for the admin (the site's own styles are in public/assets/css).
+   Brand Guidelines colours: Ink #000000, Graphite #141112, Cloud White #FFFEFA, Sky Blue #86AAC3,
+   Sage #87995E, Raw Amber #D68649. Typeface: Inter (self-hosted with the site). The admin is always dark. */
+
+@font-face { font-family: 'Inter'; font-weight: 300; font-style: normal; font-display: swap; src: url('/assets/fonts/Inter-Light.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url('/assets/fonts/Inter-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500 700; font-style: normal; font-display: swap; src: url('/assets/fonts/Inter-Medium.woff2') format('woff2'); }
+
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --adr-ink: #000000;
+  --adr-graphite: #141112;
+  --adr-cloud: #fffefa;
+  --adr-sky: #86aac3;
+  --adr-sage: #87995e;
+  --adr-amber: #d68649;
+}
+
+html[data-theme='dark'] {
+  /* surfaces: Ink for the page, Graphite and a few steps up from it for panels, fields and borders */
+  --theme-bg: var(--adr-ink);
+  --theme-input-bg: var(--adr-graphite);
+  --theme-text: var(--adr-cloud);
+  --theme-elevation-0: #000000;
+  --theme-elevation-50: #141112;
+  --theme-elevation-100: #1d1a1b;
+  --theme-elevation-150: #272324;
+  --theme-elevation-200: #322d2e;
+  --theme-elevation-250: #3d3839;
+  --theme-elevation-1000: var(--adr-cloud);
+
+  /* Sky Blue for "success" accents (saved, selected); Raw Amber tints for warnings stay Payload's own */
+  --theme-success-500: var(--adr-sky);
+  --theme-success-400: #9dbbd0;
+  --theme-success-600: #6f95b0;
+}
+
+/* links and the item you are on in the menu: Sky Blue */
+a { text-decoration-color: color-mix(in srgb, var(--adr-sky) 60%, transparent); }
+.nav__link.active, .nav__link:hover, .nav__link:focus-visible { color: var(--adr-sky); }
+.nav__link-indicator { background: var(--adr-sky); }
+
+/* the main button (Save, Create, Login): Sky Blue with Ink text, as on the site's accent */
+.btn--style-primary {
+  --bg-color: var(--adr-sky);
+  --color: var(--adr-ink);
+  --hover-bg: #9dbbd0;
+  --hover-color: var(--adr-ink);
+  background-color: var(--adr-sky);
+  color: var(--adr-ink);
+}
+.btn--style-primary:hover:not(.btn--disabled) { background-color: #9dbbd0; color: var(--adr-ink); }
+.btn--style-primary.btn--disabled { opacity: 0.45; }
+
+/* keyboard focus: Sky Blue */
+:focus-visible { outline-color: var(--adr-sky); }
+
+/* tabs inside forms: the open tab is underlined in Sky Blue */
+.tabs-field__tab-button--active::after { background: var(--adr-sky) !important; opacity: 1; }
+
+/* the sign-in screens: the logo sits a little above the form */
+.template-minimal .login__brand, .template-minimal__wrap .login__brand { margin-bottom: 40px; }
