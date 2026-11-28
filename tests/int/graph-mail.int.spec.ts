@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { graphConfig, graphMessage, sendWithGraph } from '@/email/graph'
+import { createVerify, generateKeyPairSync } from 'crypto'
+import { clientAssertion, graphConfig, graphMessage, sendWithGraph, type GraphConfig } from '@/email/graph'
 
-const config = { tenantId: 'tenant-1', clientId: 'client-1', clientSecret: 'secret-1', from: 'website@example.com', fromName: 'Site' }
+const config: GraphConfig = { tenantId: 'tenant-1', clientId: 'client-1', from: 'website@example.com', fromName: 'Site', auth: { kind: 'secret', clientSecret: 'secret-1' } }
 const message = { to: ['a@example.com', 'b@example.com'], replyTo: 'visitor@company.com', subject: 'New website enquiry: Jane', text: 'plain', html: '<p>html</p>' }
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -12,7 +13,50 @@ describe('Microsoft Graph mail', () => {
   it('is off until every required value is set', () => {
     expect(graphConfig({} as NodeJS.ProcessEnv)).toBeNull()
     expect(graphConfig({ GRAPH_TENANT_ID: 't', GRAPH_CLIENT_ID: 'c', GRAPH_CLIENT_SECRET: 's' } as unknown as NodeJS.ProcessEnv)).toBeNull()
-    expect(graphConfig({ GRAPH_TENANT_ID: 't', GRAPH_CLIENT_ID: 'c', GRAPH_CLIENT_SECRET: 's', MAIL_FROM: 'f@x.com' } as unknown as NodeJS.ProcessEnv)).toMatchObject({ from: 'f@x.com' })
+    expect(graphConfig({ GRAPH_TENANT_ID: 't', GRAPH_CLIENT_ID: 'c', GRAPH_CLIENT_SECRET: 's', MAIL_FROM: 'f@x.com' } as unknown as NodeJS.ProcessEnv)).toMatchObject({ from: 'f@x.com', auth: { kind: 'secret' } })
+    // app and mailbox but no way of authenticating
+    expect(graphConfig({ GRAPH_TENANT_ID: 't', GRAPH_CLIENT_ID: 'c', MAIL_FROM: 'f@x.com' } as unknown as NodeJS.ProcessEnv)).toBeNull()
+  })
+
+  it('prefers the certificate when both a certificate and a secret are set', () => {
+    const c = graphConfig({
+      GRAPH_TENANT_ID: 't', GRAPH_CLIENT_ID: 'c', MAIL_FROM: 'f@x.com', GRAPH_CLIENT_SECRET: 's',
+      GRAPH_CERT_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----',
+      GRAPH_CERT_THUMBPRINT: 'AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD',
+    } as unknown as NodeJS.ProcessEnv)
+    expect(c?.auth).toEqual({ kind: 'certificate', privateKey: '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----', thumbprint: 'aabbccddeeff00112233445566778899aabbccdd' })
+  })
+
+  it('signs in with a certificate: a signed assertion, and no secret in the request', async () => {
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+    const thumbprint = '00112233445566778899aabbccddeeff00112233'
+    const cert: GraphConfig = { ...config, tenantId: 'tenant-cert', auth: { kind: 'certificate', privateKey: privateKey.export({ type: 'pkcs8', format: 'pem' }) as string, thumbprint } }
+
+    // the assertion itself: right header and claims, and a signature the public key accepts
+    const jwt = clientAssertion(cert as GraphConfig & { auth: { kind: 'certificate' } })
+    const [h, p, sig] = jwt.split('.')
+    const header = JSON.parse(Buffer.from(h, 'base64url').toString())
+    const claims = JSON.parse(Buffer.from(p, 'base64url').toString())
+    expect(header).toEqual({ alg: 'RS256', typ: 'JWT', x5t: Buffer.from(thumbprint, 'hex').toString('base64url') })
+    expect(claims.iss).toBe('client-1')
+    expect(claims.sub).toBe('client-1')
+    expect(claims.aud).toBe('https://login.microsoftonline.com/tenant-cert/oauth2/v2.0/token')
+    expect(claims.exp - claims.iat).toBe(600)
+    expect(createVerify('RSA-SHA256').update(`${h}.${p}`).verify(publicKey, Buffer.from(sig, 'base64url'))).toBe(true)
+
+    // and the sign-in request carries it instead of a secret
+    let form: URLSearchParams | undefined
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      if (url.includes('login.microsoftonline.com')) {
+        form = init.body as URLSearchParams
+        return json({ access_token: 'tok-cert', expires_in: 3600 })
+      }
+      return new Response(null, { status: 202 })
+    }))
+    await expect(sendWithGraph(cert, message)).resolves.toEqual({ sent: true })
+    expect(form?.get('client_assertion_type')).toBe('urn:ietf:params:oauth:client-assertion-type:jwt-bearer')
+    expect(form?.get('client_assertion')?.split('.')).toHaveLength(3)
+    expect(form?.has('client_secret')).toBe(false)
   })
 
   it('builds the Graph message: HTML body, every recipient, reply-to the visitor', () => {

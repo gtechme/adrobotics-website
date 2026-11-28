@@ -277,3 +277,7 @@ html.ld-skip #ldr{display:none}
 .in-preview.js-rv [data-rv]:not(.is-in) > video, .in-preview.js-rv [data-rv]:not(.is-in) > img{scale:1 !important}
 .in-preview.js-rv [data-rv="unveil"]:not(.is-in) > .ab-soon{opacity:1 !important}
 .in-preview .hero2, .in-preview .hero2 *{animation:none !important}
+
+/* ---------- contact form: the CAPTCHA takes no room unless Cloudflare shows a check ---------- */
+.ct-captcha:empty,.ct-captcha .cf-turnstile:empty{display:none}
+.ct-captcha{margin:4px 0 0}

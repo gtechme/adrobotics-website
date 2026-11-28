@@ -29,7 +29,11 @@
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | The Turso connection | |
 | `BLOB_READ_WRITE_TOKEN` | **By hand** | See the note below |
 | `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY` | The Blob connection | Not used by the site |
-| `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`, `MAIL_FROM`, `MAIL_FROM_NAME` | By hand, when supplied | See [Contact form and email](contact-form.md) |
+| `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `MAIL_FROM`, `MAIL_FROM_NAME` | By hand, when supplied | See [Contact form and email](contact-form.md) |
+| `GRAPH_CERT_PRIVATE_KEY`, `GRAPH_CERT_THUMBPRINT` | By hand | Certificate authentication for email (preferred) |
+| `GRAPH_CLIENT_SECRET` | By hand | Only if a client secret is used instead of a certificate |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | By hand | The contact form's CAPTCHA |
+| `ENQUIRY_RECIPIENT_DOMAINS` | By hand | Which domains may receive enquiries, for example `adrobotics.com,unifygroup.ai` |
 
 Do not set `DATABASE_URL` on Vercel.
 

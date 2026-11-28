@@ -90,6 +90,24 @@ The Blob adapter adds columns to `media`. They are in the structure through `alw
 
 Transient. Run it again.
 
+## Contact form and email
+
+### The form says "We could not confirm you are not a robot"
+
+The CAPTCHA token was missing or refused. Check that `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` belong to the same widget and that the widget's hostname list includes the site's address.
+
+### Sign-in to Microsoft fails with `AADSTS700027` or "invalid client assertion"
+
+The certificate does not match. `GRAPH_CERT_THUMBPRINT` must be the thumbprint of the certificate uploaded to the app registration, and `GRAPH_CERT_PRIVATE_KEY` must be the key that certificate was made from. Also check the certificate has not expired.
+
+### Sending fails with `ErrorAccessDenied`
+
+The app is not allowed to send from `MAIL_FROM`: either admin consent for `Mail.Send` is missing, or the app is restricted to a different mailbox.
+
+### An address is refused under Enquiry emails
+
+`ENQUIRY_RECIPIENT_DOMAINS` is set and the address is outside it.
+
 ## Admin
 
 ### An editor's change to a page is not on the site

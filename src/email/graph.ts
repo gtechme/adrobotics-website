@@ -1,28 +1,60 @@
+import { createSign, randomUUID } from 'crypto'
 import type { EmailAdapter, SendEmailOptions } from 'payload'
 
 /**
  * Sends email through Microsoft Graph (the client's Microsoft 365), as an application:
- *   1. get a token with the app's id and secret (client-credentials flow);
+ *   1. get a token for the app (client-credentials flow), proving who we are with a certificate or a secret;
  *   2. POST /users/{mailbox}/sendMail.
- * The app registration needs the Graph application permission "Mail.Send" with admin consent.
+ * The app registration needs the Graph application permission "Mail.Send" with admin consent, ideally restricted
+ * to the one sending mailbox. No redirect URI is involved.
  *
  * Environment:
- *   GRAPH_TENANT_ID, GRAPH_CLIENT_ID, GRAPH_CLIENT_SECRET   the app registration
- *   MAIL_FROM                                               the mailbox the mail is sent from
- *   MAIL_FROM_NAME                                          optional display name
+ *   GRAPH_TENANT_ID, GRAPH_CLIENT_ID      the app registration
+ *   MAIL_FROM                             the mailbox the mail is sent from
+ *   MAIL_FROM_NAME                        optional display name
+ * and one way of authenticating:
+ *   GRAPH_CERT_PRIVATE_KEY + GRAPH_CERT_THUMBPRINT   certificate (preferred): our private key, and the SHA-1
+ *                                                    thumbprint of the public certificate uploaded to the app
+ *   GRAPH_CLIENT_SECRET                              client secret (used only when no certificate is set)
  *
- * Until all four required values are set, nothing is sent: the message is written to the server log instead,
- * so the rest of the site (and Payload's own emails, such as password resets) keeps working in development.
+ * Until the app, the mailbox and one way of authenticating are set, nothing is sent: the message is written to
+ * the server log instead, so the rest of the site (and Payload's own emails, such as password resets) keeps
+ * working in development.
  */
 
 type Address = string | { address?: string; name?: string }
 
-export type GraphConfig = { tenantId: string; clientId: string; clientSecret: string; from: string; fromName: string }
+export type GraphAuth = { kind: 'certificate'; privateKey: string; thumbprint: string } | { kind: 'secret'; clientSecret: string }
+export type GraphConfig = { tenantId: string; clientId: string; from: string; fromName: string; auth: GraphAuth }
 
 export function graphConfig(env: NodeJS.ProcessEnv = process.env): GraphConfig | null {
-  const { GRAPH_TENANT_ID: tenantId, GRAPH_CLIENT_ID: clientId, GRAPH_CLIENT_SECRET: clientSecret, MAIL_FROM: from } = env
-  if (!tenantId || !clientId || !clientSecret || !from) return null
-  return { tenantId, clientId, clientSecret, from, fromName: env.MAIL_FROM_NAME || 'AD Robotics website' }
+  const { GRAPH_TENANT_ID: tenantId, GRAPH_CLIENT_ID: clientId, MAIL_FROM: from } = env
+  if (!tenantId || !clientId || !from) return null
+  // a key pasted into an environment variable often has its line breaks written as "\n"
+  const privateKey = (env.GRAPH_CERT_PRIVATE_KEY || '').replace(/\\n/g, '\n').trim()
+  const thumbprint = (env.GRAPH_CERT_THUMBPRINT || '').replace(/[^0-9a-f]/gi, '').toLowerCase()
+  let auth: GraphAuth | null = null
+  if (privateKey && thumbprint.length === 40) auth = { kind: 'certificate', privateKey, thumbprint }
+  else if (env.GRAPH_CLIENT_SECRET) auth = { kind: 'secret', clientSecret: env.GRAPH_CLIENT_SECRET }
+  if (!auth) return null
+  return { tenantId, clientId, from, fromName: env.MAIL_FROM_NAME || 'AD Robotics website', auth }
+}
+
+const tokenUrl = (tenantId: string) => `https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/token`
+
+const b64url = (input: Buffer | string) => Buffer.from(input).toString('base64url')
+
+/**
+ * The signed statement that replaces a client secret: a short-lived JWT, signed with our private key, that
+ * Microsoft checks against the public certificate uploaded to the app registration.
+ */
+export function clientAssertion(c: GraphConfig & { auth: { kind: 'certificate' } }, now = Date.now()): string {
+  const header = { alg: 'RS256', typ: 'JWT', x5t: b64url(Buffer.from(c.auth.thumbprint, 'hex')) }
+  const seconds = Math.floor(now / 1000)
+  const claims = { aud: tokenUrl(c.tenantId), iss: c.clientId, sub: c.clientId, jti: randomUUID(), nbf: seconds - 60, iat: seconds, exp: seconds + 600 }
+  const unsigned = `${b64url(JSON.stringify(header))}.${b64url(JSON.stringify(claims))}`
+  const signature = createSign('RSA-SHA256').update(unsigned).sign(c.auth.privateKey)
+  return `${unsigned}.${b64url(signature)}`
 }
 
 const list = (value: unknown): Address[] => (value == null ? [] : Array.isArray(value) ? value : [value]) as Address[]
@@ -51,18 +83,16 @@ export function graphMessage(message: SendEmailOptions) {
 let cached: { token: string; expires: number; key: string } | null = null
 
 async function token(c: GraphConfig): Promise<string> {
-  const key = `${c.tenantId}|${c.clientId}`
+  const key = `${c.tenantId}|${c.clientId}|${c.auth.kind}`
   if (cached && cached.key === key && cached.expires > Date.now() + 60_000) return cached.token
-  const res = await fetch(`https://login.microsoftonline.com/${encodeURIComponent(c.tenantId)}/oauth2/v2.0/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: c.clientId,
-      client_secret: c.clientSecret,
-      scope: 'https://graph.microsoft.com/.default',
-      grant_type: 'client_credentials',
-    }),
-  })
+  const form = new URLSearchParams({ client_id: c.clientId, scope: 'https://graph.microsoft.com/.default', grant_type: 'client_credentials' })
+  if (c.auth.kind === 'certificate') {
+    form.set('client_assertion_type', 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer')
+    form.set('client_assertion', clientAssertion(c as GraphConfig & { auth: { kind: 'certificate' } }))
+  } else {
+    form.set('client_secret', c.auth.clientSecret)
+  }
+  const res = await fetch(tokenUrl(c.tenantId), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form })
   if (!res.ok) throw new Error(`Microsoft sign-in failed (${res.status}): ${(await res.text()).slice(0, 300)}`)
   const data = (await res.json()) as { access_token: string; expires_in: number }
   cached = { token: data.access_token, expires: Date.now() + data.expires_in * 1000, key }

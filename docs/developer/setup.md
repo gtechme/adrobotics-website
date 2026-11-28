@@ -42,7 +42,10 @@ pnpm dev -p 4390
 | `SITE_URL` | `http://localhost:4390` | the public address | Links in emails |
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | **leave empty** | set by Vercel | The production database |
 | `BLOB_READ_WRITE_TOKEN` | leave empty | set in Vercel | Production uploads |
-| `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`, `MAIL_FROM` | leave empty | when supplied | Enquiry emails |
+| `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `MAIL_FROM` | leave empty | when supplied | Enquiry emails |
+| `GRAPH_CERT_PRIVATE_KEY`, `GRAPH_CERT_THUMBPRINT` | leave empty | set by hand | Certificate for email (or `GRAPH_CLIENT_SECRET` instead) |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | leave empty | set by hand | The form's CAPTCHA. Empty means no CAPTCHA. |
+| `ENQUIRY_RECIPIENT_DOMAINS` | leave empty | set by hand | Limits who can receive enquiries |
 | `MAIL_FROM_NAME` | optional | optional | Display name on emails |
 
 **Never put the production Turso values in your local `.env`.** With them set, your dev server talks to the production database.

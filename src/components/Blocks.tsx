@@ -3,6 +3,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Section, SectionOf } from '@/lib/pages'
 import type { Faq, Robot, SocialPost, Solution, TeamMember } from '@/payload-types'
 import { delay, esc, href, mediaAlt, mediaSize, mediaUrl, paragraphs, partial, payloadClient, type MediaRef } from '@/lib/site'
+import { turnstileEnabled, turnstileSiteKey } from '@/lib/turnstile'
 import { socialIcons } from './Chrome'
 import { HeadlineText, Highlight, lines } from './Headline'
 
@@ -273,8 +274,10 @@ async function Social({ b }: { b: SectionOf<'social'> }) {
 }
 
 function Contact({ b }: { b: SectionOf<'contact'> }) {
+  const captcha = turnstileEnabled() ? turnstileSiteKey() : ''
   return (
     <section className="ct" id="contact" aria-label="Contact">
+      {captcha && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
       <div className="ct-grid">
         <div className="ct-intro">
           <h2 className="nh-h" data-rv="rise"><HeadlineText h={b.headline} /></h2>
@@ -295,6 +298,17 @@ function Contact({ b }: { b: SectionOf<'contact'> }) {
           </div>
           <label className="fld"><span>Name</span><input name="name" autoComplete="name" required /></label>
           <label className="fld"><span>Company email</span><input name="email" type="email" autoComplete="email" inputMode="email" required /></label>
+          {/* CAPTCHA (Cloudflare Turnstile), only when its keys are set. It stays out of sight unless Cloudflare
+              wants the visitor to confirm. Turnstile fills this element itself, so React must not manage it. */}
+          {captcha && (
+            <div
+              className="ct-captcha"
+              suppressHydrationWarning
+              dangerouslySetInnerHTML={{
+                __html: `<div class="cf-turnstile" data-sitekey="${esc(captcha)}" data-theme="dark" data-appearance="interaction-only" data-size="flexible"></div>`,
+              }}
+            />
+          )}
           <div className="ct-foot">
             <p className="ct-status" id="ctStatus" role="status"></p>
             <button className="sq sq-pri" type="submit"><span className="sq-lb">{b.submitLabel}</span></button>

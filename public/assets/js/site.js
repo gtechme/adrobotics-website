@@ -385,20 +385,28 @@
       var okMsg = form.getAttribute('data-success') || 'Thank you. Our team will be in touch shortly.';
       var errMsg = form.getAttribute('data-error') || 'Sorry, your enquiry could not be sent. Please try again.';
       var trap = form.elements['company_website'];
+      // CAPTCHA (Cloudflare Turnstile), present only when the site has it switched on; it puts its token in a hidden field
+      var human = form.querySelector('[name="cf-turnstile-response"]');
+      var hasCaptcha = !!form.querySelector('.cf-turnstile');
+      if (hasCaptcha && !(human && human.value)) {
+        status.className = 'ct-status err';
+        status.textContent = 'Please wait a moment for the security check to finish, then send again.';
+        return;
+      }
       status.className = 'ct-status';
       status.textContent = 'Sending…';
       if (btn) btn.disabled = true;
       fetch('/api/contact-submissions/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: form.elements['name'].value.trim(), email: form.elements['email'].value.trim(), company_website: trap ? trap.value : '' })
+        body: JSON.stringify({ name: form.elements['name'].value.trim(), email: form.elements['email'].value.trim(), company_website: trap ? trap.value : '', turnstile_token: human ? human.value : '' })
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok && d.ok !== false, status: r.status, message: d && d.message }; });
       }).then(function (res) {
         if (!res.ok) {
           // the server's own wording for a refused address or too many attempts; otherwise the general message
           status.className = 'ct-status err';
-          status.textContent = (res.status === 422 || res.status === 429) && res.message ? res.message : errMsg;
+          status.textContent = (res.status === 400 || res.status === 422 || res.status === 429) && res.message ? res.message : errMsg;
           return;
         }
         status.className = 'ct-status ok';
@@ -409,7 +417,11 @@
       }).catch(function () {
         status.className = 'ct-status err';
         status.textContent = errMsg;
-      }).then(function () { if (btn) btn.disabled = false; });
+      }).then(function () {
+        if (btn) btn.disabled = false;
+        // a Turnstile token can be used once: ask for a fresh one for the next attempt
+        if (hasCaptcha && window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }
+      });
     });
   }
 

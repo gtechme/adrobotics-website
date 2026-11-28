@@ -36,9 +36,13 @@ Open **Enquiries → Enquiry emails**.
 
 To answer a visitor, just reply to the email: the reply goes to the visitor's address.
 
+For security, the list may be limited to company email addresses. If an address is refused, that is why; ask your developer if it needs changing.
+
 ## The form itself
 
 The form asks for a name and a company email. Personal addresses such as Gmail, Yahoo, Outlook and Hotmail are refused with the message "Please use your company email address."
+
+The form is protected against automated spam. Most visitors never notice; occasionally one is asked to tick a box to confirm they are a person. Sending is also limited to five enquiries every ten minutes from the same visitor.
 
 The wording around the form is edited on the page: **Pages → Home → Contact form**.
 

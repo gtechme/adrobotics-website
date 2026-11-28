@@ -1,30 +1,38 @@
-import type { CollectionAfterChangeHook, CollectionConfig, PayloadHandler } from 'payload'
+import { createHash } from 'crypto'
+import type { CollectionAfterChangeHook, CollectionConfig, Payload, PayloadHandler } from 'payload'
 import { enquiryEmail } from '../email/enquiry'
 import { isMailConfigured } from '../email/graph'
+import { recipientDomains } from '../globals/EnquirySettings'
 import { isFreeMail } from '../lib/freeMail'
+import { turnstileEnabled, verifyTurnstile } from '../lib/turnstile'
 
 /* ---------- the public endpoint the contact form posts to: POST /api/contact-submissions/submit ---------- */
 
-// A simple per-visitor limit, kept in memory. It resets when the server restarts and is per server instance,
-// which is enough to stop one address hammering the form.
+// A per-visitor limit kept in the database (Payload's key-value store), so it holds across server instances and
+// restarts. The visitor's address is stored only as a salted hash. It is "read, then write", so a burst of
+// simultaneous requests can slip one or two past the limit; that is acceptable here.
 const WINDOW_MS = 10 * 60 * 1000
 const MAX_PER_WINDOW = 5
-const hits = new Map<string, number[]>()
 
-function limited(ip: string): boolean {
+async function limited(payload: Payload, ip: string): Promise<boolean> {
+  const key = `rate:contact:${createHash('sha256').update(`${ip}|${process.env.PAYLOAD_SECRET || ''}`).digest('hex').slice(0, 32)}`
   const now = Date.now()
-  const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS)
-  if (recent.length >= MAX_PER_WINDOW) {
-    hits.set(ip, recent)
-    return true
+  try {
+    const recent = ((await payload.kv.get<number[]>(key)) || []).filter((t) => now - t < WINDOW_MS)
+    if (recent.length >= MAX_PER_WINDOW) return true
+    await payload.kv.set(key, [...recent, now])
+    return false
+  } catch (err) {
+    // a problem with the limiter must not take the form down
+    payload.logger.error({ err }, 'Contact form: the rate limit could not be checked')
+    return false
   }
-  recent.push(now)
-  hits.set(ip, recent)
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < WINDOW_MS)) hits.delete(k)
-  return false
 }
 
-const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+// Text typed by a visitor: no line breaks or control characters (the name goes into the email's subject line),
+// trimmed, and capped in length.
+const str = (v: unknown, max = 200) =>
+  typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : ''
 
 const submit: PayloadHandler = async (req) => {
   let body: Record<string, unknown> = {}
@@ -38,7 +46,13 @@ const submit: PayloadHandler = async (req) => {
   if (str(body.company_website)) return Response.json({ ok: true })
 
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown'
-  if (limited(ip)) return Response.json({ ok: false, message: 'Too many enquiries from this connection. Please try again later.' }, { status: 429 })
+  if (await limited(req.payload, ip)) return Response.json({ ok: false, message: 'Too many enquiries from this connection. Please try again later.' }, { status: 429 })
+
+  // CAPTCHA (Cloudflare Turnstile), when its keys are set: the browser's token is checked with Cloudflare
+  if (turnstileEnabled()) {
+    const human = await verifyTurnstile(str(body.turnstile_token, 4096), ip)
+    if (!human) return Response.json({ ok: false, message: 'We could not confirm you are not a robot. Please try again.' }, { status: 400 })
+  }
 
   try {
     await req.payload.create({
@@ -67,7 +81,12 @@ const notify: CollectionAfterChangeHook = async ({ doc, operation, req }) => {
   let result: 'sent' | 'failed' | 'not_set_up' | 'no_recipients' = 'failed'
   try {
     const settings = await payload.findGlobal({ slug: 'enquiry-settings', overrideAccess: true })
-    const to = (settings.recipients || []).map((r) => r.email).filter(Boolean)
+    const allowed = recipientDomains()
+    const to = (settings.recipients || [])
+      .map((r) => r.email)
+      .filter(Boolean)
+      // only the configured company domains, even for an address saved before the rule was switched on
+      .filter((email) => !allowed.length || allowed.includes(email.split('@')[1]?.toLowerCase() || ''))
     if (!to.length) result = 'no_recipients'
     else {
       const origin = process.env.SITE_URL || req.headers?.get?.('origin') || `http://${req.headers?.get?.('host') || 'localhost'}`

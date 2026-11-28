@@ -4,12 +4,13 @@
 
 ```
 Visitor presses Send
-      │  site.js checks the fields in the browser
+      │  site.js checks the fields in the browser and reads the CAPTCHA token
       ▼
 POST /api/contact-submissions/submit      (src/collections/ContactSubmissions.ts)
-      │  1. hidden trap field filled in?  → answer "ok", store nothing
-      │  2. more than 5 from this address in 10 minutes?  → 429
-      │  3. create the enquiry (the server repeats the company-email check)
+      │  1. hidden trap field filled in?            → answer "ok", store nothing
+      │  2. more than 5 from this address in 10 min? → 429
+      │  3. CAPTCHA token confirmed by Cloudflare?    → 400 if not
+      │  4. clean the text, create the enquiry (the server repeats the company-email check)
       ▼
 afterChange hook
       │  read the recipients from the enquiry-settings global
@@ -28,7 +29,8 @@ A mail failure never fails the submission: the enquiry is already saved, and the
 | Form markup and messages | `Contact` in `src/components/Blocks.tsx`; messages are on the block's Form tab and reach the script as `data-success` and `data-error` |
 | Browser-side checks and submit | The "contact form" block in `public/assets/js/site.js` |
 | Endpoint, rate limit, trap field, hook | `src/collections/ContactSubmissions.ts` |
-| Recipients and subject | The `enquiry-settings` global (`src/globals/EnquirySettings.ts`), readable only when signed in |
+| CAPTCHA check | `src/lib/turnstile.ts` |
+| Recipients, subject and the recipient domain rule | The `enquiry-settings` global (`src/globals/EnquirySettings.ts`), readable only when signed in |
 | The email's wording | `src/email/enquiry.ts` |
 | Sending | `src/email/graph.ts` |
 | Refused email providers | `src/lib/freeMail.ts`, mirrored in `site.js` |
@@ -37,40 +39,79 @@ The collection's own create access is signed-in only, so the endpoint is the onl
 
 By decision, an enquiry holds only a name and a company email, plus a status (New, Replied, Closed) and the email outcome. The visitor receives no email.
 
+## Security controls
+
+These were confirmed to the client's IT security team (Unify Group) in November 2026. Keep them true, and tell the client before changing one.
+
+| Control | How it is met |
+| --- | --- |
+| The app can only send from one mailbox | The site only ever sends from `MAIL_FROM`. On the client's side the app registration is restricted to that mailbox. |
+| No redirect URI | None is used. The client-credentials flow does not need one. |
+| Certificate authentication | Supported and preferred. A client secret is used only when no certificate is configured. |
+| Visitors cannot choose the recipient | The endpoint accepts a name and an email only. Recipients are read on the server from the `enquiry-settings` global, which the public cannot read. |
+| Recipients limited to company addresses | `ENQUIRY_RECIPIENT_DOMAINS` restricts what a signed-in admin can enter, and addresses outside it are dropped at send time. |
+| The visitor's address is never the sender | It is used as Reply-To only. |
+| No email to the visitor | None is sent. They see a message on the form. |
+| Input validation and sanitising | Name: control characters and line breaks removed, whitespace collapsed, 200 characters at most. Email: validated as an address, 320 characters at most, personal providers refused. The email is built as structured data for Graph (no raw headers, so no header injection) and every value is escaped in its HTML. Database access is parameterised. |
+| CAPTCHA | Cloudflare Turnstile, checked on the server, when its keys are set. |
+| Rate limiting | Five enquiries per ten minutes per visitor address, stored in the database so it holds across server instances. A hidden trap field catches simple bots. |
+
+One thing the client was told: the same mailbox also sends **password-reset emails to website admin users**, because the adapter is Payload's email adapter. Those go to admins, never to visitors.
+
 ## Setting up Microsoft Graph
 
 Email is sent as an application through the client's Microsoft 365:
 
-1. A token is requested with the app's id and secret (client-credentials flow).
+1. A token is requested for the app (client-credentials flow). The site proves who it is with a certificate, or with a client secret if no certificate is set.
 2. The message is posted to `/users/{mailbox}/sendMail`.
 
-**What the client's Microsoft 365 administrator needs to do**
+### With a certificate (preferred)
 
-1. In Microsoft Entra, register an application.
-2. Give it the Microsoft Graph **application** permission `Mail.Send` and grant admin consent.
-3. Create a client secret.
-4. Decide the mailbox the emails are sent from. It must be a real or shared mailbox in the tenant.
-5. Recommended: restrict the application to that one mailbox with an application access policy, since `Mail.Send` otherwise allows sending as any mailbox.
+We generate the key pair, so the private key never leaves us. The client only receives the public certificate.
 
-**What to set on Vercel**
+1. Run `sh scripts/make-graph-certificate.sh`. It writes `.secrets/graph-mail.key` (private) and `.secrets/graph-mail.cer` (public), both ignored by git, and prints the thumbprint and expiry date.
+2. Send **only** `graph-mail.cer` to the client's Microsoft 365 administrator.
+3. They register the application (single tenant, no redirect URI), upload the certificate under **Certificates & secrets → Certificates**, add the Microsoft Graph **application** permission `Mail.Send`, grant admin consent, and restrict the app to the sending mailbox.
+4. They send back the tenant ID, the application (client) ID and the sending mailbox address. The thumbprint Microsoft shows must match the one the script printed.
+5. Set the variables on Vercel and redeploy.
 
 | Variable | Value |
 | --- | --- |
 | `GRAPH_TENANT_ID` | The tenant ID |
 | `GRAPH_CLIENT_ID` | The application (client) ID |
-| `GRAPH_CLIENT_SECRET` | The client secret |
+| `GRAPH_CERT_PRIVATE_KEY` | The whole contents of `graph-mail.key`, including the BEGIN and END lines |
+| `GRAPH_CERT_THUMBPRINT` | The SHA-1 thumbprint (40 hex characters; colons are ignored) |
 | `MAIL_FROM` | The sending mailbox address |
 | `MAIL_FROM_NAME` | Optional display name |
 
-Redeploy afterwards. Then add the recipients in the admin under **Enquiries → Enquiry emails** and send a test enquiry. Its **Notification email** field should read **Sent**.
+The certificate expires (two years by default). Put the expiry date in a calendar: make a new one, have the client upload it, then switch the two variables. Store the private key somewhere safe besides Vercel, such as the team's password manager; if it is lost, a new certificate is needed.
 
-Until all four required variables are set, nothing is sent: each message is written to the server log, and enquiries are marked "Not sent: email is not set up on the server yet".
+### With a client secret
 
-The adapter is also Payload's email adapter, so password-reset emails go the same way.
+If the client prefers a secret, set `GRAPH_CLIENT_SECRET` instead of the two certificate variables. If both are set, the certificate is used.
+
+### Then
+
+Add the recipients in the admin under **Enquiries → Enquiry emails** and send a test enquiry. Its **Notification email** field should read **Sent**.
+
+Until the app, the mailbox and one way of authenticating are set, nothing is sent: each message is written to the server log, and enquiries are marked "Not sent: email is not set up on the server yet".
+
+## Setting up the CAPTCHA
+
+The form uses [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/). It runs out of sight and only shows a check when Cloudflare is unsure about a visitor (`data-appearance="interaction-only"`).
+
+1. In a Cloudflare account, create a Turnstile widget for the site's hostname (Managed mode).
+2. Set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` on Vercel and redeploy.
+
+With either missing, the form works without the CAPTCHA, which is how local development runs. To test locally, start the dev server with Cloudflare's test keys: site key `1x00000000000000000000AA` and secret `1x0000000000000000000000000000000AA` always pass.
+
+## Restricting recipients
+
+Set `ENQUIRY_RECIPIENT_DOMAINS` to a comma-separated list, for example `adrobotics.com,unifygroup.ai`. The admin then refuses any other address under Enquiry emails, and an address outside the list is skipped when sending. Empty means no restriction.
 
 ## Testing
 
-`tests/int/graph-mail.int.spec.ts` covers the adapter with `fetch` stubbed: configuration detection, the message shape, the sign-in and send requests, and error handling. It has not been run against the real Microsoft service, so do one live test after the credentials arrive.
+`tests/int/graph-mail.int.spec.ts` covers the adapter with `fetch` stubbed: configuration detection, certificate preferred over secret, the signed assertion (header, claims and a signature that verifies), the sign-in and send requests, and error handling. It has not been run against the real Microsoft service, so do one live test after the credentials arrive.
 
 ```
 pnpm exec vitest run --config ./vitest.config.mts tests/int/graph-mail.int.spec.ts
@@ -80,6 +121,6 @@ Payload builds the email adapter once at start-up. Restart the dev server after 
 
 ## Known limits
 
-- **The rate limit is in memory**, per server instance. On Vercel, instances come and go, so it is not reliable there. Replace it with a Vercel Firewall rate-limit rule on `/api/contact-submissions/submit`, or a shared store, before launch.
-- **Spam protection is light**: the trap field and the rate limit. Add Cloudflare Turnstile or Vercel BotID if spam gets through.
+- **The rate limit is "read, then write"**, so a burst of simultaneous requests can slip one or two past it. For a hard limit at the edge, add a Vercel Firewall rate-limit rule on `/api/contact-submissions/submit` as well.
+- **The CAPTCHA is off until its keys are set.** Check the live form after setting them.
 - **The success message's colour** is light Sage (`.ct-status.ok` in `brand.css`); errors are light Raw Amber.

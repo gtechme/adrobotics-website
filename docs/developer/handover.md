@@ -26,7 +26,8 @@ No credential is stored in the repository. Each one lives in the service that is
 | **Turso** | Production database (hosted SQLite), region `aws-ap-south-1` (Mumbai) | Vercel → Storage → `adrobotics-website`. Sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. |
 | **Vercel Blob** | Production photos and videos, public store `adrobotics-website-media` | Vercel → Storage. `BLOB_READ_WRITE_TOKEN` was added to the project by hand, see [Deployment](deployment.md). |
 | **GitHub** | Source code and issues | `gtechme/adrobotics-website` |
-| **Microsoft 365 (Graph)** | Sending enquiry emails | Not set up yet. The client is to supply the details, see [Contact form and email](contact-form.md). |
+| **Microsoft 365 (Graph)** | Sending enquiry emails | Not set up yet. The client's IT (Unify Group) registers the app; we hold the certificate's private key. See [Contact form and email](contact-form.md). |
+| **Cloudflare Turnstile** | The contact form's CAPTCHA | Not set up yet. Needs a widget in a Cloudflare account. |
 | **Greenhouse** | The job listing on About Us | Embedded from `boards.eu.greenhouse.io`, board `adrobotics`. Nothing to configure. |
 
 To get a working local `.env` for a new developer, copy `.env.example` to `.env` and set a `PAYLOAD_SECRET`. Nothing else is needed locally, see [Local setup](setup.md).
@@ -37,9 +38,9 @@ The production tokens were shared in a chat session during setup. **Rotate the T
 
 In rough order of importance.
 
-1. **Enquiry emails are not live.** The code is finished and tested against a stand-in, but the Microsoft Graph credentials have not been supplied and nobody is listed under Enquiry emails. Enquiries are saved in the admin meanwhile. Steps are in [Contact form and email](contact-form.md).
+1. **Enquiry emails are not live.** The code is finished, including certificate authentication, and tested against a stand-in. The client's IT security team (Unify Group) chose Microsoft Graph with a single dedicated mailbox and asked five security questions; the answers are the "Security controls" table in [Contact form and email](contact-form.md). Waiting on: their app registration details, and on our side the certificate, the Turnstile keys and `ENQUIRY_RECIPIENT_DOMAINS` on Vercel. Nobody is listed under Enquiry emails yet. Enquiries are saved in the admin meanwhile.
 2. **The site can be indexed by search engines.** There is no `robots.txt` and no noindex tag. If `adrobotics.gtechme.info` is a staging address, hide it or put it behind Vercel's protection before the real launch.
-3. **Contact form rate limit.** It is kept in server memory, which does not hold across Vercel's serverless instances. Move it to Vercel Firewall rules or a shared store before launch.
+3. **The form's CAPTCHA is built but switched off** until a Cloudflare Turnstile widget is created and its two keys are set on Vercel. The rate limit now lives in the database and holds across instances; a Vercel Firewall rule on the endpoint would add a hard limit at the edge.
 4. **Page caching.** Pages are rendered on every request. With the functions next to the database this takes about 0.25 to 0.6 seconds. Caching with revalidation on publish would make it faster still.
 5. **News article pages.** There are none. Home page cards link to each article's "Article link" or nowhere. The article body field exists so content can be written ahead.
 6. **Terms and Privacy.** The footer links point to `#`. Create the pages in the admin (Page title and intro + Text sections) and point the links at them.
@@ -65,7 +66,9 @@ These were made deliberately. Check with the project owner before reversing one.
 | **An enquiry is only a name and a company email** | By request. Which button the visitor pressed is not recorded. |
 | **The visitor gets no confirmation email** | By request. They see a message on the form. |
 | **Enquiry recipients are a separate setting**, not on the form's page section | Page content is public through the API and edited by content editors; where leads go is a management decision. |
-| **Email through Microsoft Graph** | The client's choice. |
+| **Email through Microsoft Graph, with a certificate** | The client's choice. Their security team asked for certificate authentication over a client secret, one dedicated mailbox, and no redirect URI. |
+| **Cloudflare Turnstile as the CAPTCHA**, shown only when needed | The client's security team required a CAPTCHA. Turnstile is free, privacy-friendly and does not change the form's design. |
+| **Enquiry recipients can be limited to company domains** | So a signed-in admin cannot point enquiries at an outside mailbox. |
 | **The preloader plays on arrival and reload only** | Replaying it on every return to Home felt slow. |
 | **SQLite everywhere** (file locally, Turso in production) | No local setup, and enough for a marketing site. Postgres remains an easy switch. |
 | **Functions run in Mumbai (`bom1`)** | Next to the database. With the default region pages took 3.5 to 4.5 seconds. |

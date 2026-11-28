@@ -61,3 +61,6 @@ node_modules/
 /index.html
 /about.html
 /assets/
+
+# keys and certificates generated locally (scripts/make-graph-certificate.sh)
+/.secrets/
