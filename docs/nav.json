@@ -1,0 +1,33 @@
+[
+  {
+    "title": "User guide",
+    "slug": "user-guide",
+    "summary": "For the people who look after the site's content: editing pages, adding news, managing photos and reading enquiries.",
+    "pages": [
+      { "slug": "getting-started", "title": "Getting started" },
+      { "slug": "editing-pages", "title": "Editing a page" },
+      { "slug": "headlines", "title": "Headlines and marks" },
+      { "slug": "content", "title": "Solutions, robots, news and more" },
+      { "slug": "media", "title": "Photos and videos" },
+      { "slug": "menu-and-footer", "title": "Menu and footer" },
+      { "slug": "enquiries", "title": "Enquiries" },
+      { "slug": "admin-users", "title": "Admin users" }
+    ]
+  },
+  {
+    "title": "Developer guide",
+    "slug": "developer",
+    "summary": "For developers taking over or working on the project: how it is built, how to run it, how to deploy it, and what is still open.",
+    "pages": [
+      { "slug": "handover", "title": "Handover" },
+      { "slug": "architecture", "title": "Architecture" },
+      { "slug": "setup", "title": "Local setup" },
+      { "slug": "content-model", "title": "Content model" },
+      { "slug": "frontend", "title": "Front end" },
+      { "slug": "contact-form", "title": "Contact form and email" },
+      { "slug": "deployment", "title": "Deployment" },
+      { "slug": "contributing", "title": "Working on the project" },
+      { "slug": "troubleshooting", "title": "Troubleshooting" }
+    ]
+  }
+]

@@ -1,0 +1,105 @@
+# Troubleshooting
+
+Problems that actually happened on this project, and what fixed them.
+
+## Local development
+
+### Payload refuses to install or start: unsupported Node version
+
+Payload needs Node 22.23.5 or newer. Install a newer Node, or put one first on the path for this project:
+
+```
+export PATH=/opt/homebrew/opt/node@22/bin:$PATH
+```
+
+### `pnpm install` reports "Ignored build scripts"
+
+pnpm 11 reads build approvals from `pnpm-workspace.yaml`. `esbuild`, `sharp` and `unrs-resolver` are approved there under `allowBuilds`. Add any new package that needs a build step.
+
+### The dev server hangs, or fails with `index ... already exists`
+
+A schema change made Payload rebuild an existing table and the automatic update stopped half way. Rebuild the local database from the old one: see "Warning: automatic updates on the local file" in [Deployment](deployment.md).
+
+The same error appears if a `payload run` script starts while the dev server is applying a schema change. Let the dev server finish first.
+
+### A `payload run` script does nothing and prints nothing
+
+The runner exits as soon as the file has been imported. `await` the work at the top level of the script.
+
+### The build fails with "Export importMap doesn't exist"
+
+A dev server was running during the build and rewrote the admin import map while the build was reading it. Stop the dev server and build again.
+
+### Email adapter changes have no effect
+
+Payload builds the email adapter once at start-up. Restart the dev server.
+
+### A page shows the old CSS or script
+
+Bump `V` in `src/components/Document.tsx`.
+
+## Front end
+
+### A script's changes disappear, or a mark, feed or tab stops working after a change
+
+Something caused React to re-render the markup under the scripts. Check that you did not add `next/link`, `router.refresh()`, or a client component that re-renders part of a page. See the rules in [Front end](frontend.md).
+
+### A video does not autoplay
+
+`muted` is missing from the rendered `<video>`. React omits it on the server; write the tag as an HTML string, as the solution and robot cards do.
+
+### The Greenhouse job listing stays on its fallback link
+
+Its script starts on the window `load` event. It must be a normal `<script>` in the page, not injected later.
+
+### The loader lifts onto the middle or bottom of the page
+
+Fixed: the loader gate now scrolls to the top whenever the loader plays. If it returns, check `LOADER_GATE` in `src/components/PageView.tsx`.
+
+### The preview frame is blank or shows "not found"
+
+`/preview/<slug>` answers signed-in users only. Sign in to the admin in the same browser. A page that has never been saved since drafts were enabled has no draft yet; the code falls back to the page itself.
+
+## Deployment
+
+### The deployment fails right after install, with no build output
+
+`pnpm ci` and `pnpm deploy` are built-in pnpm commands. A script with one of those names never runs. The build script is `build:production` and is called with `pnpm run`.
+
+### Pages take several seconds to respond
+
+The functions are not running next to the database. Check `x-vercel-id`: the second region code should be `bom1`. See "Region" in [Deployment](deployment.md).
+
+### Uploading media fails with "Cannot use public access on a private store"
+
+The Blob store was created as private. Create a public one; access cannot be changed afterwards.
+
+### Uploading media fails with "no such column: _objectkey"
+
+The Blob adapter adds columns to `media`. They are in the structure through `alwaysInsertFields` and the `media_storage_fields` migration. If you see this, a migration has not been applied.
+
+### Uploads from the live admin are not stored
+
+`BLOB_READ_WRITE_TOKEN` is missing or was revoked. The adapter needs it; see [Deployment](deployment.md).
+
+### Edits or enquiries vanish after a deploy
+
+"Create database branch for deployment" is on for Production in the Turso connection. Turn it off.
+
+### Connection timeouts when running a script against Turso
+
+Transient. Run it again.
+
+## Admin
+
+### An editor's change to a page is not on the site
+
+Pages have drafts. The change was saved as a draft and not published. Press **Publish changes**.
+
+### "… can only be used once on a page"
+
+The section relies on a fixed id or a script. Remove the extra copy. The list is `oncePerPage` in `src/blocks/index.ts`.
+
+### An enquiry's Notification email says "Not sent"
+
+Either the Microsoft Graph variables are not set, or nobody is listed under Enquiry emails. See [Contact form and email](contact-form.md).

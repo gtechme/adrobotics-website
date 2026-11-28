@@ -8,7 +8,7 @@ This is a single-context repo: one `CONTEXT.md` and one `docs/adr/` folder, both
 
 - **`CONTEXT.md`** at the repo root.
 - **`docs/adr/`** — read ADRs that touch the area you're about to work in.
-- **`CLAUDE.md`** and **`CHANGELOG.md`** — this project's architecture notes and the client-agreed design decisions already live there, so read them as well.
+- **`docs/developer/`** and **`CHANGELOG.md`** — this project's architecture, decisions (`handover.md`) and the client-agreed design decisions already live there, so read them as well.
 
 If `CONTEXT.md` or `docs/adr/` don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The producer skill (`/grill-with-docs`) creates them lazily when terms or decisions actually get resolved.
 

@@ -54,6 +54,8 @@ export default buildConfig({
         Logo: '/components/admin/Logo#Logo',
         Icon: '/components/admin/Icon#Icon',
       },
+      // the documentation (docs/, served at /docs) is one click away for editors
+      afterNavLinks: ['/components/admin/HelpLink#HelpLink'],
     },
     importMap: {
       baseDir: path.resolve(dirname),

@@ -1,0 +1,46 @@
+# Enquiries
+
+When a visitor sends the contact form, two things happen:
+
+1. The enquiry is saved in the admin, under **Enquiries**.
+2. An email is sent to the people listed under **Enquiry emails**.
+
+The visitor does not receive an email. They see a short confirmation message under the form.
+
+## Reading enquiries
+
+Open **Enquiries → Enquiries**. The newest is at the top. Click one to open it.
+
+![An enquiry](images/enquiry.png)
+
+Each enquiry has the visitor's **name** and **company email**, and two fields on the right:
+
+- **Status:** New, Replied or Closed. It is there for the team to keep track. Change it once someone has answered.
+- **Notification email:** whether the team was emailed about this enquiry. It is filled in automatically.
+
+| Notification email says | Meaning |
+| --- | --- |
+| Sent | The email went out. |
+| Failed | Something went wrong when sending. The enquiry itself is safe. Tell your developer. |
+| Not sent: email is not set up on the server yet | The email service has not been connected. |
+| Not sent: no addresses under Enquiry emails | Nobody is listed to receive enquiries. |
+
+## Who receives the emails
+
+Open **Enquiries → Enquiry emails**.
+
+![The enquiry email settings](images/enquiry-emails.png)
+
+- **Send new enquiries to:** add one row per person. Everyone listed gets each enquiry.
+- **Email subject:** the visitor's name is added after it, for example "New website enquiry: Jane Smith".
+
+To answer a visitor, just reply to the email: the reply goes to the visitor's address.
+
+## The form itself
+
+The form asks for a name and a company email. Personal addresses such as Gmail, Yahoo, Outlook and Hotmail are refused with the message "Please use your company email address."
+
+The wording around the form is edited on the page: **Pages → Home → Contact form**.
+
+- **Text tab:** the headline, the line under it and the text.
+- **Form tab:** the office heading and location, the text on the send button, the **message after sending** and the **message if sending fails**.

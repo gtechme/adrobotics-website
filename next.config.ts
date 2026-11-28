@@ -7,6 +7,12 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // The documentation pages read the Markdown and screenshots in docs/ at request time, and the site reads the
+  // fixed markup in src/partials. Make sure both folders are shipped with the server code.
+  outputFileTracingIncludes: {
+    '/docs/**': ['./docs/**/*'],
+    '/**': ['./src/partials/**/*'],
+  },
   images: {
     localPatterns: [
       {
