@@ -1,5 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["bom1"],
-  "buildCommand": "pnpm ci"
+  "regions": [
+    "bom1"
+  ],
+  "buildCommand": "pnpm run build:production"
 }
