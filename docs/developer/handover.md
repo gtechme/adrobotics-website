@@ -49,6 +49,10 @@ In rough order of importance.
 9. **Official emblem and favicon.** The icons in `public/brand` were cut from the logo file. Replace them if the client supplies proper ones.
 10. **Preview deployments.** `BLOB_READ_WRITE_TOKEN` and `SITE_URL` are set for Production only, so preview deployments show broken media.
 
+### Coming soon page
+
+Built on the branch `feature/coming-soon`. Two things to settle with the client before it is used: the wording ("Coming soon", "Our new website is on its way") has not been approved, and the page has no contact link because no public contact address has been supplied.
+
 ## Decisions and why
 
 These were made deliberately. Check with the project owner before reversing one.

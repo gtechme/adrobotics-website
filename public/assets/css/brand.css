@@ -286,3 +286,23 @@ html.ld-skip #ldr{display:none}
 .nav{transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s}
 html.at-foot .nav{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s .45s}
 html.at-foot .nav > *{pointer-events:none}
+
+/* ---------- coming soon page (body.cs): the home hero's stage with nothing to navigate to ---------- */
+/* the hands keep reaching and stop just short of touching (--hp 1 is fingertips together, see v2.css), then ease back */
+@property --hp{syntax:'<number>';inherits:false;initial-value:0}
+body.cs{overflow:hidden}
+body.cs .hero2{height:100vh;height:100dvh;min-height:560px}
+body.cs .brand{cursor:default}
+@media (prefers-reduced-motion:no-preference){
+  body.cs .hero2 .h-robot{animation:hand-from-left 1.9s var(--ease) .15s both,cs-reach 6.5s cubic-bezier(.45,0,.55,1) 2.3s infinite alternate}
+  body.cs .hero2 .h-human{animation:hand-from-right 1.9s var(--ease) .25s both,cs-reach 6.5s cubic-bezier(.45,0,.55,1) 2.3s infinite alternate}
+  @keyframes cs-reach{to{--hp:.8}}
+  @keyframes cs-pulse{50%{opacity:.25}}
+  body.cs .cs-status i{animation:cs-pulse 2.4s ease-in-out infinite}
+}
+body.cs .hero2 .side #para{margin-bottom:22px}
+body.cs .cs-status{display:flex;align-items:center;gap:12px;margin:0;padding-top:20px;border-top:1px solid rgba(255,254,250,.22);font-size:15px;line-height:1.4;color:var(--ink);-webkit-mask-image:none;mask-image:none}
+body.cs .cs-status i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--sky)}
+body.cs .cs-foot{position:absolute;z-index:5;left:var(--gl);right:var(--gr);bottom:calc(26px + env(safe-area-inset-bottom,0px));margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,254,250,.62);text-align:right}
+body.cs .hero2 .content{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@media (max-width:900px){body.cs .hero2 .side{margin-top:16px}}

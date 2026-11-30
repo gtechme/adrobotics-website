@@ -76,6 +76,15 @@ A page with a Hero block runs a small inline script before anything paints (`LOA
 - **Plays** on first arrival and on reload. The page is also scrolled to the top, so the loader never lifts onto a restored scroll position.
 - **Skipped** when the visitor comes from another page of the site, uses back or forward, or the page is inside a frame (the live preview).
 
+## The coming soon page
+
+`src/components/ComingSoon.tsx` is the home hero's stage with its own words and no header, menu or footer. It reuses the hero's markup and ids (`.hero2`, `#hFrame`, `#l1`, `#l2`, `#side`, `#fx`) on purpose, so the loader, the entrance animation, the highlight mark and the drifting light field all apply without new script. Its own rules are at the end of `brand.css` under `body.cs`:
+
+- The hands keep reaching for each other and stop just short of touching. This animates `--hp`, the same value the hero uses to place the hands (`--hp: 1` is fingertips together), registered with `@property` so it can be animated. With reduced motion the hands hold the photo's pose.
+- The page is one screen and does not scroll.
+
+The copyright line comes from the Footer global. The other words are written in the component: the sentence about AD Robotics is the approved hero subheading; "Coming soon" and "Our new website is on its way" are not client-approved copy yet. How it is switched on is in [Deployment](deployment.md#coming-soon-mode).
+
 ## Live preview
 
 - The admin's preview frame loads `/preview/<slug>`, which renders the latest draft for signed-in users.

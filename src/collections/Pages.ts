@@ -35,7 +35,7 @@ export const Pages: CollectionConfig = {
       validate: (value: string | null | undefined) => {
         if (!value) return 'A slug is required.'
         if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(value)) return 'Use lowercase letters, numbers and hyphens only.'
-        if (['admin', 'api', 'assets', 'media', 'preview', 'brand', 'docs'].includes(value)) return 'This address is used by the site itself.'
+        if (['admin', 'api', 'assets', 'media', 'preview', 'brand', 'docs', 'coming-soon'].includes(value)) return 'This address is used by the site itself.'
         return true
       },
     },

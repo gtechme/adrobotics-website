@@ -33,6 +33,8 @@
 | `GRAPH_CERT_PRIVATE_KEY`, `GRAPH_CERT_THUMBPRINT` | By hand | Certificate authentication for email (preferred) |
 | `GRAPH_CLIENT_SECRET` | By hand | Only if a client secret is used instead of a certificate |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | By hand | The contact form's CAPTCHA |
+| `COMING_SOON_HOSTS` | By hand | Domains that show the coming soon page, for example `adrobotics.com,www.adrobotics.com`. Other addresses show the site. |
+| `COMING_SOON` | By hand | `1` shows the coming soon page on every address. |
 | `ENQUIRY_RECIPIENT_DOMAINS` | By hand | Which domains may receive enquiries, for example `adrobotics.com,unifygroup.ai` |
 
 Do not set `DATABASE_URL` on Vercel.
@@ -120,6 +122,23 @@ curl -s -o /dev/null -w "%{time_starttransfer}s\n" https://adrobotics.gtechme.in
 ```
 
 Before pushing a change that touches the build or the database, run `pnpm run build:production` locally with the dev server **stopped**; a running dev server rewrites the admin import map while the build reads it.
+
+## Coming soon mode
+
+The coming soon page is `src/components/ComingSoon.tsx`. It can always be viewed at `/coming-soon`.
+
+There are two switches, both environment variables on Vercel. A change only takes effect on a new deployment.
+
+- `COMING_SOON_HOSTS` lists the domains that show the coming soon page, comma-separated and without `https://`. Every other address of the same deployment keeps showing the site. This is how the public domain can be connected before launch while the staging address stays reviewable.
+- `COMING_SOON=1` shows it on every address.
+
+On an address where it is on:
+
+- `/` shows the coming soon page, and every other page address redirects to `/` with a temporary redirect (307), so search engines do not treat it as permanent.
+- Anyone signed in to the admin still sees the real site, so it can be reviewed on the live address. Sign out, or use a private window, to see what visitors see.
+- The admin, the API, `/preview` and `/docs` are not affected. The contact form endpoint still accepts posts.
+
+To open the site, remove the variable (or empty it) and redeploy. The domain is already connected, so there is no DNS change to wait for on launch day. The rule is in `src/lib/comingSoon.ts`.
 
 ## Before the real launch
 

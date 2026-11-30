@@ -46,6 +46,7 @@ pnpm dev -p 4390
 | `GRAPH_CERT_PRIVATE_KEY`, `GRAPH_CERT_THUMBPRINT` | leave empty | set by hand | Certificate for email (or `GRAPH_CLIENT_SECRET` instead) |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | leave empty | set by hand | The form's CAPTCHA. Empty means no CAPTCHA. |
 | `ENQUIRY_RECIPIENT_DOMAINS` | leave empty | set by hand | Limits who can receive enquiries |
+| `COMING_SOON_HOSTS`, `COMING_SOON` | leave empty | set by hand | Show visitors the coming soon page instead of the site: on the listed domains, or with `COMING_SOON=1` everywhere |
 | `MAIL_FROM_NAME` | optional | optional | Display name on emails |
 
 **Never put the production Turso values in your local `.env`.** With them set, your dev server talks to the production database.

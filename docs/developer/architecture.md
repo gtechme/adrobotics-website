@@ -94,13 +94,14 @@ tests/                     Vitest integration tests and Playwright end-to-end te
 | --- | --- |
 | `/` | The page whose address is `home` |
 | `/<slug>` | Any other published page. `/home` redirects to `/`. |
+| `/coming-soon` | The coming soon page, always available and kept out of search engines. In coming soon mode it is also what `/` shows, and every other page redirects to `/`. See [Deployment](deployment.md#coming-soon-mode). |
 | `/preview/<slug>` | The latest draft of a page. Signed-in users only, 404 otherwise. |
 | `/docs`, `/docs/<guide>/<page>` | This documentation. Signed-in users only. |
 | `/admin` | The Payload admin |
 | `/api/...` | Payload's REST API and GraphQL |
 | `/api/contact-submissions/submit` | The contact form's endpoint |
 
-`admin`, `api`, `assets`, `media`, `preview`, `brand` and `docs` cannot be used as page addresses.
+`admin`, `api`, `assets`, `media`, `preview`, `brand`, `docs` and `coming-soon` cannot be used as page addresses.
 
 ## Root layouts
 
