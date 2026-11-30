@@ -281,3 +281,8 @@ html.ld-skip #ldr{display:none}
 /* ---------- contact form: the CAPTCHA takes no room unless Cloudflare shows a check ---------- */
 .ct-captcha:empty,.ct-captcha .cf-turnstile:empty{display:none}
 .ct-captcha{margin:4px 0 0}
+
+/* ---------- footer in view: the whole header steps aside, not only the logo (the footer has its own links) ---------- */
+.nav{transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s}
+html.at-foot .nav{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s .45s}
+html.at-foot .nav > *{pointer-events:none}

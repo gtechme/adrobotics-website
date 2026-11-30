@@ -254,7 +254,7 @@
     track.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); } });
   }
 
-  /* ---------- footer: Abu Dhabi time; the wordmark rises in and the header logo steps aside ---------- */
+  /* ---------- footer: Abu Dhabi time; the wordmark rises in and the whole header (logo and navigation) steps aside ---------- */
   Q('[data-gst]').forEach(function (el) {
     var tick = function () { try { el.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit' }); } catch (e) {} };
     tick(); setInterval(tick, 15000);

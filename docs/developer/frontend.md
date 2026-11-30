@@ -66,6 +66,7 @@ Solutions and product buttons still carry `data-reason` and `data-industry` from
 | `ld-skip` | The loader was skipped for this visit. |
 | `in-preview` | The page is in the admin's live preview. Entrance animations are off. |
 | `js-rv` | Scroll reveals are armed. |
+| `at-foot` | The footer wordmark is in view. The header logo and the whole navigation bar fade out (rules in `v2.css` and at the end of `brand.css`), so the footer's own logo and links are the only ones on screen. Set by `site.js`. |
 | `lenis`, `nav-solid`, `nav-plain` | Set by the scripts |
 
 ## The loader
