@@ -305,4 +305,5 @@ body.cs .cs-status{display:flex;align-items:center;gap:12px;margin:0;padding-top
 body.cs .cs-status i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--sky)}
 body.cs .cs-foot{position:absolute;z-index:5;left:var(--gl);right:var(--gr);bottom:calc(26px + env(safe-area-inset-bottom,0px));margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,254,250,.62);text-align:right}
 body.cs .hero2 .content{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-@media (max-width:900px){body.cs .hero2 .side{margin-top:16px}}
+/* one column on smaller screens: everything sits on the left edge, the copyright line included */
+@media (max-width:900px){body.cs .hero2 .side{margin-top:16px}body.cs .cs-foot{text-align:left}}

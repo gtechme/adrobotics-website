@@ -3,7 +3,7 @@ import { LivePreviewListener } from './LivePreviewListener'
 import { SiteScripts } from './SiteScripts'
 
 /** Bump when a file in public/assets changes, so browsers fetch the new one. */
-const V = '20261201b'
+const V = '20261201c'
 
 const base = [`/assets/vendor/lenis.min.js`, `/assets/js/site.js?v=${V}`, `/assets/js/brand.js?v=${V}`]
 

@@ -82,6 +82,7 @@ A page with a Hero block runs a small inline script before anything paints (`LOA
 
 - The hands keep reaching for each other and stop just short of touching. This animates `--hp`, the same value the hero uses to place the hands (`--hp: 1` is fingertips together), registered with `@property` so it can be animated. With reduced motion the hands hold the photo's pose.
 - The page is one screen and does not scroll.
+- The copyright line sits bottom right on wide screens, clear of the mark under the headline, and on the left edge with everything else at 900 pixels and below.
 
 The copyright line comes from the Footer global. The other words are written in the component: the sentence about AD Robotics is the approved hero subheading; "Coming soon" and "Our new website is on its way" are not client-approved copy yet. How it is switched on is in [Deployment](deployment.md#coming-soon-mode).
 
