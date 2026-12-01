@@ -5,22 +5,70 @@
 | | |
 | --- | --- |
 | Host | Vercel, project `adrobotics-website`, team `clarel-gtech` |
-| Live address | https://adrobotics.gtechme.info |
-| Deploys from | The `main` branch of `gtechme/adrobotics-website`. Every push to `main` deploys to production. |
+| Environments | Production (`main`) and Staging (`staging`), each with its own database and media store. See [Environments](#environments). |
 | Build command | `pnpm run build:production`, set in `vercel.json` |
 | Functions region | Mumbai (`bom1`), set in `vercel.json` |
 | Database | Turso, `aws-ap-south-1` (Mumbai) |
-| Uploads | Vercel Blob, public store `adrobotics-website-media` |
+| Uploads | Vercel Blob, public stores |
+
+## Environments
+
+| | Production | Staging |
+| --- | --- | --- |
+| Branch | `main` | `staging` |
+| Address | `adrobotics.com` and `www.adrobotics.com` once the client's DNS points here; `adrobotics.gtechme.info` meanwhile and afterwards | `staging.adrobotics.com` once DNS points here; until then only the deployment's `vercel.app` address, behind Vercel sign-in |
+| Vercel environment | Production | The custom environment `staging` (Settings → Environments), which tracks the `staging` branch |
+| Database (Turso) | `adrobotics-website` | `adrobotics-website-staging` |
+| Media (Vercel Blob) | `adrobotics-website-media` | `adrobotics-website-media-staging` |
+| Used for | The real site and **all real content editing** | Trying code and database changes before they reach `main` |
+
+Rules that keep the two apart:
+
+- **Code moves from `staging` to `main`.** Push to `staging`, check it there, then merge into `main`.
+- **Content does not move.** Editors work on production, using drafts and preview before publishing. Nothing copies staging content to production. Staging content is a snapshot of production taken on 2026-12-01; refresh it the same way when it has drifted (see below).
+- **Enquiries stay on production.** Contact form submissions are real people's details and are never copied to staging.
+- **Every variable is set per environment.** A variable added for Production does not exist on Staging, and the other way round. Check both when adding one.
+- **Each Turso database is connected to one environment only**, with "Create database branch for deployment" off. Vercel treats a custom environment as a kind of preview: when the production database was still connected to Preview with that option on, Staging deployments were quietly given a throwaway copy of production instead of the staging database.
+- **Ordinary preview deployments have no database** as a result. A branch other than `main` and `staging` will not build a working site; use Staging.
+- Signing in to Vercel protects every address except custom domains, so `staging.adrobotics.com` is public once DNS points to it.
+
+What differs on Staging: `SITE_URL` is `https://staging.adrobotics.com`; `PAYLOAD_SECRET` is its own; the CAPTCHA uses Cloudflare's public test keys, which always pass; `COMING_SOON_HOSTS` is not set, so Staging always shows the site; email is not configured, so enquiries are saved but not sent.
+
+### Refreshing Staging from production
+
+Done by hand, with a one-off script that is not in the repository. What it has to do:
+
+1. Read both sets of credentials from Vercel → Storage → the store → `.env.local` tab. Vercel does not return sensitive values through `vercel pull` or its API. Keep them in a file outside the repository and delete it afterwards.
+2. Check both databases have the same tables and columns (both environments on the same migrations).
+3. In one transaction on staging, with `PRAGMA defer_foreign_keys = ON`: empty every table except `payload_migrations`, then insert production's rows. Leave out `contact_submissions`, `users_sessions`, `payload_preferences*` and `payload_locked_documents*`.
+4. In the copied rows, replace the production store's address (`k1zsaywlqkdffjkg.public.blob.vercel-storage.com`) with the staging store's (`t46dlhh5akotfwfo.public.blob.vercel-storage.com`). The `media` table stores full addresses.
+5. Download each file named in the `media` table's filename columns from the production store, which is public, and upload it to the staging store under the same name, without a random suffix.
+
+Admin users are copied, so staging accepts the production sign-in details as they were at the time of the copy.
+
+### The DNS records
+
+Managed by the client at AEserver. Each domain also needs its `_vercel` TXT record from Settings → Domains, because the domain was previously on another Vercel account.
+
+| Type | Name | Value |
+| --- | --- | --- |
+| A | `@` | `216.150.1.1` |
+| CNAME | `www` | `4eaf5bd21a7634b9.vercel-dns-016.com.` |
+| CNAME | `staging` | `4eaf5bd21a7634b9.vercel-dns-016.com.` |
+
+`adrobotics.com` redirects to `www.adrobotics.com`.
 
 ## What the build does
 
 `pnpm run build:production` runs three steps:
 
-1. `payload migrate`: applies any migration in `src/migrations` that the production database has not run yet.
+1. `payload migrate`: applies any migration in `src/migrations` that the environment's database has not run yet. A structure change therefore reaches the staging database on the push to `staging` and the production one on the merge to `main`.
 2. `payload generate:importmap`: regenerates the admin's component map.
 3. `next build`.
 
 ## Environment variables on Vercel
+
+Set each one for Production and, where Staging needs it, again for Staging.
 
 | Variable | Set by | Notes |
 | --- | --- | --- |
@@ -41,7 +89,7 @@ Do not set `DATABASE_URL` on Vercel.
 
 **About `BLOB_READ_WRITE_TOKEN`.** Vercel now connects Blob stores without a token by default, and its dashboard suggests revoking the read-write token. **Do not revoke it.** Payload's Blob adapter (`@payloadcms/storage-vercel-blob` 3.94) only works with the token: it reads the store's identity from it and switches itself off without it. If it is revoked, uploads from the admin stop working.
 
-When connecting the Turso store, **"Create database branch for deployment" must be off for Production**. With it on, every production deployment would get a fresh copy of the database and lose edits and enquiries made on the previous one. It can stay on for Preview.
+When connecting the Turso store, **"Create database branch for deployment" must be off for Production**. With it on, every production deployment would get a fresh copy of the database and lose edits and enquiries made on the previous one. Keep it off for every environment, and connect each database to one environment only: see [Environments](#environments).
 
 ## Database
 
@@ -129,7 +177,7 @@ The coming soon page is `src/components/ComingSoon.tsx`. It can always be viewed
 
 There are two switches, both environment variables on Vercel. A change only takes effect on a new deployment.
 
-- `COMING_SOON_HOSTS` lists the domains that show the coming soon page, comma-separated and without `https://`. Every other address of the same deployment keeps showing the site. This is how the public domain can be connected before launch while the staging address stays reviewable.
+- `COMING_SOON_HOSTS` lists the domains that show the coming soon page, comma-separated and without `https://`. Every other address of the same deployment keeps showing the site. This is how the public domain can be connected before launch while `adrobotics.gtechme.info` stays reviewable. On Production it is `adrobotics.com,www.adrobotics.com`; Staging does not set it.
 - `COMING_SOON=1` shows it on every address.
 
 On an address where it is on:

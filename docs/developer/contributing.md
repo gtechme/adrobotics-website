@@ -64,7 +64,7 @@ Editors asked for a way to place a video beside text on inner pages.
 
 ## Branches and deploys
 
-Every push to `main` deploys to production. Work on a branch and open a pull request for anything non-trivial. A branch gets its own preview deployment with its own copy of the database.
+Every push to `main` deploys to production, and every push to `staging` deploys to the Staging environment, which has its own database and media. Push to `staging` first, check the change there, then merge `staging` into `main`. Other branches do not get a working preview, because only Production and Staging have a database. See [Deployment](deployment.md#environments).
 
 ## Before you push
 

@@ -10,7 +10,8 @@ It started as a hand-written static demo ("demo-dark-v7") built over several rou
 
 | | |
 | --- | --- |
-| Live address | https://adrobotics.gtechme.info |
+| Live address | https://adrobotics.gtechme.info now. `adrobotics.com` once the client changes its DNS; it will show the coming soon page until launch. |
+| Staging | `staging.adrobotics.com` once DNS is changed. A separate environment with its own database and media, see [Deployment](deployment.md#environments). |
 | Admin | https://adrobotics.gtechme.info/admin |
 | This documentation | https://adrobotics.gtechme.info/docs (sign-in required), or the `docs/` folder |
 | Repository | https://github.com/gtechme/adrobotics-website |
@@ -23,8 +24,8 @@ No credential is stored in the repository. Each one lives in the service that is
 | Service | Used for | Where to find it |
 | --- | --- | --- |
 | **Vercel** | Hosting, builds, environment variables | Project `adrobotics-website`. Settings → Environment Variables holds every production value. |
-| **Turso** | Production database (hosted SQLite), region `aws-ap-south-1` (Mumbai) | Vercel → Storage → `adrobotics-website`. Sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. |
-| **Vercel Blob** | Production photos and videos, public store `adrobotics-website-media` | Vercel → Storage. `BLOB_READ_WRITE_TOKEN` was added to the project by hand, see [Deployment](deployment.md). |
+| **Turso** | The databases (hosted SQLite), region `aws-ap-south-1` (Mumbai): one for production, one for staging | Vercel → Storage → `adrobotics-website` and `adrobotics-website-staging`. Each sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for its own environment. |
+| **Vercel Blob** | Photos and videos, public stores `adrobotics-website-media` (production) and `adrobotics-website-media-staging` | Vercel → Storage. `BLOB_READ_WRITE_TOKEN` was added to the project by hand, see [Deployment](deployment.md). |
 | **GitHub** | Source code and issues | `gtechme/adrobotics-website` |
 | **Microsoft 365 (Graph)** | Sending enquiry emails | Not set up yet. The client's IT (Unify Group) registers the app; we hold the certificate's private key. See [Contact form and email](contact-form.md). |
 | **Cloudflare Turnstile** | The contact form's CAPTCHA | Not set up yet. Needs a widget in a Cloudflare account. |
@@ -47,11 +48,14 @@ In rough order of importance.
 7. **Placeholder content.** News, social posts, Vision and Mission, and the team reel await client assets. The People section on About Us is switched off.
 8. **A layout issue at about 800 pixels wide.** The home hero headline runs under the text and buttons on the right. It comes from the original CSS.
 9. **Official emblem and favicon.** The icons in `public/brand` were cut from the logo file. Replace them if the client supplies proper ones.
-10. **Preview deployments.** `BLOB_READ_WRITE_TOKEN` and `SITE_URL` are set for Production only, so preview deployments show broken media.
+10. **Preview deployments do not work**, by design: only Production and Staging have a database. Switch them off in Vercel's Git settings if the failed builds are a nuisance.
+11. **The client's DNS.** `adrobotics.com`, `www` and `staging` are added to the Vercel project but unverified until the client adds the records listed in [Deployment](deployment.md#the-dns-records).
+12. **Staging can be indexed by search engines** once its domain is live, the same as item 2.
+13. **At launch:** remove `COMING_SOON_HOSTS` from Production, set Production's `SITE_URL` to `https://www.adrobotics.com`, and redeploy.
 
 ### Coming soon page
 
-Built on the branch `feature/coming-soon`. Two things to settle with the client before it is used: the wording ("Coming soon", "Our new website is on its way") has not been approved, and the page has no contact link because no public contact address has been supplied.
+A copy of the holding page the client already had on `adrobotics.com` (earth at night, "AD Robotics", "Coming Soon"), recreated here at the request of the client's director so the domain can be moved to this project before launch. An earlier version built from the home hero was replaced by it; it is in the git history (`d3790d4`, `fcf5d5e`) if wanted again. The photograph came from the original page; its source and licence were not supplied.
 
 ## Decisions and why
 
