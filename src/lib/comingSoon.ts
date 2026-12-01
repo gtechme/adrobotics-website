@@ -24,7 +24,8 @@ export const showComingSoon = cache(async (): Promise<boolean> => {
   return comingSoonOn(h.get('x-forwarded-host') || h.get('host')) && !(await previewUser())
 })
 
+/** The title and description of the holding page this one copies. */
 export const comingSoonMeta = {
-  title: 'Coming soon | AD Robotics',
-  description: 'AD Robotics provides robotic services for work that asks too much of the people who do it. Our new website is coming soon.',
+  title: 'AD Robotics | Coming Soon',
+  description: 'AD Robotics: intelligent automation and robotics solutions. Coming soon.',
 }

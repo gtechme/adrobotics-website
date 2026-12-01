@@ -1,62 +1,78 @@
 import React from 'react'
-import { partial, payloadClient } from '@/lib/site'
-import { LOADER_GATE } from './PageView'
 
-const LOGO = '/assets/media/image-02-04c23deb85.png'
+/** Bump when coming-soon.css or its image changes, so browsers fetch the new one. */
+const V = '20261201d'
+
+const STARS: [top: number, left: number, size: number, delay: number][] = [
+  [12, 18, 2, 0],
+  [22, 78, 3, 1.2],
+  [34, 42, 2, 2.4],
+  [48, 88, 2, 0.6],
+  [58, 8, 3, 3.1],
+  [68, 62, 2, 1.8],
+  [76, 28, 2, 2.9],
+  [82, 72, 3, 0.9],
+  [18, 52, 2, 3.6],
+  [42, 22, 2, 2.1],
+  [88, 48, 2, 1.5],
+  [8, 88, 2, 2.7],
+]
 
 /**
- * The coming soon page: the home hero's stage (clean background, robot hand, human hand) with its own words and nothing
- * to navigate to. The hands keep reaching for each other and never quite touch (end of brand.css, "coming soon").
- * It reuses the hero's markup and ids on purpose, so the loader, the entrance and the light field in site.js all apply.
+ * The document for the coming soon page. It stands alone: the site's stylesheets and scripts are not loaded,
+ * so nothing here depends on the header, the loader or site.js.
  */
-export async function ComingSoon() {
-  let copyright = ''
-  try {
-    copyright = (await (await payloadClient()).findGlobal({ slug: 'footer', depth: 0 })).copyright || ''
-  } catch {
-    // the page must still show if the database cannot be reached
-  }
+export function ComingSoonDocument({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <script dangerouslySetInnerHTML={{ __html: LOADER_GATE }} />
-      <div dangerouslySetInnerHTML={{ __html: partial('loader.html') }} style={{ display: 'contents' }} />
-      <div id="app">
-        <span className="brand" id="brand">
-          <img src={LOGO} alt="AD Robotics" />
-        </span>
-        <main id="top">
-          <section className="hero2" id="hero" aria-label="AD Robotics, coming soon">
-            <div className="h-img">
-              <div className="h-frame" id="hFrame">
-                <img className="h-plate" src="/assets/media/hero-plate.webp" alt="A robotic hand reaching toward a human hand" fetchPriority="high" />
-                <img className="h-hand h-robot" src="/assets/media/hero-robot.webp" alt="" style={{ left: '-20%', top: '26.89%', width: '64.808%', height: '32.372%' }} />
-                <img className="h-hand h-human" src="/assets/media/hero-human.webp" alt="" style={{ left: '59.615%', top: '45.47%', width: '60.385%', height: '24.582%' }} />
-              </div>
-            </div>
-            <div className="shade" aria-hidden="true"></div>
-            <canvas id="fx" aria-hidden="true"></canvas>
-            <svg className="grain" aria-hidden="true">
-              <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter>
-              <rect width="100%" height="100%" filter="url(#grainF)"></rect>
-            </svg>
-            <div className="content">
-              <h1 className="hl">
-                <span className="ln" id="l1">
-                  <span className="w"><span className="wi">Coming</span></span>
-                </span>{' '}
-                <span className="ln" id="l2">
-                  <span className="w"><span className="wi eiko" data-hl="u1" data-hl-c="amber">soon</span></span>
-                </span>
-              </h1>
-              <div className="side" id="side">
-                <p id="para">AD Robotics provides robotic services for work that asks too much of the people who do it.</p>
-                <p className="cs-status"><i aria-hidden="true"></i>Our new website is on its way</p>
-              </div>
-            </div>
-            {copyright && <p className="cs-foot">{copyright}</p>}
-          </section>
-        </main>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="icon" type="image/png" href="/brand/favicon.png" />
+        <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+        <link rel="preload" as="image" href={`/assets/media/coming-soon-earth.jpg?v=${V}`} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&display=swap" />
+        <link rel="stylesheet" href={`/assets/css/coming-soon.css?v=${V}`} />
+      </head>
+      <body suppressHydrationWarning>{children}</body>
+    </html>
+  )
+}
+
+/**
+ * The coming soon page: a copy of the holding page that was on adrobotics.com before this project took the domain over
+ * (the earth at night, the name, "Coming soon"). Styles are in public/assets/css/coming-soon.css.
+ */
+export function ComingSoon() {
+  return (
+    <main className="cs-main">
+      <div className="cs-earth" aria-hidden="true">
+        <img src={`/assets/media/coming-soon-earth.jpg?v=${V}`} alt="" loading="eager" decoding="async" />
       </div>
-    </>
+      <div className="cs-layer" aria-hidden="true">
+        {STARS.map(([top, left, size, delay], i) => (
+          <span
+            className="cs-star"
+            key={i}
+            style={{ top: `${top}%`, left: `${left}%`, width: size, height: size, animationDelay: `${delay}s` }}
+          ></span>
+        ))}
+      </div>
+      <div className="cs-layer" aria-hidden="true">
+        <span className="cs-shoot cs-shoot-1"></span>
+        <span className="cs-shoot cs-shoot-2"></span>
+      </div>
+      <div className="cs-content">
+        <div className="cs-pool" aria-hidden="true"></div>
+        <h1 className="cs-title">
+          <span>AD Robotics</span>
+        </h1>
+        <p className="cs-soon">
+          <i aria-hidden="true"></i>
+          Coming Soon
+          <i aria-hidden="true"></i>
+        </p>
+      </div>
+    </main>
   )
 }

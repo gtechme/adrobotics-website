@@ -11,7 +11,7 @@ export async function pageMetadata(slug: string): Promise<Metadata> {
   return page ? { title: page.meta?.title, description: page.meta?.description } : {}
 }
 
-export const LOADER_GATE = `(function(){var d=document.documentElement,skip=false;try{var n=performance.getEntriesByType('navigation')[0],t=n&&n.type;skip=t==='back_forward'||(t==='navigate'&&!!document.referrer&&new URL(document.referrer).origin===location.origin)}catch(e){}try{if(window.self!==window.top)skip=true}catch(e){skip=true}d.classList.add(skip?'ld-skip':'ld-lock');try{history.scrollRestoration=skip?'auto':'manual';if(!skip&&!location.hash)window.scrollTo(0,0)}catch(e){}})()`
+const LOADER_GATE = `(function(){var d=document.documentElement,skip=false;try{var n=performance.getEntriesByType('navigation')[0],t=n&&n.type;skip=t==='back_forward'||(t==='navigate'&&!!document.referrer&&new URL(document.referrer).origin===location.origin)}catch(e){}try{if(window.self!==window.top)skip=true}catch(e){skip=true}d.classList.add(skip?'ld-skip':'ld-lock');try{history.scrollRestoration=skip?'auto':'manual';if(!skip&&!location.hash)window.scrollTo(0,0)}catch(e){}})()`
 
 /** A whole page: skip link, loader (pages with a hero), logo, menu, the page's sections, footer. */
 export async function PageView({ slug, preview = false }: { slug: string; preview?: boolean }) {

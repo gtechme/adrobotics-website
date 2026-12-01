@@ -78,13 +78,15 @@ A page with a Hero block runs a small inline script before anything paints (`LOA
 
 ## The coming soon page
 
-`src/components/ComingSoon.tsx` is the home hero's stage with its own words and no header, menu or footer. It reuses the hero's markup and ids (`.hero2`, `#hFrame`, `#l1`, `#l2`, `#side`, `#fx`) on purpose, so the loader, the entrance animation, the highlight mark and the drifting light field all apply without new script. Its own rules are at the end of `brand.css` under `body.cs`:
+`src/components/ComingSoon.tsx` is a copy of the holding page that was on `adrobotics.com` before this project took the domain over: a photograph of the earth at night, the name and "Coming Soon". The client asked for that page to be kept as it was, so match the original rather than the site's design rules here.
 
-- The hands keep reaching for each other and stop just short of touching. This animates `--hp`, the same value the hero uses to place the hands (`--hp: 1` is fingertips together), registered with `@property` so it can be animated. With reduced motion the hands hold the photo's pose.
-- The page is one screen and does not scroll.
-- The copyright line sits bottom right on wide screens, clear of the mark under the headline, and on the left edge with everything else at 900 pixels and below.
+It stands alone. `ComingSoonDocument` in the same file is its own `<html>`: it loads only `public/assets/css/coming-soon.css`, the photograph (`public/assets/media/coming-soon-earth.jpg`) and Inter 600 from Google Fonts. None of the site's stylesheets or scripts are loaded, there is no loader, and nothing is read from the database, so the page still shows if the database cannot be reached.
 
-The copyright line comes from the Footer global. The other words are written in the component: the sentence about AD Robotics is the approved hero subheading; "Coming soon" and "Our new website is on its way" are not client-approved copy yet. How it is switched on is in [Deployment](deployment.md#coming-soon-mode).
+- The drift of the photograph, the twinkling stars, the two shooting stars and the entrance of the words are CSS animations. With reduced motion they are switched off; that is the one addition to the original.
+- The file has its own `V` for the `?v=` on its stylesheet and image. Bump it after changing either.
+- The browser tab icon is this project's, not the original's placeholder.
+
+How it is switched on is in [Deployment](deployment.md#coming-soon-mode).
 
 ## Live preview
 
