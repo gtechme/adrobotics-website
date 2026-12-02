@@ -10,7 +10,7 @@ It started as a hand-written static demo ("demo-dark-v7") built over several rou
 
 | | |
 | --- | --- |
-| Live address | https://adrobotics.gtechme.info now. `adrobotics.com` once the client changes its DNS; it will show the coming soon page until launch. |
+| Live address | https://adrobotics.gtechme.info now. `adrobotics.com` once the client changes its DNS. Both show the coming soon page until launch; sign in at `/admin` to see the full site. |
 | Staging | `staging.adrobotics.com` once DNS is changed. A separate environment with its own database and media, see [Deployment](deployment.md#environments). |
 | Admin | https://adrobotics.gtechme.info/admin |
 | This documentation | https://adrobotics.gtechme.info/docs (sign-in required), or the `docs/` folder |

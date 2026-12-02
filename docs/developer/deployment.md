@@ -81,7 +81,7 @@ Set each one for Production and, where Staging needs it, again for Staging.
 | `GRAPH_CERT_PRIVATE_KEY`, `GRAPH_CERT_THUMBPRINT` | By hand | Certificate authentication for email (preferred) |
 | `GRAPH_CLIENT_SECRET` | By hand | Only if a client secret is used instead of a certificate |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | By hand | The contact form's CAPTCHA |
-| `COMING_SOON_HOSTS` | By hand | Domains that show the coming soon page, for example `adrobotics.com,www.adrobotics.com`. Other addresses show the site. |
+| `COMING_SOON_HOSTS` | By hand | Domains that show the coming soon page, for example `adrobotics.com,www.adrobotics.com,adrobotics.gtechme.info`. Other addresses show the site. |
 | `COMING_SOON` | By hand | `1` shows the coming soon page on every address. |
 | `ENQUIRY_RECIPIENT_DOMAINS` | By hand | Which domains may receive enquiries, for example `adrobotics.com,unifygroup.ai` |
 
@@ -177,7 +177,7 @@ The coming soon page is `src/components/ComingSoon.tsx`. It can always be viewed
 
 There are two switches, both environment variables on Vercel. A change only takes effect on a new deployment.
 
-- `COMING_SOON_HOSTS` lists the domains that show the coming soon page, comma-separated and without `https://`. Every other address of the same deployment keeps showing the site. This is how the public domain can be connected before launch while `adrobotics.gtechme.info` stays reviewable. On Production it is `adrobotics.com,www.adrobotics.com`; Staging does not set it.
+- `COMING_SOON_HOSTS` lists the domains that show the coming soon page, comma-separated and without `https://`. Every other address of the same deployment keeps showing the site. On Production it is `adrobotics.com,www.adrobotics.com,adrobotics.gtechme.info`, so every public address of Production shows the coming soon page until launch. To review the full site on Production, sign in at `/admin` first, or use Staging, which does not set the variable.
 - `COMING_SOON=1` shows it on every address.
 
 On an address where it is on:
