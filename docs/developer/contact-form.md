@@ -40,13 +40,25 @@ The script learns what the widget is doing from `window.ctCaptcha`, which three 
 | Endpoint, rate limit, trap field, hook | `src/collections/ContactSubmissions.ts` |
 | CAPTCHA check | `src/lib/turnstile.ts` |
 | Recipients, subject and the recipient domain rule | The `enquiry-settings` global (`src/globals/EnquirySettings.ts`), readable only when signed in |
-| The email's wording | `src/email/enquiry.ts` |
+| The email's wording and design | `src/email/enquiry.ts` |
 | Sending | `src/email/graph.ts` |
 | Refused email providers | `src/lib/freeMail.ts`, mirrored in `site.js` |
 
 The collection's own create access is signed-in only, so the endpoint is the only public way to create an enquiry.
 
 By decision, an enquiry holds only a name and a company email, plus a status (New, Replied, Closed) and the email outcome. The visitor receives no email.
+
+## The email's design
+
+The notification has a black header (the emblem and the name, with a Sky Blue rule under it), a light Cloud White panel for the details, a black band under it, and one line of small print, all on a neutral light grey surround. There is no link to the admin in it, by request: the reader replies to the email to answer the visitor. A fully dark version was tried first and judged too black for a mail app.
+
+It is built for mail apps, not browsers: tables for layout, every style inline, and Inter falling back to Arial, because Outlook ignores most CSS and no mail app loads the site's fonts.
+
+**The black bands are pictures, on purpose.** In dark mode the Gmail app recolours an email itself: black backgrounds turn light and white text turns dark. It never recolours pictures. So the header is one picture of the emblem and the name on black (`public/brand/email-header.png`, 560 x 70 at double size), and the band under the panel is a black pixel stretched wide. The light panel and its text are ordinary HTML, which Gmail turns dark in dark mode; that reads fine. Do not turn the header back into text on a black background.
+
+The pictures are not loaded from the site. They travel inside the email as inline attachments (`cid:adr-header`, `cid:adr-ink`), from `src/email/images.ts`, which holds them as base64. That way they show in Outlook without "download pictures", and on Staging, whose address is not public. If the header picture changes, regenerate that module from it. `graphMessage` in `src/email/graph.ts` turns each attachment into a Graph file attachment.
+
+Microsoft Graph takes one body, so the HTML is what is sent. The plain-text version the function also returns is only used if the HTML is ever missing.
 
 ## Security controls
 

@@ -67,6 +67,14 @@ describe('Microsoft Graph mail', () => {
     expect(m.replyTo).toEqual([{ emailAddress: { address: 'visitor@company.com' } }])
   })
 
+  it('carries an inline image as a Graph file attachment, and adds no attachments key without one', () => {
+    expect('attachments' in graphMessage(message)).toBe(false)
+    const m = graphMessage({ ...message, attachments: [{ filename: 'logo.png', content: 'aGVsbG8=', encoding: 'base64', contentType: 'image/png', cid: 'logo' }] })
+    expect(m.attachments).toEqual([
+      { '@odata.type': '#microsoft.graph.fileAttachment', name: 'logo.png', contentType: 'image/png', contentBytes: 'aGVsbG8=', contentId: 'logo', isInline: true },
+    ])
+  })
+
   it('signs in with the app credentials, then sends from the configured mailbox', async () => {
     const calls: { url: string; init: RequestInit }[] = []
     vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {

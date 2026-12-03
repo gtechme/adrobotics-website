@@ -89,9 +89,8 @@ const notify: CollectionAfterChangeHook = async ({ doc, operation, req }) => {
       .filter((email) => !allowed.length || allowed.includes(email.split('@')[1]?.toLowerCase() || ''))
     if (!to.length) result = 'no_recipients'
     else {
-      const origin = process.env.SITE_URL || req.headers?.get?.('origin') || `http://${req.headers?.get?.('host') || 'localhost'}`
-      const { text, html } = enquiryEmail(doc, `${origin.replace(/\/$/, '')}/admin/collections/contact-submissions/${doc.id}`)
-      await payload.sendEmail({ to, replyTo: doc.email, subject: `${settings.subject || 'New website enquiry'}: ${doc.name}`, text, html })
+      const { text, html, attachments } = enquiryEmail(doc)
+      await payload.sendEmail({ to, replyTo: doc.email, subject: `${settings.subject || 'New website enquiry'}: ${doc.name}`, text, html, attachments })
       result = isMailConfigured() ? 'sent' : 'not_set_up'
     }
   } catch (err) {

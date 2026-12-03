@@ -66,10 +66,32 @@ const recipients = (value: unknown) =>
     .filter((a) => a.address)
     .map((a) => ({ emailAddress: a.name ? { address: a.address, name: a.name } : { address: a.address } }))
 
+type Attachment = { filename?: string | false; content?: unknown; encoding?: string; contentType?: string; cid?: string }
+
+/**
+ * Files carried with the message. Only what the site itself sends is supported: content given as a base64 string
+ * or a Buffer. One with a `cid` is an inline image, shown where the HTML says `<img src="cid:...">`.
+ */
+const attachments = (value: unknown) =>
+  (Array.isArray(value) ? (value as Attachment[]) : [])
+    .map((a) => ({
+      bytes: Buffer.isBuffer(a.content) ? a.content.toString('base64') : typeof a.content === 'string' ? (a.encoding === 'base64' ? a.content : Buffer.from(a.content).toString('base64')) : '',
+      a,
+    }))
+    .filter(({ bytes }) => bytes)
+    .map(({ bytes, a }) => ({
+      '@odata.type': '#microsoft.graph.fileAttachment',
+      name: a.filename || 'attachment',
+      contentType: a.contentType || 'application/octet-stream',
+      contentBytes: bytes,
+      ...(a.cid ? { contentId: a.cid, isInline: true } : {}),
+    }))
+
 /** The Graph "message" for a Payload/nodemailer-style email. */
 export function graphMessage(message: SendEmailOptions) {
   const html = typeof message.html === 'string' ? message.html : ''
   const text = typeof message.text === 'string' ? message.text : ''
+  const files = attachments(message.attachments)
   return {
     subject: message.subject || '',
     body: html ? { contentType: 'HTML', content: html } : { contentType: 'Text', content: text },
@@ -77,6 +99,7 @@ export function graphMessage(message: SendEmailOptions) {
     ccRecipients: recipients(message.cc),
     bccRecipients: recipients(message.bcc),
     replyTo: recipients(message.replyTo),
+    ...(files.length ? { attachments: files } : {}),
   }
 }
 
