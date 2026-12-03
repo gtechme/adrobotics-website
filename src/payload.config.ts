@@ -27,9 +27,9 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
-    // AD Robotics branding in place of Payload's: always dark like the site, the brand's logo, emblem and tab icon.
-    // Colours and typeface are in src/app/(payload)/custom.scss.
-    theme: 'dark',
+    // AD Robotics branding in place of Payload's: the brand's logo, emblem and tab icon. Each person chooses light,
+    // dark or automatic on their Account screen. Colours for both, and the typeface, are in src/app/(payload)/custom.scss.
+    theme: 'all',
     meta: {
       titleSuffix: '· AD Robotics',
       description: 'The AD Robotics website admin.',
@@ -56,6 +56,8 @@ export default buildConfig({
       },
       // the documentation (docs/, served at /docs) is one click away for editors
       afterNavLinks: ['/components/admin/HelpLink#HelpLink'],
+      // the home screen after signing in: three short groups of link boxes (the website, its content, the settings)
+      views: { dashboard: { Component: '/components/admin/Dashboard#Dashboard' } },
     },
     importMap: {
       baseDir: path.resolve(dirname),

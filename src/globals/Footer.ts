@@ -5,7 +5,7 @@ import { networks } from '../collections/SocialPosts'
 
 export const Footer: GlobalConfig = {
   slug: 'footer',
-  label: 'Footer (bottom of every page)',
+  label: 'Footer',
   access: { read: () => true },
   admin: { hideAPIURL: true, group: 'Site-wide' },
   fields: [

@@ -3,7 +3,7 @@ import { linkFields } from '../fields/link'
 
 export const Header: GlobalConfig = {
   slug: 'header',
-  label: 'Menu (top of every page)',
+  label: 'Menu',
   access: { read: () => true },
   admin: { hideAPIURL: true, group: 'Site-wide', description: 'The logo is part of the design and is not changed here.' },
   fields: [

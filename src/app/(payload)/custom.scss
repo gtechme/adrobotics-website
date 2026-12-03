@@ -1,6 +1,7 @@
 /* AD Robotics branding for the admin (the site's own styles are in public/assets/css).
    Brand Guidelines colours: Ink #000000, Graphite #141112, Cloud White #FFFEFA, Sky Blue #86AAC3,
-   Sage #87995E, Raw Amber #D68649. Typeface: Inter (self-hosted with the site). The admin is always dark. */
+   Sage #87995E, Raw Amber #D68649. Typeface: Inter (self-hosted with the site). Each person chooses the light or
+   the dark theme on their Account screen; dark matches the site. */
 
 @font-face { font-family: 'Inter'; font-weight: 300; font-style: normal; font-display: swap; src: url('/assets/fonts/Inter-Light.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url('/assets/fonts/Inter-Regular.woff2') format('woff2'); }
@@ -14,6 +15,9 @@
   --adr-sky: #86aac3;
   --adr-sage: #87995e;
   --adr-amber: #d68649;
+  /* accent and warning as text: the brand colours on dark, deeper shades of them on light so they stay readable */
+  --adr-accent-text: var(--adr-sky);
+  --adr-warn-text: var(--adr-amber);
 }
 
 html[data-theme='dark'] {
@@ -35,9 +39,23 @@ html[data-theme='dark'] {
   --theme-success-600: #6f95b0;
 }
 
+html[data-theme='light'] {
+  /* Cloud White for the page, white fields, Graphite text; Payload's own light greys for panels and borders */
+  --theme-bg: var(--adr-cloud);
+  --theme-input-bg: #ffffff;
+  --theme-text: var(--adr-graphite);
+  --theme-success-500: var(--adr-sky);
+  --theme-success-400: #9dbbd0;
+  --theme-success-600: #6f95b0;
+  --adr-accent-text: #3f6e8c;
+  --adr-warn-text: #a55b22;
+}
+/* the logo and emblem are white artwork: shown dark on the light theme */
+html[data-theme='light'] .adr-art { filter: invert(1); }
+
 /* links and the item you are on in the menu: Sky Blue */
 a { text-decoration-color: color-mix(in srgb, var(--adr-sky) 60%, transparent); }
-.nav__link.active, .nav__link:hover, .nav__link:focus-visible { color: var(--adr-sky); }
+.nav__link.active, .nav__link:hover, .nav__link:focus-visible { color: var(--adr-accent-text); }
 .nav__link-indicator { background: var(--adr-sky); }
 
 /* the main button (Save, Create, Login): Sky Blue with Ink text, as on the site's accent */
@@ -60,3 +78,23 @@ a { text-decoration-color: color-mix(in srgb, var(--adr-sky) 60%, transparent); 
 
 /* the sign-in screens: the logo sits a little above the form */
 .template-minimal .login__brand, .template-minimal__wrap .login__brand { margin-bottom: 40px; }
+
+/* ---------- home screen (src/components/admin/Dashboard.tsx): a title, two shortcuts, three groups of link boxes ---------- */
+.adr-home { display: grid; gap: calc(var(--base) * 1.8); max-width: 1000px; padding-bottom: calc(var(--base) * 3); }
+.adr-home a { text-decoration: none; }
+.adr-home h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; font-weight: 300; letter-spacing: -0.01em; }
+.adr-home__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: calc(var(--base) * 0.4); }
+.adr-home__top p { margin: 0; color: var(--theme-elevation-600); }
+.adr-home__top nav { display: flex; gap: 8px; }
+.adr-home__btn { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 4px; background: var(--adr-sky); color: var(--adr-ink); border: 1px solid var(--adr-sky); font-size: 13px; font-weight: 500; }
+/* the main shortcut is Sky Blue with Ink text, like the admin's Save button */
+.adr-home__btn:hover { background: #9dbbd0; border-color: #9dbbd0; }
+.adr-home__btn--quiet { background: transparent; color: var(--theme-text); border: 1px solid var(--theme-elevation-250); }
+.adr-home__btn--quiet:hover { background: var(--theme-elevation-100); border-color: var(--theme-elevation-400); }
+
+.adr-home__label { margin: 0 0 10px; font-size: 13px; line-height: 1.4; font-weight: 400; color: var(--theme-elevation-600); }
+.adr-home__links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.adr-home__links a { display: grid; align-content: start; gap: 2px; height: 100%; padding: 14px 16px; border: 1px solid var(--theme-elevation-150); border-radius: 4px; color: var(--theme-text); font-size: 15px; transition: border-color 0.2s, background 0.2s; }
+.adr-home__links a:hover, .adr-home__links a:focus-visible { border-color: var(--adr-sky); background: var(--theme-elevation-50); }
+.adr-home__links small { color: var(--theme-elevation-600); font-size: 12px; }
+.adr-home__links small.adr-home__alert { color: var(--adr-warn-text); }

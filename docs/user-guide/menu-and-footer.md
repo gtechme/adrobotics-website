@@ -13,7 +13,7 @@ Every link has a **Text** and a **Link**. The link can be:
 | A page | `/about`, using the page's Address |
 | Another website | The full address, starting with `https://` |
 
-## Menu (top of every page)
+## Menu
 
 ![The menu settings](images/menu.png)
 
@@ -22,7 +22,7 @@ Every link has a **Text** and a **Link**. The link can be:
 
 The logo is part of the design and is not changed here.
 
-## Footer (bottom of every page)
+## Footer
 
 ![The footer settings](images/footer.png)
 

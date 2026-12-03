@@ -80,7 +80,7 @@ These were made deliberately. Check with the project owner before reversing one.
 | **The preloader plays on arrival and reload only** | Replaying it on every return to Home felt slow. |
 | **SQLite everywhere** (file locally, Turso in production) | No local setup, and enough for a marketing site. Postgres remains an easy switch. |
 | **Functions run in Mumbai (`bom1`)** | Next to the database. With the default region pages took 3.5 to 4.5 seconds. |
-| **The admin is branded as AD Robotics** and always dark | By request. |
+| **The admin is branded as AD Robotics**, in light or dark as each person chooses, with its own home screen | By request. It was dark only until December 2026. |
 | **Admin wording is plain language** | Editors are not developers. See [Content model](content-model.md) for the conventions. |
 
 ## Where to look next

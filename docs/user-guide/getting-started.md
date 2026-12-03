@@ -16,7 +16,7 @@ If you have forgotten your password, press **Forgot password?** on the sign-in s
 
 ## Finding your way around
 
-After signing in you see the dashboard. The same list appears in the menu on the left of every screen.
+After signing in you see the dashboard: a box for each part of the admin, with a few words saying what it is. **View the website** opens the site in a new tab and **Help** opens this guide. The Enquiries box shows how many enquiries are new. The same parts appear in the menu on the left of every screen, grouped as below; open it with the button at the top left.
 
 ![The dashboard](images/dashboard.png)
 
@@ -28,6 +28,10 @@ After signing in you see the dashboard. The same list appears in the menu on the
 | **Library** | Every photo and video used on the site. |
 | **Settings** | The people who can sign in to the admin. |
 | **Site-wide** | The menu at the top of every page and the footer at the bottom. |
+
+### Light or dark
+
+The admin can be light or dark. Press your picture at the top right to open your account, and choose **Automatic**, **Light** or **Dark** under **Admin Theme**. Automatic follows your computer's own setting. The choice is yours alone; it does not change the website or what other editors see.
 
 ## How the site is put together
 
