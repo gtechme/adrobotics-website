@@ -356,9 +356,9 @@
 
   /* ---------- contact form: checked here, then sent to Payload (/api/contact-submissions/submit) ---------- */
   var form = $('ctForm'), status = $('ctStatus');
-  // company emails only: personal and free mail providers are refused
+  // company emails only: personal and free mail providers are refused, unless the server switched the rule off (data-any-email)
   var FREE = ['gmail.com','googlemail.com','yahoo.com','yahoo.co.uk','ymail.com','hotmail.com','hotmail.co.uk','outlook.com','live.com','msn.com','icloud.com','me.com','mac.com','aol.com','proton.me','protonmail.com','gmx.com','gmx.net','mail.com','zoho.com','yandex.com','yandex.ru','qq.com','163.com','126.com','rediffmail.com','tutanota.com','fastmail.com','hey.com'];
-  function isFreeMail(v) { var d = String(v).split('@')[1]; d = d ? d.trim().toLowerCase() : ''; return FREE.indexOf(d) > -1 || /^(yahoo|hotmail|outlook|live)\./.test(d); }
+  function isFreeMail(v) { if (form && form.hasAttribute('data-any-email')) return false; var d = String(v).split('@')[1]; d = d ? d.trim().toLowerCase() : ''; return FREE.indexOf(d) > -1 || /^(yahoo|hotmail|outlook|live)\./.test(d); }
   function prefill(reason, industry) {
     if (!form) return;
     if (reason && form.reason) form.reason.value = reason;

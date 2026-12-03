@@ -83,6 +83,7 @@ Set each one for Production and, where Staging needs it, again for Staging.
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | By hand | The contact form's CAPTCHA |
 | `COMING_SOON_HOSTS` | By hand | Domains that show the coming soon page, for example `adrobotics.com,www.adrobotics.com,adrobotics.gtechme.info`. Other addresses show the site. |
 | `COMING_SOON` | By hand | `1` shows the coming soon page on every address. |
+| `CONTACT_ALLOW_PERSONAL_EMAIL` | By hand | `1` lets the contact form take personal addresses (Gmail and so on). Unset, they are refused. |
 | `ENQUIRY_RECIPIENT_DOMAINS` | By hand | Which domains may receive enquiries, for example `adrobotics.com,unifygroup.ai` |
 
 Do not set `DATABASE_URL` on Vercel.

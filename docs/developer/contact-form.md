@@ -52,7 +52,7 @@ These were confirmed to the client's IT security team (Unify Group) in November 
 | Recipients limited to company addresses | `ENQUIRY_RECIPIENT_DOMAINS` restricts what a signed-in admin can enter, and addresses outside it are dropped at send time. |
 | The visitor's address is never the sender | It is used as Reply-To only. |
 | No email to the visitor | None is sent. They see a message on the form. |
-| Input validation and sanitising | Name: control characters and line breaks removed, whitespace collapsed, 200 characters at most. Email: validated as an address, 320 characters at most, personal providers refused. The email is built as structured data for Graph (no raw headers, so no header injection) and every value is escaped in its HTML. Database access is parameterised. |
+| Input validation and sanitising | Name: control characters and line breaks removed, whitespace collapsed, 200 characters at most. Email: validated as an address, 320 characters at most, personal providers refused (unless `CONTACT_ALLOW_PERSONAL_EMAIL` is set; see below). The email is built as structured data for Graph (no raw headers, so no header injection) and every value is escaped in its HTML. Database access is parameterised. |
 | CAPTCHA | Cloudflare Turnstile, checked on the server, when its keys are set. |
 | Rate limiting | Five enquiries per ten minutes per visitor address, stored in the database so it holds across server instances. A hidden trap field catches simple bots. |
 
@@ -104,6 +104,12 @@ The form uses [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile
 2. Set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` on Vercel and redeploy.
 
 With either missing, the form works without the CAPTCHA, which is how local development runs. To test locally, start the dev server with Cloudflare's test keys: site key `1x00000000000000000000AA` and secret `1x0000000000000000000000000000000AA` always pass.
+
+## Company emails only
+
+The form refuses personal and free mail providers (the list is in `src/lib/freeMail.ts`, mirrored in `site.js`), in the browser and again on the server.
+
+`CONTACT_ALLOW_PERSONAL_EMAIL=1` switches the rule off: the server accepts any valid address and puts `data-any-email` on the form, which tells `site.js` to skip its own check. Remove the variable and redeploy to switch the rule back on. It is set on Production and Staging since 4 December 2026, at GTECH's request, "for now". The rule is one of the controls confirmed to the client's IT security team, so tell them it is off, and switch it back on before launch unless they agree otherwise.
 
 ## Restricting recipients
 

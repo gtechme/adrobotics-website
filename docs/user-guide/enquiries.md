@@ -40,7 +40,7 @@ For security, the list may be limited to company email addresses. If an address 
 
 ## The form itself
 
-The form asks for a name and a company email. Personal addresses such as Gmail, Yahoo, Outlook and Hotmail are refused with the message "Please use your company email address."
+The form asks for a name and a company email. Personal addresses such as Gmail, Yahoo, Outlook and Hotmail are refused with the message "Please use your company email address." Your developer can switch this rule off, and it is off at the moment, so personal addresses are accepted for now.
 
 The form is protected against automated spam. Most visitors never notice; occasionally one is asked to tick a box to confirm they are a person. Sending is also limited to five enquiries every ten minutes from the same visitor.
 

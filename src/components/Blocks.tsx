@@ -3,6 +3,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Section, SectionOf } from '@/lib/pages'
 import type { Faq, Robot, SocialPost, Solution, TeamMember } from '@/payload-types'
 import { delay, esc, href, mediaAlt, mediaSize, mediaUrl, paragraphs, partial, payloadClient, type MediaRef } from '@/lib/site'
+import { personalEmailAllowed } from '@/lib/freeMail'
 import { turnstileEnabled, turnstileSiteKey } from '@/lib/turnstile'
 import { socialIcons } from './Chrome'
 import { HeadlineText, Highlight, lines } from './Headline'
@@ -288,6 +289,7 @@ function Contact({ b }: { b: SectionOf<'contact'> }) {
           className="ct-form ct-min"
           id="ctForm"
           noValidate
+          data-any-email={personalEmailAllowed() ? '' : undefined}
           data-success={b.successMessage || 'Thank you. Our team will be in touch shortly.'}
           data-error={b.errorMessage || 'Sorry, your enquiry could not be sent. Please try again.'}
         >

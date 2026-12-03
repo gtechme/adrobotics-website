@@ -45,6 +45,7 @@ pnpm dev -p 4390
 | `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `MAIL_FROM` | leave empty | when supplied | Enquiry emails |
 | `GRAPH_CERT_PRIVATE_KEY`, `GRAPH_CERT_THUMBPRINT` | leave empty | set by hand | Certificate for email (or `GRAPH_CLIENT_SECRET` instead) |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | leave empty | set by hand | The form's CAPTCHA. Empty means no CAPTCHA. |
+| `CONTACT_ALLOW_PERSONAL_EMAIL` | leave empty | `1` for now | `1` lets the form take personal addresses |
 | `ENQUIRY_RECIPIENT_DOMAINS` | leave empty | set by hand | Limits who can receive enquiries |
 | `COMING_SOON_HOSTS`, `COMING_SOON` | leave empty | set by hand | Show visitors the coming soon page instead of the site: on the listed domains, or with `COMING_SOON=1` everywhere |
 | `MAIL_FROM_NAME` | optional | optional | Display name on emails |
