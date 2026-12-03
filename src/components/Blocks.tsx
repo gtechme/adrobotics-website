@@ -278,6 +278,18 @@ function Contact({ b }: { b: SectionOf<'contact'> }) {
   const captcha = turnstileEnabled() ? turnstileSiteKey() : ''
   return (
     <section className="ct" id="contact" aria-label="Contact">
+      {/* what the widget reports, for the form's script: set here, in the page, so it exists before the widget starts */}
+      {captcha && (
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'window.ctCaptcha={failed:false,ask:false};' +
+              'window.ctCaptchaOk=function(){ctCaptcha.failed=false;ctCaptcha.ask=false};' +
+              'window.ctCaptchaError=function(){ctCaptcha.failed=true;return true};' +
+              'window.ctCaptchaAsk=function(){ctCaptcha.ask=true};',
+          }}
+        />
+      )}
       {captcha && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
       <div className="ct-grid">
         <div className="ct-intro">
@@ -307,7 +319,7 @@ function Contact({ b }: { b: SectionOf<'contact'> }) {
               className="ct-captcha"
               suppressHydrationWarning
               dangerouslySetInnerHTML={{
-                __html: `<div class="cf-turnstile" data-sitekey="${esc(captcha)}" data-theme="dark" data-appearance="interaction-only" data-size="flexible"></div>`,
+                __html: `<div class="cf-turnstile" data-sitekey="${esc(captcha)}" data-theme="dark" data-appearance="interaction-only" data-size="flexible" data-callback="ctCaptchaOk" data-error-callback="ctCaptchaError" data-before-interactive-callback="ctCaptchaAsk"></div>`,
               }}
             />
           )}

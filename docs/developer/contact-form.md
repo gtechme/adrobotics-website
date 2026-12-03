@@ -22,6 +22,15 @@ afterChange hook
 
 A mail failure never fails the submission: the enquiry is already saved, and the visitor still sees the success message.
 
+## What the visitor sees while it sends
+
+- The Send button keeps its size, shows a small spinning ring in place of its label and cannot be pressed again (`.is-busy`, styled at the end of `brand.css`). With reduced motion the ring is a still "Sending…". The status line says "Sending" for screen readers only (`.ct-status.busy`).
+- If the CAPTCHA has no token yet, the loader stays and the enquiry is sent as soon as the token arrives, so nobody presses Send twice. It gives up after 12 seconds.
+- If Cloudflare wants the visitor to tick its box, the status line asks for that, and the enquiry is sent once they have (up to two minutes).
+- If the CAPTCHA fails outright, the visitor is told the security check could not load. The usual cause is a hostname that is not on the widget's list in Cloudflare (error 110200 in the browser console): every address the form is used on must be listed there, including `adrobotics.com` before launch.
+
+The script learns what the widget is doing from `window.ctCaptcha`, which three small callbacks keep up to date. They are an inline script in the Contact block, next to the widget, so they exist before Turnstile starts; the widget names them in its `data-callback`, `data-error-callback` and `data-before-interactive-callback` attributes.
+
 ## Pieces
 
 | Piece | Where |

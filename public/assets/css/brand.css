@@ -286,3 +286,14 @@ html.ld-skip #ldr{display:none}
 .nav{transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s}
 html.at-foot .nav{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s .45s}
 html.at-foot .nav > *{pointer-events:none}
+
+/* ---------- contact form: while an enquiry is being sent, the button shows a loader in place of its label ---------- */
+.ct-form .sq.is-busy{cursor:progress}
+.ct-form .sq.is-busy .sq-lb{position:relative;color:transparent !important}
+.ct-form .sq.is-busy .sq-lb::before{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border:2px solid #000000;border-right-color:transparent;border-radius:50%;animation:ct-spin .7s linear infinite}
+@keyframes ct-spin{to{transform:rotate(360deg)}}
+/* the status line is still read out ("Sending") but not shown */
+.ct-status.busy{opacity:0}
+@media (prefers-reduced-motion:reduce){
+  .ct-form .sq.is-busy .sq-lb::before{content:"Sending\2026";display:grid;place-items:center;width:auto;height:auto;border:0;border-radius:0;color:#000000;animation:none}
+}

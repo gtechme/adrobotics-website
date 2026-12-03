@@ -385,43 +385,62 @@
       var okMsg = form.getAttribute('data-success') || 'Thank you. Our team will be in touch shortly.';
       var errMsg = form.getAttribute('data-error') || 'Sorry, your enquiry could not be sent. Please try again.';
       var trap = form.elements['company_website'];
-      // CAPTCHA (Cloudflare Turnstile), present only when the site has it switched on; it puts its token in a hidden field
-      var human = form.querySelector('[name="cf-turnstile-response"]');
+      // CAPTCHA (Cloudflare Turnstile), present only when the site has it switched on; it puts its token in a hidden field.
+      // window.ctCaptcha is kept up to date by the widget's callbacks (set in the page, next to the widget).
       var hasCaptcha = !!form.querySelector('.cf-turnstile');
-      if (hasCaptcha && !(human && human.value)) {
-        status.className = 'ct-status err';
-        status.textContent = 'Please wait a moment for the security check to finish, then send again.';
-        return;
-      }
-      status.className = 'ct-status';
-      status.textContent = 'Sending…';
-      if (btn) btn.disabled = true;
-      fetch('/api/contact-submissions/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: form.elements['name'].value.trim(), email: form.elements['email'].value.trim(), company_website: trap ? trap.value : '', turnstile_token: human ? human.value : '' })
-      }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok && d.ok !== false, status: r.status, message: d && d.message }; });
-      }).then(function (res) {
-        if (!res.ok) {
-          // the server's own wording for a refused address or too many attempts; otherwise the general message
+      var token = function () { var f = form.querySelector('[name="cf-turnstile-response"]'); return f ? f.value : ''; };
+      var captcha = window.ctCaptcha || {};
+      // while it works, the button shows a loader in place of its label; the status line only speaks to screen readers
+      var busy = function (on) {
+        if (!btn) return;
+        btn.disabled = on; btn.classList.toggle('is-busy', on);
+        if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
+      };
+      var working = function () { status.className = 'ct-status busy'; status.textContent = 'Sending'; };
+      var fail = function (text) { status.className = 'ct-status err'; status.textContent = text; busy(false); };
+      var send = function () {
+        working();
+        fetch('/api/contact-submissions/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: form.elements['name'].value.trim(), email: form.elements['email'].value.trim(), company_website: trap ? trap.value : '', turnstile_token: token() })
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok && d.ok !== false, status: r.status, message: d && d.message }; });
+        }).then(function (res) {
+          if (!res.ok) {
+            // the server's own wording for a refused address or too many attempts; otherwise the general message
+            status.className = 'ct-status err';
+            status.textContent = (res.status === 400 || res.status === 422 || res.status === 429) && res.message ? res.message : errMsg;
+            return;
+          }
+          status.className = 'ct-status ok';
+          status.textContent = okMsg;
+          var dialKeep = form.dial ? form.dial.value : '';
+          form.reset();
+          if (form.dial) form.dial.value = dialKeep;
+        }).catch(function () {
           status.className = 'ct-status err';
-          status.textContent = (res.status === 400 || res.status === 422 || res.status === 429) && res.message ? res.message : errMsg;
+          status.textContent = errMsg;
+        }).then(function () {
+          busy(false);
+          // a Turnstile token can be used once: ask for a fresh one for the next attempt
+          if (hasCaptcha && window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }
+        });
+      };
+      working(); busy(true);
+      if (!hasCaptcha || token()) { send(); return; }
+      // the security check has not finished: keep the loader and send as soon as it has, so nobody presses Send twice
+      var began = Date.now();
+      (function wait() {
+        if (token()) { send(); return; }
+        if (captcha.failed) { fail('The security check could not load. Please refresh the page and try again.'); return; }
+        if (captcha.ask) { status.className = 'ct-status'; status.textContent = 'Please confirm you are a person in the box above.'; }
+        if (Date.now() - began > (captcha.ask ? 120000 : 12000)) {
+          fail(captcha.ask ? 'Please confirm you are a person in the box above, then send again.' : 'The security check is taking too long. Please refresh the page and try again.');
           return;
         }
-        status.className = 'ct-status ok';
-        status.textContent = okMsg;
-        var dialKeep = form.dial ? form.dial.value : '';
-        form.reset();
-        if (form.dial) form.dial.value = dialKeep;
-      }).catch(function () {
-        status.className = 'ct-status err';
-        status.textContent = errMsg;
-      }).then(function () {
-        if (btn) btn.disabled = false;
-        // a Turnstile token can be used once: ask for a fresh one for the next attempt
-        if (hasCaptcha && window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }
-      });
+        setTimeout(wait, 200);
+      })();
     });
   }
 
