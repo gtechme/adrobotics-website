@@ -20,6 +20,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Keep search engines off everything that is not the real site: every Staging address (Vercel calls any
+  // environment other than Production "preview"), and Production's own vercel.app addresses, which are public
+  // since Vercel sign-in was switched off for the project.
+  async headers() {
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+    const vercelEnv = process.env.VERCEL_ENV
+    if (vercelEnv && vercelEnv !== 'production') return [{ source: '/:path*', headers: noindex }]
+    return [{ source: '/:path*', has: [{ type: 'host', value: '.*\\.vercel\\.app' }], headers: noindex }]
+  },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

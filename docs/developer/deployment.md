@@ -16,7 +16,7 @@
 | | Production | Staging |
 | --- | --- | --- |
 | Branch | `main` | `staging` |
-| Address | `adrobotics.com` and `www.adrobotics.com` once the client's DNS points here; `adrobotics.gtechme.info` meanwhile and afterwards | `staging.adrobotics.com` once DNS points here; until then only the deployment's `vercel.app` address, behind Vercel sign-in |
+| Address | `www.adrobotics.com` (`adrobotics.com` redirects to it) and `adrobotics.gtechme.info` | `staging.adrobotics.com`, public |
 | Vercel environment | Production | The custom environment `staging` (Settings → Environments), which tracks the `staging` branch |
 | Database (Turso) | `adrobotics-website` | `adrobotics-website-staging` |
 | Media (Vercel Blob) | `adrobotics-website-media` | `adrobotics-website-media-staging` |
@@ -30,7 +30,7 @@ Rules that keep the two apart:
 - **Every variable is set per environment.** A variable added for Production does not exist on Staging, and the other way round. Check both when adding one.
 - **Each Turso database is connected to one environment only**, with "Create database branch for deployment" off. Vercel treats a custom environment as a kind of preview: when the production database was still connected to Preview with that option on, Staging deployments were quietly given a throwaway copy of production instead of the staging database.
 - **Ordinary preview deployments have no database** as a result. A branch other than `main` and `staging` will not build a working site; use Staging.
-- Signing in to Vercel protects every address except custom domains, so `staging.adrobotics.com` is public once DNS points to it.
+- **Vercel sign-in (Deployment Protection) is off for the project**, since 4 December 2026, so that `staging.adrobotics.com` is public. With it on, Vercel asked for a sign-in there even under "all except custom domains", because it treats a custom environment like a preview. Every `vercel.app` address is public as a result. `next.config.ts` sends `X-Robots-Tag: noindex, nofollow` on every Staging address and on any `vercel.app` address, so only Production's own domains can be indexed.
 
 What differs on Staging: `SITE_URL` is `https://staging.adrobotics.com`; `PAYLOAD_SECRET` is its own; the CAPTCHA uses Cloudflare's public test keys, which always pass; `COMING_SOON_HOSTS` is not set, so Staging always shows the site; email is not configured, so enquiries are saved but not sent.
 
@@ -48,7 +48,7 @@ Admin users are copied, so staging accepts the production sign-in details as the
 
 ### The DNS records
 
-Managed by the client at AEserver. Each domain also needs its `_vercel` TXT record from Settings → Domains, because the domain was previously on another Vercel account.
+Managed by the client at AEserver. In place and verified in Vercel since 4 December 2026. Each domain also has a `_vercel` TXT record from Settings → Domains, because the domain was previously on another Vercel account; removing a domain from the project and adding it again would need a new one.
 
 | Type | Name | Value |
 | --- | --- | --- |
