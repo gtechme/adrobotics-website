@@ -16,7 +16,7 @@
 | | Production | Staging |
 | --- | --- | --- |
 | Branch | `main` | `staging` |
-| Address | `www.adrobotics.com` (`adrobotics.com` redirects to it) and `adrobotics.gtechme.info` | `staging.adrobotics.com`, public |
+| Address | `www.adrobotics.com` (`adrobotics.com` redirects to it) and `adrobotics.gtechme.info` | `staging.adrobotics.com`, behind Vercel sign-in |
 | Vercel environment | Production | The custom environment `staging` (Settings → Environments), which tracks the `staging` branch |
 | Database (Turso) | `adrobotics-website` | `adrobotics-website-staging` |
 | Media (Vercel Blob) | `adrobotics-website-media` | `adrobotics-website-media-staging` |
@@ -30,7 +30,7 @@ Rules that keep the two apart:
 - **Every variable is set per environment.** A variable added for Production does not exist on Staging, and the other way round. Check both when adding one.
 - **Each Turso database is connected to one environment only**, with "Create database branch for deployment" off. Vercel treats a custom environment as a kind of preview: when the production database was still connected to Preview with that option on, Staging deployments were quietly given a throwaway copy of production instead of the staging database.
 - **Ordinary preview deployments have no database** as a result. A branch other than `main` and `staging` will not build a working site; use Staging.
-- **Vercel sign-in (Deployment Protection) is off for the project**, since 4 December 2026, so that `staging.adrobotics.com` is public. With it on, Vercel asked for a sign-in there even under "all except custom domains", because it treats a custom environment like a preview. Every `vercel.app` address is public as a result. `next.config.ts` sends `X-Robots-Tag: noindex, nofollow` on every Staging address and on any `vercel.app` address, so only Production's own domains can be indexed.
+- **Vercel sign-in (Deployment Protection) is on**, set to "all except custom domains". That leaves Production's domains public, but `staging.adrobotics.com` still asks for a sign-in, because Vercel treats a custom environment like a preview. Switching the protection off is the only free way to open Staging, and it opens every `vercel.app` address too; it was tried on 4 December 2026 and reverted. `next.config.ts` sends `X-Robots-Tag: noindex, nofollow` on every Staging address and on any `vercel.app` address, so only Production's own domains can be indexed even if the protection is off.
 
 What differs on Staging: `SITE_URL` is `https://staging.adrobotics.com`; `PAYLOAD_SECRET` is its own; the CAPTCHA uses Cloudflare's public test keys, which always pass; `COMING_SOON_HOSTS` is not set, so Staging always shows the site; email is not configured, so enquiries are saved but not sent.
 

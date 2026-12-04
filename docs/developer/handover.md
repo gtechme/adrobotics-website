@@ -11,7 +11,7 @@ It started as a hand-written static demo ("demo-dark-v7") built over several rou
 | | |
 | --- | --- |
 | Live address | https://www.adrobotics.com (`adrobotics.com` redirects to it) and https://adrobotics.gtechme.info. Both show the coming soon page until launch; sign in at `/admin` to see the full site. |
-| Staging | https://staging.adrobotics.com, public. A separate environment with its own database and media, see [Deployment](deployment.md#environments). |
+| Staging | https://staging.adrobotics.com, behind Vercel sign-in. A separate environment with its own database and media, see [Deployment](deployment.md#environments). |
 | Admin | https://adrobotics.gtechme.info/admin |
 | This documentation | https://adrobotics.gtechme.info/docs (sign-in required), or the `docs/` folder |
 | Repository | https://github.com/gtechme/adrobotics-website |
@@ -50,7 +50,7 @@ In rough order of importance.
 9. **Official emblem and favicon.** The icons in `public/brand` were cut from the logo file. Replace them if the client supplies proper ones.
 10. **Preview deployments do not work**, by design: only Production and Staging have a database. Switch them off in Vercel's Git settings if the failed builds are a nuisance.
 11. **The client's DNS is done.** The client's IT added the records on 4 December 2026 and `adrobotics.com`, `www` and `staging` were verified in Vercel the same day. Nothing left to do; the records are listed in [Deployment](deployment.md#the-dns-records).
-12. **Staging is public**, by request, since 4 December 2026. Vercel's sign-in protection is switched off for the whole project, because Vercel protects a custom environment's domain like a preview and the only free way to open it is to switch the protection off. So every `vercel.app` address of the project is public too. Staging and all `vercel.app` addresses send `X-Robots-Tag: noindex, nofollow` (`next.config.ts`), so search engines skip them. To close Staging again: Vercel → Settings → Deployment Protection → Vercel Authentication.
+12. **Staging asks for a Vercel sign-in**, on `staging.adrobotics.com` too: Vercel protects a custom environment's domain like a preview, even under "all except custom domains". The protection was switched off for a short time on 4 December 2026 to make Staging public, then switched back on by request. To show Staging to someone without a Vercel account in the team, use a share link, or switch Vercel Authentication off (Settings → Deployment Protection), which also opens every `vercel.app` address. Staging and all `vercel.app` addresses send `X-Robots-Tag: noindex, nofollow` (`next.config.ts`) either way.
 13. **At launch:** remove `COMING_SOON_HOSTS` from Production, set Production's `SITE_URL` to `https://www.adrobotics.com`, and redeploy.
 
 ### Coming soon page
