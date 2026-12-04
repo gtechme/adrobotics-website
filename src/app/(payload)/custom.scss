@@ -50,6 +50,10 @@ html[data-theme='light'] {
   --adr-accent-text: #3f6e8c;
   --adr-warn-text: #a55b22;
 }
+/* Account screen: the theme choice is Light or Dark. "Automatic" is hidden because the admin opens dark by default
+   (src/proxy.ts), which Automatic would be reset to on the next screen. */
+.radio-group--group li:has(input[id='field-theme-auto']), li:has(> label input[id='field-theme-auto']) { display: none; }
+
 /* the logo and emblem are white artwork: shown dark on the light theme */
 html[data-theme='light'] .adr-art { filter: invert(1); }
 

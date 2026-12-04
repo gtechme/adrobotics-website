@@ -31,7 +31,7 @@ After signing in you see the dashboard: a box for each part of the admin, with a
 
 ### Light or dark
 
-The admin can be light or dark. Press your picture at the top right to open your account, and choose **Automatic**, **Light** or **Dark** under **Admin Theme**. Automatic follows your computer's own setting. The choice is yours alone; it does not change the website or what other editors see.
+The admin opens dark. To change it, press your picture at the top right to open your account, and choose **Light** or **Dark** under **Admin Theme**. The choice is remembered on that computer and is yours alone; it does not change the website or what other editors see.
 
 ## How the site is put together
 
