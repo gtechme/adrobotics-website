@@ -20,7 +20,13 @@ export const Robots: CollectionConfig = {
         {
           label: 'Text',
           fields: [
-            { name: 'name', type: 'text', required: true },
+            {
+              type: 'row',
+              fields: [
+                { name: 'name', type: 'text', required: true, admin: { width: '50%' } },
+                { name: 'tag', type: 'text', label: 'Tag after the name', admin: { width: '50%', description: 'Optional, for a robot that is not available yet: "coming soon" shows as "Humanoid: coming soon".' } },
+              ],
+            },
             { name: 'description', type: 'textarea', label: 'Text', required: true, admin: { description: 'Shown when the card opens.' } },
           ],
         },
@@ -31,7 +37,7 @@ export const Robots: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'image', type: 'upload', relationTo: 'media', label: 'Photo', required: true, admin: { width: '50%' } },
-                { name: 'film', type: 'upload', relationTo: 'media', label: 'Video', admin: { width: '50%', description: 'Optional. Plays when the card is pointed at or tapped.' } },
+                { name: 'film', type: 'upload', relationTo: 'media', label: 'Video', admin: { width: '50%', description: 'Optional. Plays when the card is pointed at; on phones it plays by itself while the card is on screen.' } },
               ],
             },
             { type: 'row', fields: [focus('imagePosition', 'Photo focus'), focus('filmPosition', 'Video focus')] },

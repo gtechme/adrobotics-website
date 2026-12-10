@@ -16,7 +16,7 @@ type Link = { href: string; label: string; note?: string; alert?: boolean }
 const CONTENT: Link[] = [
   { href: '/admin/collections/solutions', label: 'Solutions', note: 'What the company offers' },
   { href: '/admin/collections/robots', label: 'Robots', note: 'The products' },
-  { href: '/admin/collections/team-members', label: 'People', note: 'The team on About Us' },
+  { href: '/admin/collections/team-members', label: 'People', note: 'The photo reel on About Us' },
   { href: '/admin/collections/faqs', label: 'Questions and answers', note: 'The FAQ list' },
   { href: '/admin/collections/news', label: 'News', note: 'Articles' },
   { href: '/admin/collections/social-posts', label: 'Social posts', note: 'The Follow Us feed' },

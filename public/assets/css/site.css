@@ -2,11 +2,14 @@
 @font-face{font-family:"Inter";src:url("../fonts/Inter-Light.woff2") format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"Inter";src:url("../fonts/Inter-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Inter";src:url("../fonts/Inter-Medium.woff2") format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"PP Mori";src:url("../fonts/PPMori-Extralight.woff2") format("woff2");font-weight:100 399;font-display:swap}
+@font-face{font-family:"PP Mori";src:url("../fonts/PPMori-Regular.woff2") format("woff2");font-weight:400 599;font-display:swap}
+@font-face{font-family:"PP Mori";src:url("../fonts/PPMori-Semibold.woff2") format("woff2");font-weight:600 900;font-display:swap}
 @font-face{font-family:"PP Eiko";src:url("../fonts/PPEiko-Thin.woff2") format("woff2");font-weight:100 400;font-style:normal;font-display:swap}
 :root{
   --bg:#000000; --bg-2:#000000; --ink:#FFFEFA; --ink-2:rgba(255,254,250,.7); --ink-3:rgba(255,254,250,.42); --line:rgba(255,254,250,.1);
   --accent:#86AAC3; --steel:#6B6B6B; --navy:#1A1A1A; --ocean:#3A3A3A; --terracotta:#A6A6A3; --stone:#B8B5B0;
-  --sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --sans:"PP Mori","Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
   --serif:"PP Eiko","Times New Roman",Georgia,serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --paper:#F0EDE6; --ink-d:#000000;

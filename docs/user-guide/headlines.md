@@ -25,7 +25,7 @@ For example, "Autonomy at work" is **Autonomy** before the highlight and **at wo
 
 Open **Hand-drawn mark on the highlighted phrase** to change it.
 
-- **Mark:** no mark, one of three underlines, or one of two circles.
+- **Mark:** no mark, one of six underlines, one of three circles, or a spiral.
 - **Mark colour:** Raw Amber, Sky Blue, Sage, Terracotta or Cloud White.
 
 The five numbers underneath nudge the mark's size and position. Leave them as they are unless the mark sits badly after you change the wording, for example if a longer phrase makes an underline look too short.

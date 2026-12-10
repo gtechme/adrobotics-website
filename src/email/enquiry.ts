@@ -29,6 +29,7 @@ export function enquiryEmail(doc: ContactSubmission) {
   const rows: [string, string][] = [
     ['Name', doc.name],
     ['Company email', doc.email],
+    ...(doc.message ? ([['Message', doc.message]] as [string, string][]) : []),
     ['Received', `${when} (Abu Dhabi time)`],
   ]
   const text =
@@ -37,7 +38,9 @@ export function enquiryEmail(doc: ContactSubmission) {
     `\n\nReply to this email to answer ${doc.name} directly.\n`
 
   const value = (k: string, v: string) =>
-    k === 'Company email' ? `<a href="mailto:${esc(v)}" style="color:${GRAPHITE};text-decoration:underline">${esc(v)}</a>` : esc(v)
+    k === 'Company email'
+      ? `<a href="mailto:${esc(v)}" style="color:${GRAPHITE};text-decoration:underline">${esc(v)}</a>`
+      : esc(v).replace(/\n/g, '<br>') // the message keeps its line breaks; everything else is one line
   const detail = rows
     .map(
       ([k, v]) =>

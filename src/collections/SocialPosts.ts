@@ -5,6 +5,7 @@ export const networks = [
   { label: 'Instagram', value: 'instagram' },
   { label: 'YouTube', value: 'youtube' },
   { label: 'X', value: 'x' },
+  { label: 'TikTok', value: 'tiktok' },
 ]
 
 /** The cards in the "Follow us" feed. Pages choose and order them in their Social feed section. */
@@ -28,6 +29,7 @@ export const SocialPosts: CollectionConfig = {
         { name: 'isVideo', type: 'checkbox', label: 'This post is a video', defaultValue: false, admin: { width: '33%', description: 'Adds a play icon to the card.' } },
       ],
     },
+    { name: 'handle', type: 'text', label: 'Account name', admin: { description: 'Shown on the card, for example "@adrobotics_". Left empty, the card says "@adrobotics".' } },
     { name: 'url', type: 'text', label: 'Link to the post', required: true, admin: { description: 'The post on its network, starting with https://. Opens in a new tab.' } },
     { name: 'image', type: 'upload', relationTo: 'media', label: 'Photo', required: true },
     { name: 'text', type: 'textarea', label: 'Post text', required: true },

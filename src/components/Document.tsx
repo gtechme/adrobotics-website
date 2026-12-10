@@ -3,7 +3,7 @@ import { LivePreviewListener } from './LivePreviewListener'
 import { SiteScripts } from './SiteScripts'
 
 /** Bump when a file in public/assets changes, so browsers fetch the new one. */
-const V = '20261204b'
+const V = '20261211c'
 
 const base = [`/assets/vendor/lenis.min.js`, `/assets/js/site.js?v=${V}`, `/assets/js/brand.js?v=${V}`]
 
@@ -24,6 +24,8 @@ export function Document({
     <html lang="en" className={preview ? 'in-preview' : undefined} suppressHydrationWarning>
       <head>
         {preview && <meta name="robots" content="noindex, nofollow" />}
+        {/* the page is black from the first paint, before the stylesheets arrive (no white flash on phones) */}
+        <style dangerouslySetInnerHTML={{ __html: 'html,body{background:#000;color:#FFFEFA}' }} />
         <link rel="icon" type="image/png" href="/brand/favicon.png" />
         <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

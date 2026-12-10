@@ -13,6 +13,17 @@ export const linkFields = (): Field[] => [
   },
 ]
 
+/** Up to two buttons under a piece of text. The first is the solid (main) button, the second the outlined one. */
+export const buttons = (description = 'Up to two. The first is the main, solid button; the second is outlined.'): Field => ({
+  name: 'buttons',
+  type: 'array',
+  label: 'Buttons',
+  labels: { singular: 'Button', plural: 'Buttons' },
+  maxRows: 2,
+  admin: { description: `${description} A link to another site opens in a new tab.` },
+  fields: linkFields(),
+})
+
 export const seo = (): Field => ({
   name: 'meta',
   type: 'group',

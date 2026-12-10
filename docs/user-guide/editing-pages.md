@@ -29,7 +29,7 @@ Change the text you want, then save (see below). To close the section again, cli
 - **Add:** press **Add Section** under the list and choose from the menu.
 - **Remove or duplicate:** use the **⋯** button on the right of the section.
 
-Most sections can be used once per page, because they are built around animations that expect a single copy. If you add a second one, the admin tells you when you try to save. The three plain sections, **Text**, **Text with picture** and **Text with cards**, can be used as many times as you like.
+Most sections can be used once per page, because they are built around animations that expect a single copy. If you add a second one, the admin tells you when you try to save. The two plain sections, **Text** and **Text with video**, can be used as many times as you like.
 
 The Home page was designed as a whole. You can reorder its sections, but check the result in the preview before publishing.
 
@@ -75,7 +75,7 @@ Good to know:
 
 1. In **Pages**, press **Create New**.
 2. Give it a **Page name** and an **Address**, for example `privacy`.
-3. Add a **Page title and intro** section, then one or more **Text** sections for the body.
+3. Add a **Page opening** section for the title, then one or more **Text** sections for the body.
 4. Fill in the **Search and sharing** tab.
 5. Press **Publish changes**.
 
@@ -87,23 +87,23 @@ The page is then live at its address, for example `/privacy`. To link to it from
 
 | Section | What it is |
 | --- | --- |
-| Hero (opening screen) | The full-screen opening with the headline, text, two buttons and the video. |
+| Hero (opening screen) | The full-screen opening with the headline, text and button over the photo. |
 | Solutions | The full-screen panels, one per industry. |
 | Robots and intelligence layer | The three-tab section with the robot cards. |
-| News | Three news articles, chosen automatically. |
-| Social feed | The sideways-scrolling row of posts. |
-| Contact form | The headline, text and the form. |
+| News | Up to three news articles, chosen automatically. |
+| Social feed | The sideways-scrolling row of posts. It can be hidden with a tick box, and is hidden today. |
+| Contact form | The headline, text and the form (name, company email and an optional message). |
 
 **Page sections**
 
 | Section | What it is |
 | --- | --- |
-| Page title and intro | The large title at the top of a page with a short intro beside it. |
-| Text with cards | A heading and text with cards beside it, such as Vision and Mission. |
-| Text with picture | A heading and text beside a photo. |
-| People (photo reel) | The slideshow of team photos. |
-| Careers (job listing) | A photo with the live list of open roles. |
+| Page opening (title, buttons, video) | The large title at the top of a page, up to two buttons under it, and a silent looping video beside it. Without a video, the title stands alone. |
+| Text with video | A heading and text beside one or more silent videos, which play one after the other while the section is on screen. |
+| People (photo reel) | A heading, a line of text and up to two buttons beside the slideshow of photos. It can be hidden with a tick box. |
 | Questions and answers | The list of questions that open and close. |
 | Text | Plain writing, for pages such as terms or a privacy policy. |
 
-Some parts are part of the design and are not edited in the admin: the hands photo in the hero, the animated diagram, the camera-feed panel, and the list of open roles, which comes live from the Greenhouse job board.
+Some parts are part of the design and are not edited in the admin: the photo in the hero, the animated diagram, the photo and video of the Command and control tab, and the logo.
+
+**Buttons.** Where a section has a **Buttons** list, the first button is the solid one and the second is outlined. A link to another website opens in a new tab.

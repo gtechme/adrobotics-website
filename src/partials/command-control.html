@@ -1,20 +1,8 @@
-      <div class="cp-panel cp-ccx" data-panel="1" role="tabpanel" aria-labelledby="pt-command-control">
+      <div class="cp-panel cp-ccx" data-panel="2" role="tabpanel" aria-labelledby="pt-command-control">
         <div class="ccx-main">
-          <figure class="ccx-feed ccx-feed--main">
-            <img decoding="async" src="/assets/media/feed-perimeter.webp" alt="Robodog camera feed at a desert perimeter, people detected" loading="lazy">
-            <span class="ccx-box ccx-box--alert" style="left:64.5%;top:11%;width:20.5%;height:78%"><b>Personnel</b></span>
-            <span class="ccx-box ccx-box--unit" style="left:47%;top:56%;width:20%;height:35%"><b>Robodog</b></span>
-            <figcaption><span>Robodog · Perimeter patrol</span></figcaption>
+          <figure class="ccx-feed ccx-feed--main ccx-clean" id="ccxMain" tabindex="0" aria-label="Security footage: hover to play">
+            <img src="/assets/media/ccx-banner.jpg" alt="A security officer taking the call after a Robodog alert" loading="lazy">
+            <video class="ccx-film" src="/assets/media/ccx-corniche.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
           </figure>
-          <div class="ccx-thumbs">
-            <figure class="ccx-feed"><img decoding="async" src="/assets/media/feed-atrium.webp" alt="Delivery Bot camera feed in a building lobby" loading="lazy"><figcaption><span>Delivery Bot · Lobby</span></figcaption></figure>
-            <figure class="ccx-feed"><img decoding="async" src="/assets/media/feed-warehouse.webp" alt="Humanoid camera feed in a warehouse" loading="lazy"><figcaption><span>Humanoid · Warehouse aisle</span></figcaption></figure>
-            <figure class="ccx-feed"><img decoding="async" src="/assets/media/feed-concourse.webp" alt="Robodog camera feed on a concourse" loading="lazy"><figcaption><span>Robodog · Concourse</span></figcaption></figure>
-          </div>
         </div>
-        <ol class="cp-anoms" id="cpAnoms">
-          <li class="alert"><b><i></i>Anomaly detected.</b>Unscheduled person at the perimeter.<time>Sent to the security team for review.</time></li>
-          <li><b><i></i>Possible leak in a plant room.</b><time>Flagged for the facilities team.</time></li>
-          <li><b><i></i>Delivery bot on its way to the doorstep.</b></li>
-        </ol>
       </div>

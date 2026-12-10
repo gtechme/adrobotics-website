@@ -23,15 +23,13 @@
 | `news` | News | Once |
 | `social` | Social feed | Once |
 | `contact` | Contact form | Once |
-| `pageIntro` | Page title and intro | Once |
-| `textWithCards` | Text with cards | Yes |
-| `textWithPicture` | Text with picture | Yes |
+| `pageIntro` | Page opening (title, buttons, video) | Once |
+| `textWithVideo` | Text with video | Yes |
 | `team` | People (photo reel) | Once |
-| `careers` | Careers (job listing) | Once |
 | `faq` | Questions and answers | Once |
 | `richText` | Text | Yes |
 
-"Once" blocks are driven by scripts and use fixed ids (`#solutions`, `#contact`, `#careers`), so a second copy would break them. The list is `oncePerPage` in `src/blocks/index.ts`, enforced by the `layout` field's validation.
+"Once" blocks are driven by scripts and use fixed ids (`#solutions`, `#contact`, `#abReel`), so a second copy would break them. The list is `oncePerPage` in `src/blocks/index.ts`, enforced by the `layout` field's validation.
 
 A page that contains a `hero` block gets the loader and home styling. Every other page gets inner-page styling.
 
@@ -48,7 +46,33 @@ A page that contains a `hero` block gets the loader and home styling. Every othe
 
 The Solutions, Robots, Social feed, People and Questions blocks each have a list field built with the `pick()` helper: a `hasMany` relationship the editor can add to, reorder and remove from. The component renders that list in that order, and falls back to the whole collection (sorted by `_order`) only when the list is empty.
 
-News is the exception. It is automatic: the article ticked Featured (newest if several, or simply the newest if none), then the two newest others, by `publishedAt`.
+News is the exception. It is automatic: the article ticked Featured (newest if several, or simply the newest if none), then the two newest others, by `publishedAt`. A single article takes the full width (`.nw-one`).
+
+Text with video is the other kind of list: `videos` is a `hasMany` upload. The first is the `<video>`'s `src`, and all of them go in `data-films`, which `site.js` plays one after the other.
+
+## What each block and collection holds (design v9.1)
+
+The fields follow the approved design build "demo-dark-v9.1" one to one. Nothing is kept for a layout that no longer exists.
+
+| Item | Fields | Fixed by the design |
+| --- | --- | --- |
+| `hero` | headline, text, one button | The photo (`hero-humanoid.jpg`) |
+| `solutions` block | headline, intro, the list, button text | |
+| `solutions` item | name (the panel's heading), `tagline`, text, photo, `stillPosition`, video, `filmPosition` | |
+| `products` | headline, button text, three tabs (title and text each), the robot list. Tab order: Robots, Intelligence layer, Command and control | The diagram and the Command and control photo and video (partials) |
+| `robots` item | name, optional `tag` ("coming soon"), text, photo, video | |
+| `news` block | headline | |
+| `social` | `hidden`, headline, intro, the list | |
+| `social-posts` item | network (now with TikTok), `handle`, link, photo, date label, video tick, text | |
+| `contact` | headline, text, form button text, messages | The form's fields: name, company email, optional message |
+| `pageIntro` | headline, `buttons` (up to two), `video`, `videoPoster` | |
+| `textWithVideo` | headline, text, `videos`, `videoPoster`, `flip` | |
+| `team` | `hidden`, headline, text, `buttons`, the photo list | |
+| `team-members` item | `label` (admin only), photo | |
+| `header` | links, each with an optional `dropdown` list; the button | The logo (`adr-logo-white.svg`) |
+| `footer` | closing line, link columns (four), `office`, social links, copyright | The logo |
+
+`buttons()` in `src/fields/link.ts` is the shared "up to two buttons" field: the first renders solid (`sq-pri`), the second outlined (`sq-sec`). A link that starts with `http` opens in a new tab (`newTab()` in `Chrome.tsx`).
 
 ## Headlines
 
@@ -61,7 +85,7 @@ Every headline uses one shared field group, `src/fields/headline.ts`:
 | `after` | Text after the highlight |
 | `breakBeforeHighlight` | Put the highlight on its own line |
 | `stop` | Add a Sky Blue full stop after the highlight |
-| `mark.shape`, `mark.colour` | The hand-drawn mark (`u1` to `u3` underlines, `e1` and `e2` loops) |
+| `mark.shape`, `mark.colour` | The hand-drawn mark (`u1` to `u6` underlines, `e1` to `e3` loops, `s1` spiral) |
 | `mark.width`, `flatten`, `x`, `y`, `bold` | Fine-tuning |
 
 `src/components/Headline.tsx` turns it into a `.eiko` span with `data-hl*` attributes, which `brand.js` reads to draw the mark. New blocks should reuse it.
@@ -100,5 +124,6 @@ Kept to avoid data migrations:
 | Robot / solution "Video" | `film`, `filmPosition`, `filmPoster` |
 | "Address" / "Link name" | `slug` |
 | "Questions and answers" | `faqs` |
-| "People" | `team-members` |
+| "People" (photos for the reel) | `team-members` |
+| Solution "Photo focus" | `stillPosition` |
 | "Enquiries" | `contact-submissions` |

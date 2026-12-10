@@ -109,6 +109,14 @@ The same adapter is used everywhere (`@payloadcms/db-sqlite`). `src/payload.conf
 
 Check the generated migration before committing. SQLite cannot alter a column in place, so some changes are written as "create a new table, copy, drop the old one". Read it and make sure no data is dropped that you want to keep.
 
+**Then run it on a copy of real data before committing.** A migration is not one transaction: if a statement fails half way, the statements before it have already been applied and the deploy fails with the database in between. The generator gets three things wrong, all met in `20261210_215438_design_v9_1`:
+
+- **It asks questions** ("is this table created or renamed?") when tables or columns are both added and removed, and needs a real terminal to answer. Answer "create" unless you really renamed something.
+- **A new required field** becomes `ADD ... text NOT NULL`, which SQLite refuses on a table that has rows. Add `DEFAULT ''` by hand.
+- **A new column on a table that is being rebuilt** is read from the old table in the copy step (`INSERT INTO __new_x (..., "new") SELECT ..., "new" FROM x`), which fails. Replace it in the `SELECT` with the value old rows should get.
+
+To test: build a database with the old structure (move the new migration's two files out of `src/migrations` and restore `index.ts`, then `DATABASE_URL=file:./test.db pnpm payload migrate`), copy content into it (`python3 scripts/copy-db-content.py adr.old.db test.db`), put the migration back and run `DATABASE_URL=file:./test.db pnpm payload migrate` again. Delete `test.db` afterwards.
+
 ### Warning: automatic updates on the local file
 
 Adding fields or tables works. A change that makes Payload **rebuild an existing table** (removing a field, changing `required`, enabling drafts) can stop half way with `index ... already exists`, or wait for a confirmation nobody can give, leaving the local database half updated. For those:
@@ -159,6 +167,20 @@ For the record, on 2026-11-28:
 4. The repository was imported into Vercel and deployed.
 
 The seed refuses to run again while content exists. Users are not seeded: the first admin user is created at `/admin` on the live site.
+
+## Replacing the content with the seed
+
+`pnpm seed:replace` puts an environment's content back to what `src/seed.ts` holds. It was added for design v9.1 (11 December 2026), where the content changed shape along with the layout.
+
+It **deletes** every page, solution, robot, news article, social post, question, People photo and media file (the files in Blob too), loads them again from the seed, and overwrites the Menu and Footer. It keeps users, enquiries and the enquiry email settings. Anything an editor changed since the last seed is lost, so agree it with the client first.
+
+1. Deploy the code, so the migration has run on that environment (check with `pnpm payload migrate:status`).
+2. Move the local `media/` folder aside, as for the first seed.
+3. Run it with that environment's variables set for the one command only, never saved in `.env`:
+   `TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... BLOB_READ_WRITE_TOKEN=... pnpm seed:replace`
+4. Open the site and the admin and check both pages.
+
+Do Staging first. Between step 1 and step 3 the environment shows the old content in the new layout.
 
 ## Checking a deployment
 

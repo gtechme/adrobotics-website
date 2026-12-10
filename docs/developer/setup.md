@@ -31,7 +31,7 @@ pnpm dev -p 4390
 - Admin: http://localhost:4390/admin. The first visit asks you to create the first user.
 - Documentation: http://localhost:4390/docs (after signing in)
 
-`pnpm seed` creates `adr.db` and the `media/` folder. It refuses to run if content already exists.
+`pnpm seed` creates `adr.db` and the `media/` folder. It refuses to run if content already exists. `pnpm seed:replace` deletes the content and loads the seed again, keeping users and enquiries; see [Deployment](deployment.md#replacing-the-content-with-the-seed) before using it anywhere but locally.
 
 ## Environment variables
 
@@ -67,6 +67,7 @@ When the email variables are empty, emails are written to the server log instead
 | Regenerate the admin import map after adding an admin component | `pnpm generate:importmap` |
 | Create a migration after a schema change | `pnpm migrate:create <name>` |
 | Seed an empty database | `pnpm seed` |
+| Replace the content with the seed (keeps users and enquiries) | `pnpm seed:replace` |
 | Integration tests | `pnpm test:int` |
 | One test file | `pnpm exec vitest run --config ./vitest.config.mts tests/int/graph-mail.int.spec.ts` |
 | End-to-end tests | `pnpm test:e2e` |

@@ -58,7 +58,7 @@
   /* ---------- graphic highlight elements (slide 119) ----------
      The drawings are the guideline's own artwork, traced 1:1 from slide 119 (three underlines, two loops, one spiral).
      They are only scaled to the word they annotate, never redrawn. Each is drawn on once, at the pace of a hand. */
-  var HLS = {"u1":{"vb":"642.7 387.5 304.6 75.3","t":"fill","g":"<path fill=\"currentColor\" d=\"M 647.04 438.68 C 664.95 432.30 683.09 426.57 701.42 421.5 C 719.67 416.44 738.10 412.05 756.67 408.31 C 775.36 404.55 794.19 401.45 813.12 399.05 C 831.90 396.66 850.77 394.95 869.68 393.91 C 888.67 392.87 907.69 392.50 926.70 392.83 C 929.06 392.87 931.42 392.93 933.77 392.99 C 933.67 392.25 933.57 391.51 933.48 390.78 C 923.38 394.05 913.29 397.31 903.20 400.58 C 901.82 401.02 902.41 403.19 903.80 402.75 C 913.89 399.48 923.98 396.21 934.07 392.95 C 935.27 392.56 935.07 390.77 933.77 390.74 C 914.76 390.25 895.74 390.43 876.74 391.30 C 857.67 392.18 838.63 393.75 819.67 396 C 800.84 398.23 782.09 401.12 763.47 404.69 C 744.72 408.28 726.09 412.54 707.64 417.47 C 689.27 422.38 671.08 427.95 653.11 434.17 C 650.88 434.94 648.66 435.72 646.44 436.51 C 645.08 437 645.67 439.17 647.04 438.68 \"/><path fill=\"currentColor\" d=\"M 695.91 459.66 C 711.51 454.54 727.23 449.79 743.06 445.43 C 758.88 441.07 774.82 437.08 790.84 433.5 C 806.86 429.90 822.97 426.70 839.14 423.88 C 855.37 421.06 871.67 418.63 888.03 416.60 C 904.32 414.58 920.66 412.96 937.04 411.73 C 939.10 411.57 941.17 411.42 943.24 411.28 C 944.67 411.18 944.69 408.93 943.24 409.03 C 926.78 410.17 910.35 411.70 893.96 413.63 C 877.64 415.56 861.36 417.88 845.14 420.59 C 828.87 423.31 812.66 426.42 796.54 429.93 C 780.50 433.42 764.54 437.30 748.69 441.56 C 732.75 445.84 716.92 450.51 701.22 455.57 C 699.25 456.21 697.28 456.85 695.31 457.49 C 693.94 457.94 694.53 460.12 695.91 459.66 \"/>"},"u2":{"vb":"653.9 531.7 282.1 95.2","t":"fill","g":"<path fill=\"currentColor\" d=\"M 658.33 585.97 C 690.53 579.58 722.74 573.20 754.94 566.81 C 787.14 560.42 819.34 554.04 851.55 547.65 C 869.69 544.05 887.84 540.45 905.98 536.85 C 907.40 536.57 906.80 534.41 905.38 534.69 C 873.18 541.07 840.98 547.46 808.78 553.85 C 776.57 560.23 744.37 566.62 712.17 573.01 C 694.02 576.60 675.88 580.21 657.73 583.80 C 656.31 584.08 656.91 586.25 658.33 585.97 \"/><path fill=\"currentColor\" d=\"M 660.30 623.75 C 677.32 616.57 694.51 609.76 711.83 603.35 C 729.17 596.93 746.64 590.90 764.23 585.26 C 781.83 579.62 799.55 574.37 817.39 569.51 C 835.21 564.66 853.15 560.21 871.18 556.15 C 889.21 552.09 907.33 548.44 925.52 545.19 C 927.76 544.79 930.01 544.39 932.26 544.00 C 933.68 543.76 933.08 541.59 931.66 541.83 C 913.45 544.99 895.31 548.54 877.26 552.5 C 859.21 556.45 841.25 560.81 823.39 565.57 C 805.53 570.32 787.78 575.48 770.16 581.02 C 752.53 586.56 735.03 592.5 717.66 598.82 C 700.30 605.14 683.07 611.85 666.01 618.94 C 663.90 619.81 661.80 620.69 659.70 621.58 C 658.38 622.13 658.96 624.31 660.30 623.75 \"/>"},"u3":{"vb":"632.3 673.8 298.6 51.1","t":"fill","g":"<path fill=\"currentColor\" d=\"M 636.67 721.88 C 651.42 716.22 666.38 711.10 681.50 706.54 C 696.63 701.98 711.92 697.98 727.34 694.55 C 742.76 691.11 758.31 688.24 773.94 685.93 C 789.70 683.61 805.55 681.89 821.44 680.75 C 837.19 679.61 852.99 679.06 868.79 679.09 C 870.75 679.09 872.70 679.11 874.66 679.13 C 874.55 678.39 874.46 677.66 874.35 676.92 C 852.14 680.63 829.92 684.34 807.71 688.05 C 785.5 691.76 763.28 695.47 741.06 699.18 C 728.60 701.26 716.14 703.34 703.68 705.42 C 702.25 705.66 702.87 707.82 704.28 707.59 C 733.07 703.01 761.99 699.28 791 696.43 C 819.94 693.58 848.97 691.60 878.03 690.49 C 894.29 689.87 910.55 689.52 926.82 689.44 C 928.27 689.43 928.27 687.18 926.82 687.19 C 897.57 687.33 868.33 688.35 839.14 690.25 C 810.12 692.14 781.16 694.89 752.30 698.51 C 736.05 700.54 719.85 702.85 703.68 705.42 C 703.88 706.14 704.08 706.87 704.28 707.59 C 726.5 703.88 748.71 700.17 770.92 696.46 C 793.14 692.75 815.36 689.04 837.57 685.33 C 850.03 683.25 862.49 681.17 874.95 679.09 C 876.23 678.87 875.89 676.89 874.66 676.88 C 858.78 676.71 842.90 677.11 827.05 678.11 C 811.26 679.11 795.51 680.69 779.84 682.84 C 764.11 685 748.46 687.73 732.93 691.03 C 717.41 694.33 702.00 698.21 686.75 702.64 C 671.51 707.08 656.43 712.08 641.56 717.63 C 639.73 718.32 637.90 719.01 636.08 719.71 C 634.74 720.22 635.32 722.40 636.67 721.88 \"/>"},"e1":{"vb":"1139.5 364.8 383.1 149.3","t":"stroke","g":"<path fill=\"none\" stroke=\"currentColor\" d=\"M -0.00 -0.00 C 81.44 19.94 294.60 17.68 302.38 -46.66 C 310.17 -111.02 111.38 -160.47 -24.54 -113.98 C -160.47 -67.50 -3.81 37.80 265.74 -0.73 \" transform=\"matrix(1, 0, 0, -1, 1216.91, 378.92)\"/>"},"e2":{"vb":"1132.7 558.7 398.5 212.2","t":"stroke","g":"<path fill=\"none\" stroke=\"currentColor\" d=\"M -0.00 -0.00 C 58.68 2.84 211.78 -16.13 221.99 -91.11 C 232.19 -166.09 -2.55 -189.82 -116.09 -127.18 C -229.64 -64.53 -93.13 49.35 122.47 0.94 \" transform=\"matrix(0.99, -0.08, -0.08, -0.99, 1293.27, 592.38)\"/>"},"s1":{"vb":"1733.6 311.1 284.4 191.6","t":"stroke","g":"<path fill=\"none\" stroke=\"currentColor\" d=\"M 0.00 0.00 C 26.83 20.66 58.95 39.51 94.91 54.78 C 146.77 76.79 198.43 87.88 243.08 88.60 C 305.64 89.63 350.07 80.55 366.26 42.41 C 393.99 -22.92 315.53 -118.75 191.01 -171.61 C 66.49 -224.46 -56.93 -214.33 -84.67 -148.99 C -104.40 -102.52 -72.05 -36.78 -5.98 14.09 C 20.84 34.76 52.97 53.61 88.93 68.87 C 140.79 90.89 192.45 101.97 237.09 102.70 \" transform=\"matrix(0.60, 0, 0, -0.60, 1791.03, 375.95)\"/>"}};
+  var HLS = {"u1": {"vb": "0 0 203 43", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M1.5,28.97C63.41,9.44,129.41.13,195.12,1.66c-6.81,1.95-13.62,3.9-20.42,5.85\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M34.46,41.5c54.04-15.72,110.29-25.46,167.04-28.91\"/>", "src": "Asset 15.svg"}, "u2": {"vb": "0 0 203 63", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7.4,46.43c-1.97-.67-3.93-1.34-5.9-2.01C49.44,31.71,97.39,18.99,145.33,6.27\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.44,61.5C74.02,34.11,136.99,13.91,201.5,1.5\"/>", "src": "Asset 17.svg"}, "u3": {"vb": "0 0 203 33", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M1.5,31.5C53.68,11.11,109.68.89,165.58,1.53c-39.17,6.65-78.35,13.31-117.52,19.96,50.73-8.23,102.08-12.49,153.45-12.74\"/>", "src": "Asset 20.svg"}, "u4": {"vb": "0 0 203 53", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.82,46.11c-4.11-.66-8.21-1.32-12.32-1.98C68.17,29.92,134.83,15.71,201.5,1.5c-2.67.27-5.34.53-8.01.8\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M35.7,51.5c52.43-11.57,104.85-23.14,157.28-34.71\"/>", "src": "Asset 16.svg"}, "u5": {"vb": "0 0 203 53", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M1.5,51.5c62.63-18.24,127.17-30.83,192.41-37.53\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M11.81,39.03C75.04,26.52,138.27,14.01,201.5,1.5\"/>", "src": "Asset 18.svg"}, "u6": {"vb": "0 0 203 28", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M60.77,26.5c8.03-1.94,16.05-3.88,24.08-5.82-27.78.77-55.57,1.53-83.35,2.3C68.17,15.82,134.83,8.66,201.5,1.5\"/>", "src": "Asset 19.svg"}, "e1": {"vb": "0 0 403 153", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M80.47,13.09C166.87-7.78,393.01-5.42,401.26,61.93c8.25,67.35-202.62,119.1-346.83,70.45C-89.77,83.74,76.42-26.47,362.4,13.87\"/>", "src": "Asset 12.svg"}, "e2": {"vb": "0 0 403 183", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M167.09,14.42c61.88-2.92,223.31,16.52,234.07,93.31,10.76,76.79-236.76,101.09-356.48,36.94C-75.05,80.51,68.89-36.12,296.23,13.45\"/>", "src": "Asset 13.svg"}, "e3": {"vb": "0 0 403 203", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M112.46,23.22c26.74-6.47,56.89-10.07,88.79-9.99,46,.11,88.39,7.86,122.21,20.78,47.4,18.11,77.95,37.87,78.04,69.59.15,54.34-89.27,98.18-199.72,97.9C91.32,201.23,1.65,156.95,1.5,102.6,1.39,63.95,46.58,27.42,112.42,11.49c26.74-6.47,56.89-10.07,88.79-9.99,46,.11,88.39,7.86,122.21,20.78\"/>", "src": "Asset 11.svg"}, "s1": {"vb": "0 0 483 803", "t": "stroke", "g": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M415.51,692.82c-94.76,69.34-367.17,153.55-405.89,41.79-38.73-111.76,192.21-282.39,386.09-255.61,193.88,26.78,41.59,279.78-318.88,322.5\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M394.72,437.93c14.76-9.31,55.12-37.61,66.26-86.85,2.48-10.94,6.34-28-.32-46.44-13.31-36.83-57.84-51.76-78.99-56.63-54.24-12.48-119.68-8.28-194.16,21.6C59.89,320.81-20.92,417.95,7.02,486.6c27.94,68.65,154.05,82.8,281.67,31.61,78.13-31.34,162.42-81.44,186.49-155.17,12.11-37.1,3.46-60,1.51-64.82-17.54-43.42-71.14-55.04-78.99-56.62\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M96.03,106.9c27.74-21.21,60.95-40.55,98.13-56.22,53.61-22.59,107.02-33.97,153.17-34.72,64.68-1.05,110.61,8.27,127.34,47.4,28.68,67.06-52.43,165.4-181.16,219.64-128.73,54.24-256.33,43.85-285.01-23.21-20.39-47.69,13.05-115.15,81.35-167.37,27.74-21.21,60.95-40.55,98.13-56.22C241.58,13.63,294.99,2.25,341.14,1.5\"/>", "src": "Asset 14.svg"}};   // exact paths from ADR Brand Assets / AD_GRAPHIC HIGHLIGHT ELEMENTS (Asset 11–20)
   var ALIAS = { underline: 'u1', circle: 'e1' };
   function buildHL(el) {
     var key = el.getAttribute('data-hl'); key = ALIAS[key] || key; var S = HLS[key] || HLS.u1;
@@ -69,12 +69,12 @@
     var svg = svgEl('svg', { viewBox: S.vb, preserveAspectRatio: 'xMidYMid meet', 'class': 'hl-svg hl-' + S.t, 'aria-hidden': 'true' });
     svg.style.color = col; svg.innerHTML = S.g; host.appendChild(svg);
     var fs = parseFloat(getComputedStyle(el).fontSize) || 16, paths = [].slice.call(svg.querySelectorAll('path'));
-    var strokePx = Math.max(1.1, Math.min(2.2, fs / 40));
-    var bold = parseFloat(el.getAttribute('data-hl-bold'));       // optional heavier line for small text over imagery
+    var strokePx = Math.max(1.4, Math.min(3, fs / 28));
+    var bold = parseFloat(el.getAttribute('data-hl-bold')); if (bold && S.t === 'stroke') strokePx *= bold;       // optional heavier line for small text over imagery
     if (bold && S.t === 'fill') paths.forEach(function (p) { p.style.stroke = 'currentColor'; p.style.strokeWidth = bold + 'px'; p.setAttribute('vector-effect', 'non-scaling-stroke'); p.style.strokeLinejoin = 'round'; });
     function setStroke() {                              // stroke width in the drawing's own units, so dash lengths stay true
       if (S.t !== 'stroke') return;
-      paths.forEach(function (p) { var m = p.getCTM(); var sc = m ? Math.sqrt(m.a * m.a + m.b * m.b) : 1; p.style.strokeWidth = (strokePx / (sc || 1)).toFixed(3); });
+      paths.forEach(function (p) { var m = p.getCTM(); var sc = m ? Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) : 1; p.style.strokeWidth = (strokePx / (sc || 1)).toFixed(3); });
     }
     function place() {
       var x = 0, w = el.offsetWidth, h = el.offsetHeight, top0 = 0;
@@ -134,17 +134,24 @@
     if (!mq) mq = requestAnimationFrame(function () { mq = 0; for (var i = 0; i < HLX.length; i++) HLX[i](mx, my); });
   }, { passive: true });
 
-  /* menu: the guideline underline marks the item you picked: the one you click, or the page you arrived on */
-  var navA = [].slice.call(document.querySelectorAll('.nav-links a'));
+  /* menu: a small dot marks the item you picked (1 Dec feedback: dots, not strokes): the one you click, or the page you arrived on.
+     A link in a dropdown marks its parent item. */
+  var navA = [].slice.call(document.querySelectorAll('.nav-item > a'));
   function pick(a) { navA.forEach(function (b) { b.classList.toggle('is-picked', b === a); }); }
   navA.forEach(function (a) { a.addEventListener('click', function () { pick(a); }); });
+  [].forEach.call(document.querySelectorAll('.nav-dd a'), function (a) {
+    a.addEventListener('click', function () { var top = a.closest('.nav-item').querySelector(':scope > a'); pick(top); a.closest('.nav-item').classList.add('dd-shut'); setTimeout(function () { a.closest('.nav-item').classList.remove('dd-shut'); }, 600); });
+  });
   (function () {
-    var h = location.hash, onAbout = /about(\.html)?\/?$/.test(location.pathname) || document.body.classList.contains('about');
-    var hit = navA.filter(function (a) { var href = a.getAttribute('href') || ''; return (h && href.slice(-h.length) === h) || (onAbout && /about(\.html)?\/?$/.test(href)); })[0];
+    // website: the page being viewed is marked by the server (aria-current on its menu link, Chrome.tsx), not read from the file name
+    var h = location.hash;
+    var all = [].slice.call(document.querySelectorAll('.nav-links a'));
+    var hit = all.filter(function (a) { var href = a.getAttribute('href') || ''; return (h && href.slice(-h.length) === h) || a.getAttribute('aria-current') === 'true'; })[0];
+    if (hit && hit.closest('.nav-dd')) hit = hit.closest('.nav-item').querySelector(':scope > a');
     if (hit) setTimeout(function () { pick(hit); }, 600);
   })();
 
-  /* menu box: keep the frosted box only over photos, films and the embedded job listing; on the plain black background drop it */
+  /* menu box: keep the frosted box only over photos and films; on the plain black background drop it */
   (function () {
     var nav = document.getElementById('nav'), links = document.querySelector('.nav-links'); if (!nav || !links) return;
     var q = 0;
@@ -154,16 +161,20 @@
         var els = document.elementsFromPoint(xs[i], y);
         for (var j = 0; j < els.length; j++) {
           var e = els[j]; if (nav.contains(e) || e.id === 'brand' || (e.closest && e.closest('#brand'))) continue;
-          if (/^(IMG|VIDEO|CANVAS|PICTURE|IFRAME)$/.test(e.tagName) || (e.closest && e.closest('.hero2,.sv-card,.cp-stage,.nw-media,.prod-media,.ab-reel,.pc2-media,.ab-fig,.jb-embed'))) { media = true; break; }
+          if (/^(IMG|VIDEO|CANVAS|PICTURE)$/.test(e.tagName) || (e.closest && e.closest('.hero2,.sv-card,.cp-stage,.nw-media,.prod-media,.ab-reel,.pc2-media'))) { media = true; break; }
           var bg = getComputedStyle(e).backgroundImage; if (bg && bg !== 'none' && /url\(/.test(bg)) { media = true; break; }
         }
       }
-      document.documentElement.classList.toggle('nav-plain', !media);
+      if (document.documentElement.classList.contains('nav-plain') !== !media) document.documentElement.classList.toggle('nav-plain', !media);
     }
-    // hit-testing the page under the menu is costly, so while scrolling it runs every 150ms rather than on every frame
-    var last = 0, tm = 0;
-    function ask() { if (tm) return; tm = setTimeout(function () { tm = 0; last = performance.now(); check(); }, Math.max(0, 150 - (performance.now() - last))); }
-    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); setTimeout(check, 300); setInterval(ask, 1200);
+    // hit-testing forces layout, so not every frame: at most every 180ms while scrolling, plus once when scrolling stops
+    var lastRun = 0, endT = 0;
+    function ask() {
+      clearTimeout(endT); endT = setTimeout(check, 140);
+      var now = performance.now(); if (now - lastRun < 180 || q) return;
+      lastRun = now; q = requestAnimationFrame(check);
+    }
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); setTimeout(check, 300);
   })();
 
   function init() { [].forEach.call(document.querySelectorAll('[data-hl]'), buildHL); }

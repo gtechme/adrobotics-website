@@ -17,7 +17,7 @@
   var svg = $('ldSvg'), G = $('ldG'), MG = $('ldMG'), bg = $('ldBg');
   var pO = $('lbO'), pH = $('lbH'), pF = $('lbF'), mH = $('ldMH'), img = $('ldImg'), dot = $('lbDot'), line = $('lbLine'), cur = $('lbCur');
   var num = $('ldNum'), bar = $('ldBar'), foot = el.querySelector('.ld-foot'), lin = el.querySelector('.ld-line');
-  var src = document.querySelector('#brand img'); img.setAttribute('href', src ? src.src : '');
+  img.setAttribute('href', '/assets/media/image-02-04c23deb85.png');   // the traced emblem and this wordmark come from the same artwork (the header now uses the official SVG logo)
   el.style.background = 'transparent';            // the black now lives in the SVG, so it can be lifted away
   var W = innerWidth, H = innerHeight;
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); bg.setAttribute('width', W); bg.setAttribute('height', H);
@@ -62,6 +62,7 @@
   }
   var CH = 9, WM0 = 49.5;
   function frame(now) {
+    if (!el.parentNode) { unlock(); return; }   // the page's safety net (PageView.tsx) has already lifted the loader
     if (!t0) t0 = now; var t = now - t0;
     var c = eio(clamp(t / T_BUILD));
     num.textContent = ('00' + Math.round(c * 100)).slice(-3); bar.style.transform = 'scaleX(' + c.toFixed(3) + ')';

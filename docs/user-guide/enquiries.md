@@ -13,7 +13,7 @@ Open **Enquiries → Enquiries**. The newest is at the top. Click one to open it
 
 ![An enquiry](images/enquiry.png)
 
-Each enquiry has the visitor's **name** and **company email**, and two fields on the right:
+Each enquiry has the visitor's **name**, **company email** and their **message**, if they wrote one (it is optional on the form), and two fields on the right:
 
 - **Status:** New, Replied or Closed. It is there for the team to keep track. Change it once someone has answered.
 - **Notification email:** whether the team was emailed about this enquiry. It is filled in automatically.
@@ -40,11 +40,11 @@ For security, the list may be limited to company email addresses. If an address 
 
 ## The form itself
 
-The form asks for a name and a company email. Personal addresses such as Gmail, Yahoo, Outlook and Hotmail are refused with the message "Please use your company email address." Your developer can switch this rule off, and it is off at the moment, so personal addresses are accepted for now.
+The form asks for a name, a company email and an optional message of up to 2,000 characters. The message is included in the email to the team. Personal addresses such as Gmail, Yahoo, Outlook and Hotmail are refused with the message "Please use your company email address." Your developer can switch this rule off, and it is off at the moment, so personal addresses are accepted for now.
 
 The form is protected against automated spam. Most visitors never notice; occasionally one is asked to tick a box to confirm they are a person. Sending is also limited to five enquiries every ten minutes from the same visitor.
 
 The wording around the form is edited on the page: **Pages → Home → Contact form**.
 
 - **Text tab:** the headline, the line under it and the text.
-- **Form tab:** the office heading and location, the text on the send button, the **message after sending** and the **message if sending fails**.
+- **Form tab:** the text on the send button, the **message after sending** and the **message if sending fails**.

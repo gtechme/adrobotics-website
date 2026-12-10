@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { headline } from '../fields/headline'
-import { LINK_HELP, linkFields } from '../fields/link'
+import { linkFields } from '../fields/link'
 import { networks } from '../collections/SocialPosts'
 
 export const Footer: GlobalConfig = {
@@ -27,7 +27,7 @@ export const Footer: GlobalConfig = {
               type: 'array',
               label: 'Link columns',
               labels: { singular: 'Column', plural: 'Columns' },
-              admin: { description: 'The layout is designed for three columns.' },
+              admin: { description: 'The layout is designed for four columns: Solutions, Products, Company and Legal.' },
               fields: [
                 { name: 'label', type: 'text', label: 'Column heading', required: true },
                 { name: 'links', type: 'array', label: 'Links', labels: { singular: 'Link', plural: 'Links' }, fields: linkFields() },
@@ -36,21 +36,22 @@ export const Footer: GlobalConfig = {
           ],
         },
         {
-          label: 'Social links',
+          label: 'Office and social links',
+          description: 'The slim row under the link columns: the office on the left, the social links on the right.',
           fields: [
-            { name: 'followLabel', type: 'text', label: 'Heading above the social links', defaultValue: 'Follow' },
+            { name: 'office', type: 'text', label: 'Office line', defaultValue: 'Head office · Abu Dhabi, UAE' },
             {
               name: 'social',
               type: 'array',
               label: 'Social links',
               labels: { singular: 'Link', plural: 'Links' },
-              admin: { description: 'One tile per network. The layout is designed for four.' },
+              admin: { description: 'Shown as the network names, in this order. Remove one to hide it.' },
               fields: [
                 {
                   type: 'row',
                   fields: [
                     { name: 'network', type: 'select', options: networks, required: true, admin: { width: '50%' } },
-                    { name: 'href', type: 'text', label: 'Link', required: true, admin: { width: '50%', description: `The company's page on that network, starting with https://. ${LINK_HELP}` } },
+                    { name: 'href', type: 'text', label: 'Link', required: true, admin: { width: '50%', description: "The company's page on that network, starting with https://. It opens in a new tab." } },
                   ],
                 },
               ],
@@ -58,10 +59,9 @@ export const Footer: GlobalConfig = {
           ],
         },
         {
-          label: 'Copyright and legal',
+          label: 'Copyright',
           fields: [
-            { name: 'copyright', type: 'text', label: 'Copyright line', defaultValue: '© 2026. All rights reserved.' },
-            { name: 'legal', type: 'array', label: 'Legal links', labels: { singular: 'Link', plural: 'Links' }, admin: { description: 'For example Terms and Privacy, beside the copyright line.' }, fields: linkFields() },
+            { name: 'copyright', type: 'text', label: 'Copyright line', defaultValue: '© 2026 AD Robotics. All rights reserved.', admin: { description: 'Beside the logo at the very bottom. The legal links are the fourth link column.' } },
           ],
         },
       ],

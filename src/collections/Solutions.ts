@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { headline } from '../fields/headline'
+import { focus } from '../fields/link'
 
 /** The full-screen solutions on the home page, one per industry. Pages choose and order them in their Solutions section. */
 export const Solutions: CollectionConfig = {
@@ -21,8 +21,8 @@ export const Solutions: CollectionConfig = {
         {
           label: 'Text',
           fields: [
-            { name: 'name', type: 'text', label: 'Industry name', required: true, admin: { description: 'For example Security. Shown in the small list at the side of the panel and read out by screen readers.' } },
-            headline({ label: 'Headline' }),
+            { name: 'name', type: 'text', label: 'Industry name', required: true, admin: { description: 'For example Security. The large heading of the panel, also shown in the small list at its side.' } },
+            { name: 'tagline', type: 'text', label: 'Tagline', required: true, admin: { description: 'The line under the industry name, for example "Patrols taken on, your teams in command". No full stop.' } },
             { name: 'description', type: 'textarea', label: 'Text', required: true },
           ],
         },
@@ -33,9 +33,10 @@ export const Solutions: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'still', type: 'upload', relationTo: 'media', label: 'Photo', required: true, admin: { width: '50%', description: 'Shown first, filling the screen, before the video fades in.' } },
-                { name: 'film', type: 'upload', relationTo: 'media', label: 'Video', admin: { width: '50%', description: 'Optional. A short silent loop of about 8 to 10 seconds.' } },
+                { name: 'film', type: 'upload', relationTo: 'media', label: 'Video', admin: { width: '50%', description: 'Optional. A short silent loop. On phones it plays under the text.' } },
               ],
             },
+            { type: 'row', fields: [focus('stillPosition', 'Photo focus')] },
           ],
         },
       ],

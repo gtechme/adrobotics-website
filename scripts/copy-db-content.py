@@ -11,7 +11,8 @@ rebuild existing tables (enabling drafts, removing a field, changing "required")
   3. copy the content across:                                       python3 scripts/copy-db-content.py OLD.db adr.db
 
 Every table that exists in both is copied, using the columns they have in common. Tables or columns that only exist
-in the old database are reported and left behind; new columns take their defaults.
+in the old database are reported and left behind; new columns take their defaults, and a new required column that
+has no default is filled with an empty value (and reported).
 """
 import sqlite3
 import sys
@@ -47,8 +48,14 @@ def main(old_path: str, new_path: str) -> int:
         if dropped and count:
             print(f'  left behind: {table}.{", ".join(dropped)}')
         cols = ', '.join(f'"{c}"' for c in common)
+        # a new required column with no default (a field that was added as "required"): old rows get an empty value
+        blank = [r[1] for r in db.execute(f'PRAGMA main.table_info("{table}")') if r[1] not in old_cols and r[3] and r[4] is None and not r[5]]
+        if blank and count:
+            print(f'  filled with an empty value: {table}.{", ".join(blank)}')
+        into = ', '.join([cols] + [f'"{c}"' for c in blank])
+        values = ', '.join([cols] + ["''" for _ in blank])
         db.execute(f'DELETE FROM main."{table}"')
-        db.execute(f'INSERT INTO main."{table}" ({cols}) SELECT {cols} FROM old."{table}"')
+        db.execute(f'INSERT INTO main."{table}" ({into}) SELECT {values} FROM old."{table}"')
         copied += count
     db.commit()
     problems = db.execute('PRAGMA main.foreign_key_check').fetchall()

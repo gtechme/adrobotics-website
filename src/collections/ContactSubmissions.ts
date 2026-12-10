@@ -30,9 +30,24 @@ async function limited(payload: Payload, ip: string): Promise<boolean> {
 }
 
 // Text typed by a visitor: no line breaks or control characters (the name goes into the email's subject line),
-// trimmed, and capped in length.
+// trimmed, and capped in length. The message is the one field that keeps its line breaks (see `message` below).
 const str = (v: unknown, max = 200) =>
   typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : ''
+
+// The optional message: line breaks are kept (at most two in a row), every other control character is removed,
+// and it is capped at MESSAGE_MAX characters. It is only ever shown as plain text, in the admin and in the email.
+const MESSAGE_MAX = 2000
+const message = (v: unknown) =>
+  typeof v === 'string'
+    ? v
+        .replace(/\r\n?/g, '\n')
+        .replace(/[\u0000-\u0009\u000b-\u001f\u007f\u2028\u2029]+/g, ' ')
+        .replace(/[^\S\n]+/g, ' ')
+        .replace(/ ?\n ?/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+        .slice(0, MESSAGE_MAX)
+    : ''
 
 const submit: PayloadHandler = async (req) => {
   let body: Record<string, unknown> = {}
@@ -57,8 +72,8 @@ const submit: PayloadHandler = async (req) => {
   try {
     await req.payload.create({
       collection: 'contact-submissions',
-      // only these two come from the visitor; status and the email record are set by the server
-      data: { name: str(body.name), email: str(body.email, 320) },
+      // only these three come from the visitor; status and the email record are set by the server
+      data: { name: str(body.name), email: str(body.email, 320), message: message(body.message) || undefined },
       req,
       overrideAccess: true,
     })
@@ -138,6 +153,7 @@ export const ContactSubmissions: CollectionConfig = {
         return true
       },
     },
+    { name: 'message', type: 'textarea', label: 'Message', maxLength: MESSAGE_MAX, admin: { description: 'Optional on the form, so it can be empty.' } },
     {
       name: 'status',
       type: 'select',

@@ -1,11 +1,11 @@
 import React from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Section, SectionOf } from '@/lib/pages'
-import type { Faq, Robot, SocialPost, Solution, TeamMember } from '@/payload-types'
-import { delay, esc, href, mediaAlt, mediaSize, mediaUrl, paragraphs, partial, payloadClient, type MediaRef } from '@/lib/site'
+import type { Faq, Media, Robot, SocialPost, Solution, TeamMember } from '@/payload-types'
+import { delay, esc, href, mediaAlt, mediaUrl, paragraphs, partial, payloadClient } from '@/lib/site'
 import { personalEmailAllowed } from '@/lib/freeMail'
 import { turnstileEnabled, turnstileSiteKey } from '@/lib/turnstile'
-import { socialIcons } from './Chrome'
+import { newTab, socialIcons } from './Chrome'
 import { HeadlineText, Highlight, lines } from './Headline'
 
 /**
@@ -36,11 +36,22 @@ const chosen = <T extends object>(list: (number | T)[] | null | undefined): T[] 
 
 const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c')
 
-const Figure = ({ image, position, className = 'ab-fig', ms = 160 }: { image: MediaRef; position?: string | null; className?: string; ms?: number }) =>
-  mediaUrl(image) ? (
-    <figure className={className} data-rv="unveil" style={delay(ms)}>
-      <img decoding="async" src={mediaUrl(image)} alt={mediaAlt(image)} {...mediaSize(image)} loading="lazy" style={{ objectPosition: position || undefined }} />
-    </figure>
+const PAUSE_ICONS =
+  '<svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor"/></svg>' +
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9L10.5 6 3 1.5Z" fill="currentColor"/></svg>'
+
+type ButtonData = { id?: string | null; label: string; href: string }
+
+/** Up to two buttons: the first solid, the second outlined. A link to another site opens in a new tab. */
+const Buttons = ({ items, ms = 200 }: { items?: ButtonData[] | null; ms?: number }) =>
+  items?.length ? (
+    <div className="ab-ctas" data-rv="rise" style={delay(ms)}>
+      {items.slice(0, 2).map((b, i) => (
+        <a className={i === 0 ? 'sq sq-pri' : 'sq sq-sec'} href={b.href} key={b.id || i} {...newTab(b.href)}>
+          <span className="sq-lb">{b.label}</span>
+        </a>
+      ))}
+    </div>
   ) : null
 
 const Body = ({ text }: { text?: string | null }) => (
@@ -55,16 +66,13 @@ function Hero({ b, onHome }: { b: SectionOf<'hero'> } & Ctx) {
   return (
     <div className="hero-pin" id="heroPin">
       <section className="hero2" id="hero" aria-label="AD Robotics">
-        {/* three layers on one frame with the photo's aspect: clean background, robot arm, human hand (v2.css · hero entrance) */}
+        {/* hero banner: the humanoid silhouette (client asset), one frame with the photo's aspect */}
         <div className="h-img">
-          <div className="h-frame" id="hFrame">
-            <img className="h-plate" src="/assets/media/hero-plate.webp" alt="A robotic hand reaching toward a human hand" fetchPriority="high" />
-            <img className="h-hand h-robot" src="/assets/media/hero-robot.webp" alt="" style={{ left: '-20%', top: '26.89%', width: '64.808%', height: '32.372%' }} />
-            <img className="h-hand h-human" src="/assets/media/hero-human.webp" alt="" style={{ left: '59.615%', top: '45.47%', width: '60.385%', height: '24.582%' }} />
+          <div className="h-frame" id="hFrame" style={{ '--hAR': '2560 / 1384' } as React.CSSProperties}>
+            <img className="h-plate" src="/assets/media/hero-humanoid.jpg" alt="Silhouette of the AD Robotics humanoid against a blue light" fetchPriority="high" />
           </div>
         </div>
         <div className="shade" aria-hidden="true"></div>
-        <canvas id="fx" aria-hidden="true"></canvas>
         <svg className="grain" aria-hidden="true">
           <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter>
           <rect width="100%" height="100%" filter="url(#grainF)"></rect>
@@ -87,25 +95,10 @@ function Hero({ b, onHome }: { b: SectionOf<'hero'> } & Ctx) {
             <p id="para">{b.subheading}</p>
             <div className="ctas" id="ctas">
               <a className="sq sq-pri" href={href(b.primaryHref, onHome)}><span className="sq-lb">{b.primaryLabel}</span></a>
-              <button className="sq sq-sec" type="button" data-film><span className="sq-lb">{b.videoLabel}</span></button>
             </div>
           </div>
         </div>
       </section>
-    </div>
-  )
-}
-
-/** The full-screen video the hero's button opens. Rendered outside <main> by PageView. */
-export function FilmBox({ b }: { b: SectionOf<'hero'> }) {
-  return (
-    <div className="film-box" id="filmBox" hidden role="dialog" aria-modal="true" aria-label={b.videoLabel || 'Watch video'}>
-      <button className="close" id="filmClose" type="button" aria-label="Close video">
-        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="1.4"></path></svg>
-      </button>
-      <video id="filmVid" controls playsInline preload="none" poster={mediaUrl(b.filmPoster) || undefined}>
-        {mediaUrl(b.film) && <source src={mediaUrl(b.film)} type="video/mp4" />}
-      </video>
     </div>
   )
 }
@@ -127,17 +120,15 @@ async function Solutions({ b, onHome }: { b: SectionOf<'solutions'> } & Ctx) {
               className="sv-media"
               dangerouslySetInnerHTML={{
                 __html:
-                  `<img class="sv-still" src="${esc(mediaUrl(s.still))}" alt="${esc(mediaAlt(s.still))}"${i > 0 ? ' decoding="async" loading="lazy"' : ''}>` +
+                  `<img class="sv-still" src="${esc(mediaUrl(s.still))}" alt="${esc(mediaAlt(s.still))}" style="object-position:${esc(s.stillPosition || '50% 50%')}"${i > 0 ? ' decoding="async" loading="lazy"' : ''}>` +
                   film('sv-film', mediaUrl(s.film)),
               }}
             />
             <div className="sv-shade" aria-hidden="true"></div>
             <div className="sv-body">
               <span className="sv-num">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="sv-name" id={`sv-n${i}`}>
-                <span className="sr">{s.name}: </span>
-                <HeadlineText h={s.headline} />
-              </h3>
+              <h3 className="sv-name" id={`sv-n${i}`}>{s.name}</h3>
+              <p className="sv-line">{s.tagline}</p>
               <p className="sv-desc">{s.description}</p>
               <a className="sq sq-pri sv-cta" href={href('/#contact', onHome)} data-reason="Solutions enquiry" data-industry={s.name} aria-label={`${b.ctaLabel} about ${s.name.toLowerCase()}`}>
                 <span className="sq-lb">{b.ctaLabel}</span>
@@ -160,8 +151,8 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
   // tab order and ids are fixed: site.js (PROD_KEYS) and the footer links rely on them
   const tabs = [
     { id: 'robots', t: b.robots },
-    { id: 'command-control', t: b.commandControl },
     { id: 'intelligence-layer', t: b.intelligenceLayer },
+    { id: 'command-control', t: b.commandControl },
   ]
   return (
     <section className="cp2" id="products" aria-label="Products">
@@ -170,7 +161,6 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
       <div className="cp-body">
         <div className="cp-text">
           <h2 className="cp-h"><HeadlineText h={b.headline} /></h2>
-          <p className="cp-intro">{b.intro}</p>
           <ol className="cp-list" role="tablist" aria-label="Products">
             {tabs.map(({ id, t }, i) => (
               <li className={i === 0 ? 'cp-it on' : 'cp-it'} id={id} role="presentation" key={id}>
@@ -198,7 +188,10 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
                   />
                   <div className="prod-shade" aria-hidden="true"></div>
                   <div className="prod-bot">
-                    <h3 className="prod-name">{r.name}</h3>
+                    <h3 className="prod-name">
+                      {r.name}
+                      {r.tag && (<span className="prod-soon-tag"><span className="prod-soon-dash">: </span>{r.tag}</span>)}
+                    </h3>
                     <div className="prod-info"><p className="prod-desc">{r.description}</p></div>
                   </div>
                 </article>
@@ -233,15 +226,11 @@ async function News({ b }: { b: SectionOf<'news'> }) {
     <section className="news nw" id="news" aria-labelledby="nw-title">
       <div className="nw-head">
         <h2 className="nh-h" id="nw-title" data-rv="rise"><HeadlineText h={b.headline} /></h2>
-        <div className="nw-aside">
-          <p className="nh-p">{b.intro}</p>
-          <a className="sq sq-pri" href={b.buttonHref || '#'}><span className="sq-lb">{b.buttonLabel}</span></a>
-        </div>
       </div>
       {featured && (
-        <div className="nw-grid" data-rv-stagger="110">
+        <div className={others.length ? 'nw-grid' : 'nw-grid nw-one'} data-rv-stagger="110">
           {card(featured, 'nw-feat')}
-          <div className="nw-list">{others.map((n) => card(n, 'nw-row'))}</div>
+          {others.length > 0 && <div className="nw-list">{others.map((n) => card(n, 'nw-row'))}</div>}
         </div>
       )}
     </section>
@@ -259,10 +248,11 @@ async function Social({ b }: { b: SectionOf<'social'> }) {
     img: mediaUrl(p.image),
     date: p.dateLabel || '',
     text: p.text,
+    ...(p.handle ? { handle: p.handle } : {}),
     ...(p.isVideo ? { video: true } : {}),
   }))
   return (
-    <section className="soc pulse" id="social" aria-labelledby="pulse-title">
+    <section className="soc pulse" id="social" aria-labelledby="pulse-title" hidden={Boolean(b.hidden)}>
       <div className="soc-head">
         <h2 className="nh-h" id="pulse-title" data-rv="rise"><HeadlineText h={b.headline} /></h2>
         <p className="nh-p">{b.intro}</p>
@@ -305,13 +295,13 @@ function Contact({ b }: { b: SectionOf<'contact'> }) {
           data-success={b.successMessage || 'Thank you. Our team will be in touch shortly.'}
           data-error={b.errorMessage || 'Sorry, your enquiry could not be sent. Please try again.'}
         >
-          <dl className="ct-direct ct-office"><div><dt>{b.officeLabel}</dt><dd>{b.office}</dd></div></dl>
           {/* a trap for automated senders: people never see or reach this field, and anything that fills it in is ignored */}
           <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
             <label>Company website<input name="company_website" type="text" tabIndex={-1} autoComplete="off" /></label>
           </div>
           <label className="fld"><span>Name</span><input name="name" autoComplete="name" required /></label>
           <label className="fld"><span>Company email</span><input name="email" type="email" autoComplete="email" inputMode="email" required /></label>
+          <label className="fld full"><span>Message <em>(optional)</em></span><textarea name="message" id="ctMsg" rows={6} maxLength={2000} data-lenis-prevent></textarea></label>
           {/* CAPTCHA (Cloudflare Turnstile), only when its keys are set. It stays out of sight unless Cloudflare
               wants the visitor to confirm. Turnstile fills this element itself, so React must not manage it. */}
           {captcha && (
@@ -335,57 +325,80 @@ function Contact({ b }: { b: SectionOf<'contact'> }) {
 
 /* ------------------------------------------------------------------ page sections */
 
+/**
+ * The opening of an inner page. With a video: the title and buttons on the left, the video on the right, looping
+ * silently with a pause button (site.js). Without one, the title stands on its own with the buttons beside it.
+ */
 function PageIntro({ b }: { b: SectionOf<'pageIntro'> }) {
+  const video = mediaUrl(b.video)
+  if (!video) {
+    return (
+      <section className="ab-intro" aria-labelledby="ab-title">
+        <div className="ab-intro-grid ab-intro-v1">
+          <div className="ab-intro-copy">
+            <h1 className="nh-h ab-h1" id="ab-title" data-rv="rise" style={delay(80)}><HeadlineText h={b.headline} /></h1>
+          </div>
+          <div className="ab-intro-side"><Buttons items={b.buttons} ms={220} /></div>
+        </div>
+      </section>
+    )
+  }
   return (
     <section className="ab-intro" aria-labelledby="ab-title">
-      <div className="ab-intro-grid ab-intro-v1">
+      <div className="ab-intro-grid ab-intro-v2">
         <div className="ab-intro-copy">
-          <h1 className="nh-h ab-h1" id="ab-title" data-rv="rise" style={delay(80)}>
-            <span className="ab-ln">{b.headline?.before}</span>{' '}
-            <span className="ab-ln"><Highlight h={b.headline} /></span>
-          </h1>
+          <h1 className="nh-h" id="ab-title" data-rv="rise" style={delay(80)}><HeadlineText h={b.headline} /></h1>
+          <Buttons items={b.buttons} ms={300} />
         </div>
-        <div className="ab-intro-side" data-rv="rise" style={delay(220)}>
-          <p className="ab-lede">{b.lede}</p>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function TextWithCards({ b }: { b: SectionOf<'textWithCards'> }) {
-  const id = `sec-${b.id}`
-  return (
-    <section className="ab-txt ab-do" aria-labelledby={id}>
-      <div className="ab-txt-grid">
-        <div className="ab-do-copy">
-          <h2 className="nh-h" id={id} data-rv="rise"><HeadlineText h={b.headline} /></h2>
-          <Body text={b.body} />
-        </div>
-        <div className="ab-vm" data-rv-stagger="140">
-          {(b.cards || []).map((c) => (
-            <div className="ab-vm-card" data-rv="rise" key={c.id}>
-              <h2><span data-hl="e1" data-hl-c="sage" data-hl-w="1.5">{c.label}</span></h2>
-              <p>{c.text}</p>
-            </div>
-          ))}
+        <div className="ab-film" data-rv="open" style={delay(160)}>
+          {/* written as a string: React leaves out "muted", and autoplay needs it */}
+          <div
+            className="ab-reel ab-video"
+            role="region"
+            aria-label="Video"
+            dangerouslySetInnerHTML={{
+              __html:
+                `<video src="${esc(video)}"${mediaUrl(b.videoPoster) ? ` poster="${esc(mediaUrl(b.videoPoster))}"` : ''} muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>` +
+                `<button class="ab-pause" type="button" aria-pressed="false" aria-label="Pause the video">${PAUSE_ICONS}</button>`,
+            }}
+          />
         </div>
       </div>
     </section>
   )
 }
 
-function TextWithPicture({ b }: { b: SectionOf<'textWithPicture'> }) {
+/**
+ * Text beside a video ("What we do"). The videos play one after the other, on a loop, while the section is on
+ * screen (site.js); the button pauses them. The video comes first in the markup, so on phones the text is moved above it.
+ */
+function TextWithVideo({ b }: { b: SectionOf<'textWithVideo'> }) {
   const id = `sec-${b.id}`
+  const films = (b.videos || []).filter((v): v is Media => typeof v === 'object' && v !== null).map((v) => v.url || '').filter(Boolean)
+  const film = films.length ? (
+    <div
+      className="ab-reel ab-video ab-people-film"
+      data-rv="open"
+      dangerouslySetInnerHTML={{
+        __html:
+          `<video src="${esc(films[0])}" data-films="${esc(films.join('|'))}"${mediaUrl(b.videoPoster) ? ` poster="${esc(mediaUrl(b.videoPoster))}"` : ''} muted playsinline preload="metadata" aria-hidden="true"></video>` +
+          `<button class="ab-pause is-paused" type="button" aria-pressed="true" aria-label="Play the video">${PAUSE_ICONS}</button>`,
+      }}
+    />
+  ) : null
+  const copy = (
+    <div className="ab-split-copy">
+      <h2 className="nh-h" id={id} data-rv="rise"><HeadlineText h={b.headline} /></h2>
+      <Body text={b.body} />
+    </div>
+  )
   return (
-    <section className={b.flip ? 'ab-txt ab-pic ab-pic--flip' : 'ab-txt ab-pic'} aria-labelledby={id}>
-      <div className="ab-txt-grid">
-        <div className="ab-pic-copy">
-          <h2 className="nh-h" id={id} data-rv="rise"><HeadlineText h={b.headline} /></h2>
-          <Body text={b.body} />
-        </div>
-        <Figure image={b.image} position={b.imagePosition} />
-      </div>
+    <section className="ab-txt ab-do2" aria-labelledby={id}>
+      {b.flip ? (
+        <div className="ab-split">{copy}{film}</div>
+      ) : (
+        <div className="ab-split ab-split--rev">{film}{copy}</div>
+      )}
     </section>
   )
 }
@@ -395,53 +408,23 @@ async function Team({ b }: { b: SectionOf<'team'> }) {
   const pickedTeam = chosen<TeamMember>(b.members)
   const team = pickedTeam.length ? pickedTeam : (await payload.find({ collection: 'team-members', sort: '_order', limit: 12, depth: 1 })).docs
   return (
-    <section className="ab-txt ab-team" aria-labelledby="ab-people-title" hidden={Boolean(b.hidden)}>
-      <div className="ab-txt-grid">
+    <section className="ab-txt ab-people2" aria-labelledby="ab-people-title" hidden={Boolean(b.hidden)}>
+      <div className="ab-people-grid">
         <div className="ab-people-copy">
           <h2 className="nh-h" id="ab-people-title" data-rv="rise"><HeadlineText h={b.headline} /></h2>
           <p data-rv="rise" style={delay(120)}>{b.body}</p>
-          <div className="ab-ctas" data-rv="rise" style={delay(200)}>
-            <a className="sq sq-pri" href="/#solutions"><span className="sq-lb">See our solutions</span></a>
-            <a className="sq sq-sec" href="/#contact"><span className="sq-lb">Contact Us</span></a>
-          </div>
+          <Buttons items={b.buttons} ms={200} />
         </div>
-        <div className="ab-reel" id="abReel" role="region" aria-roledescription="carousel" aria-label="The engineers behind the robots" data-rv="open" style={delay(160)}>
+        <div className="ab-reel ab-people-film" id="abReel" role="region" aria-roledescription="carousel" aria-label="The engineers behind the robots" data-rv="open" style={delay(160)}>
           <div className="ab-reel-bars" aria-hidden="true">{team.map((m) => (<i key={m.id}><b></b></i>))}</div>
           {team.map((m, i) => (
             <figure className={i === 0 ? 'ab-slide on' : 'ab-slide'} data-i={i} aria-hidden={i !== 0} key={m.id}>
               <img decoding={i ? 'async' : undefined} loading={i ? 'lazy' : undefined} src={mediaUrl(m.photo)} alt={mediaAlt(m.photo)} />
-              <figcaption><span className="ab-role">{m.role}</span></figcaption>
             </figure>
           ))}
-          <button className="ab-pause" id="abReelPause" type="button" aria-pressed="false" aria-label="Pause the slideshow">
-            <svg className="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor" /></svg>
-            <svg className="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9L10.5 6 3 1.5Z" fill="currentColor" /></svg>
-          </button>
+          <button className="ab-pause" id="abReelPause" type="button" aria-pressed="false" aria-label="Pause the slideshow" dangerouslySetInnerHTML={{ __html: PAUSE_ICONS }} />
         </div>
       </div>
-    </section>
-  )
-}
-
-function Careers({ b }: { b: SectionOf<'careers'> }) {
-  return (
-    <section className="ab-txt ab-jobs" id="careers" aria-labelledby="ab-jobs-title">
-      <div className="ab-txt-grid">
-        <h2 className="nh-h" id="ab-jobs-title" data-rv="rise"><HeadlineText h={b.headline} /></h2>
-        <Figure image={b.image} position={b.imagePosition} className="ab-fig ab-jobs-fig" ms={120} />
-        {/* Greenhouse replaces the contents of #grnhse_app with its listing, so React must not manage what is inside */}
-        <div
-          className="jb-embed"
-          data-rv="rise"
-          style={delay(160)}
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: `<div id="grnhse_app">${b.jobBoardUrl ? `<a class="jb-fallback" href="${esc(b.jobBoardUrl)}" target="_blank" rel="noopener">${esc(b.jobBoardLabel || '')}</a>` : ''}</div>`,
-          }}
-        />
-      </div>
-      {/* Greenhouse starts on the window "load" event, so it has to be in the page itself, not added afterwards */}
-      <script src="https://boards.eu.greenhouse.io/embed/job_board/js?for=adrobotics" async />
     </section>
   )
 }
@@ -494,10 +477,8 @@ export function RenderBlocks({ sections, onHome }: { sections: Section[] } & Ctx
           case 'social': return <Social b={b} key={b.id} />
           case 'contact': return <Contact b={b} key={b.id} />
           case 'pageIntro': return <PageIntro b={b} key={b.id} />
-          case 'textWithCards': return <TextWithCards b={b} key={b.id} />
-          case 'textWithPicture': return <TextWithPicture b={b} key={b.id} />
+          case 'textWithVideo': return <TextWithVideo b={b} key={b.id} />
           case 'team': return <Team b={b} key={b.id} />
-          case 'careers': return <Careers b={b} key={b.id} />
           case 'faq': return <Faq b={b} key={b.id} />
           case 'richText': return <RichTextSection b={b} key={b.id} />
           default: return null

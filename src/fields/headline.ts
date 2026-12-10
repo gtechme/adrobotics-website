@@ -1,13 +1,18 @@
 import type { Field, GroupField } from 'payload'
 
-/** The hand-drawn brand marks from brand.js (slide 119): three underlines and two loops. */
+/** The hand-drawn brand marks from brand.js (the official drawings in ADR Brand Assets): six underlines, three loops and a spiral. */
 export const markShapes = [
   { label: 'No mark', value: 'none' },
   { label: 'Underline: bold stroke', value: 'u1' },
   { label: 'Underline: second style', value: 'u2' },
   { label: 'Underline: third style', value: 'u3' },
+  { label: 'Underline: fourth style', value: 'u4' },
+  { label: 'Underline: fifth style', value: 'u5' },
+  { label: 'Underline: sixth style', value: 'u6' },
   { label: 'Circle around the phrase', value: 'e1' },
   { label: 'Circle: second style', value: 'e2' },
+  { label: 'Circle: third style', value: 'e3' },
+  { label: 'Spiral', value: 's1' },
 ]
 
 export const markColours = [
@@ -26,7 +31,7 @@ const num = (name: string, label: string, description: string): Field => ({
 })
 
 /**
- * A brand headline: Inter text with one phrase in PP Eiko Thin, optionally carrying a hand-drawn mark.
+ * A brand headline: PP Mori text with one phrase in PP Eiko Thin, optionally carrying a hand-drawn mark.
  * Rendered by src/components/Headline.tsx.
  */
 export const headline = (overrides: Partial<GroupField> = {}): GroupField => ({

@@ -12,9 +12,20 @@
 .hl-fill path{fill:currentColor;stroke:none}
 
 /* ---------- menu: the item you click is marked with the guideline underline (slide 119), nothing on hover or scroll ---------- */
-.nav-links a::after{left:-4px;right:-4px;width:auto;height:13px;margin:0;bottom:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='632.3 673.8 298.6 51.1' preserveAspectRatio='none'%3E%3Cpath fill='%2386AAC3' d='M 636.67 721.88 C 651.42 716.22 666.38 711.10 681.50 706.54 C 696.63 701.98 711.92 697.98 727.34 694.55 C 742.76 691.11 758.31 688.24 773.94 685.93 C 789.70 683.61 805.55 681.89 821.44 680.75 C 837.19 679.61 852.99 679.06 868.79 679.09 C 870.75 679.09 872.70 679.11 874.66 679.13 C 874.55 678.39 874.46 677.66 874.35 676.92 C 852.14 680.63 829.92 684.34 807.71 688.05 C 785.5 691.76 763.28 695.47 741.06 699.18 C 728.60 701.26 716.14 703.34 703.68 705.42 C 702.25 705.66 702.87 707.82 704.28 707.59 C 733.07 703.01 761.99 699.28 791 696.43 C 819.94 693.58 848.97 691.60 878.03 690.49 C 894.29 689.87 910.55 689.52 926.82 689.44 C 928.27 689.43 928.27 687.18 926.82 687.19 C 897.57 687.33 868.33 688.35 839.14 690.25 C 810.12 692.14 781.16 694.89 752.30 698.51 C 736.05 700.54 719.85 702.85 703.68 705.42 C 703.88 706.14 704.08 706.87 704.28 707.59 C 726.5 703.88 748.71 700.17 770.92 696.46 C 793.14 692.75 815.36 689.04 837.57 685.33 C 850.03 683.25 862.49 681.17 874.95 679.09 C 876.23 678.87 875.89 676.89 874.66 676.88 C 858.78 676.71 842.90 677.11 827.05 678.11 C 811.26 679.11 795.51 680.69 779.84 682.84 C 764.11 685 748.46 687.73 732.93 691.03 C 717.41 694.33 702.00 698.21 686.75 702.64 C 671.51 707.08 656.43 712.08 641.56 717.63 C 639.73 718.32 637.90 719.01 636.08 719.71 C 634.74 720.22 635.32 722.40 636.67 721.88 '/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;opacity:1;transform:none;clip-path:inset(0 100% 0 0);transition:clip-path .7s var(--ease)}
-.nav-links a:hover::after,.nav-links a[aria-current="true"]::after{opacity:1;transform:none;clip-path:inset(0 100% 0 0)}
-.nav-links a.is-picked::after{opacity:1;transform:none;clip-path:inset(0 0 0 0)}
+/* menu (1 Dec feedback): a small dot, not the stroke, under the item you picked, the page you are on and on hover */
+.nav-item{position:relative;display:flex;align-items:center;height:100%}
+.nav-item > a::after{left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#86AAC3;opacity:0;transform:scale(0);clip-path:none}
+.nav-item > a:hover::after,.nav-item > a[aria-current="true"]::after,.nav-item > a.is-picked::after{opacity:1;transform:scale(1)}
+.nav-item > a.is-picked,.nav-item > a[aria-current="true"]{color:#FFFEFA}
+/* dropdowns: open on hover or keyboard focus, shown in full (no inner scrolling) */
+.nav-dd{position:absolute;top:calc(100% + 8px);left:50%;min-width:220px;display:grid;padding:8px;border:1px solid rgba(255,254,250,.12);border-radius:6px;background:rgba(20,17,18,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translate(-50%,-6px);transition:opacity .25s,transform .35s var(--ease),visibility 0s .35s;max-height:none;overflow:visible;z-index:80}
+.nav-dd::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.nav-item:hover .nav-dd,.nav-item:focus-within .nav-dd{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s,transform .35s var(--ease),visibility 0s}
+.nav-item.dd-shut .nav-dd{opacity:0;visibility:hidden}
+.nav-dd a{display:block;padding:11px 14px !important;border-radius:4px;font-size:12px !important;letter-spacing:.1em;white-space:nowrap;color:rgba(255,254,250,.78)}
+.nav-dd a::after{display:none}
+.nav-dd a:hover,.nav-dd a:focus-visible{background:rgba(255,254,250,.08);color:#FFFEFA}
+@media (hover:none),(max-width:900px){.nav-dd{display:none}}
 
 /* ---------- loader: logo construction (slide 143) and opening through the emblem (slide 144) ---------- */
 #ldr .ld-svg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2}
@@ -77,8 +88,6 @@
 
 /* loader: no oversized logo before the script sizes it; the lift runs on the compositor */
 #ldr{will-change:transform}
-/* the loader is skipped when the visitor comes from another page of the site (set in PageView.tsx before first paint) */
-html.ld-skip #ldr{display:none}
 #ldr:not(.ld-go) .ld-svg{visibility:hidden}
 
 /* ---------- Website Copy V1 (27 Nov) ---------- */
@@ -220,52 +229,463 @@ html.ld-skip #ldr{display:none}
 .jb-side{display:grid;gap:22px;justify-items:start}
 .jb-side p{margin:0;font-size:var(--bodyP);line-height:1.5;color:rgba(255,254,250,.8)}
 @media (min-width:901px){.jb-card{grid-template-columns:minmax(0,1fr) calc(var(--heroCol) - var(--jbPad));align-items:end;column-gap:32px}}
-/* Hero headlines on small laptops (901px to about 1300px): the right-hand column stops shrinking at 420px while the
-   headline keeps scaling with the window, so the Eiko line ran into the column. Cap the headline at the size whose
-   longest line fits the left column (6.92em on Home, 8.53em on About), keeping the 32px column gap. The cap is measured
-   from the grid itself (container units), so it holds with or without a visible scrollbar. Wider screens are unchanged. */
+
+/* ---------- 1 Dec feedback ---------- */
+/* launch switch: <html data-off="news social"> hides News and Follow us everywhere (sections, menu item, footer link).
+   Remove a word from data-off to switch that section back on. */
+html[data-off~="news"] [data-sec="news"],html[data-off~="social"] [data-sec="social"]{display:none !important}
+/* Solutions: the industry name is the headline again; the tagline sits under it */
+.sv-name{font-size:clamp(48px,6vw,104px) !important;line-height:.98 !important;white-space:normal !important}
+.sv-line{margin:18px 0 0 !important;font-size:clamp(20px,1.7vw,26px) !important;line-height:1.3;color:#FFFEFA;max-width:none !important}
+.sv-name + .sv-line + .sv-desc{margin-top:14px}
+/* News: All articles after the cards */
+.nw-more{display:flex;justify-content:flex-end;margin-top:28px}
+/* footer Follow: four small icons instead of large tiles */
+.ft3-tiles{display:flex !important;flex-wrap:wrap;gap:8px}
+.ft3-tile{min-height:0 !important;width:44px;height:44px;padding:0 !important;align-items:center;justify-content:center !important;gap:0 !important;border-radius:50% !important}
+.ft3-tile > span,.ft3-tile .ft3-arr{display:none !important}
+.ft3-tile > svg:first-child{width:18px !important;height:18px !important}
+.ft3-soc{align-self:start}
+/* About intro: text on the left, the engineers' video (placeholder) on the right */
+@media (min-width:901px){.ab-intro-grid.ab-intro-v2{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:center;gap:48px 64px}}
+.ab-intro-v2 .ab-intro-copy .nh-h{font-size:clamp(44px,4.6vw,76px) !important}
+.ab-intro-v2 .ab-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.ab-join{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:#FFFEFA;padding-bottom:6px;border-bottom:1px solid rgba(255,254,250,.3);transition:color .3s,border-color .3s}
+.ab-join svg{width:12px;height:12px}
+.ab-join:hover{color:#86AAC3;border-color:#86AAC3}
+.ab-film{display:grid;gap:16px}
+.ab-film .ab-reel{aspect-ratio:16/10}
+.ab-film-cap{margin:0;display:grid;gap:6px;font-size:var(--bodyP);line-height:1.5;color:rgba(255,254,250,.8)}
+.ab-film-cap b{font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#86AAC3}
+.about .ab-vmsec .ab-vm{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0}
+@media (max-width:700px){.about .ab-vmsec .ab-vm{grid-template-columns:minmax(0,1fr)}}
+html{scroll-padding-top:90px}
+/* hero: the new headline is longer than the last one, so it is set a little smaller to stay clear of the subheading column */
+.hero2 .hl{font-size:clamp(38px,6.8vw,124px) !important}
+/* ---------- 2 Dec feedback: Solutions and Products fit the screen in full (laptops with short screens too) ---------- */
 @media (min-width:901px){
-  .hero2 .content,.ab-intro-grid.ab-intro-v1{container-type:inline-size}
-  .hero2 .hl{font-size:min(clamp(52px,8.4vw,140px),calc((100cqw - var(--heroCol) - 32px) / 6.92))}
-  .ab-intro-v1 .ab-intro-copy .ab-h1{font-size:min(clamp(36px,6.6vw,110px),calc((100cqw - var(--heroCol) - 32px) / 8.53)) !important}
+  .cp2{min-height:100svh;padding-top:calc(var(--navH) + 8px) !important;padding-bottom:4vh !important;box-sizing:border-box;display:flex;flex-direction:column}
+  .cp2 .cp-body{padding-top:0 !important;align-items:stretch;flex:1;height:calc(100svh - var(--navH) - 8px - 4vh);min-height:500px}
+  .cp2 .cp-stage{height:100% !important;min-height:0 !important}
+  .cp2 .cp-text{min-height:0}
+  .cp2 .cp-h{font-size:min(clamp(40px,4vw,72px),8.6vh) !important}
+  .cp2 .cp-list{margin:min(40px,3.4vh) 0 min(28px,2.6vh) !important}
+  .cp2 .cp-it > button{padding:min(22px,2.1vh) 0 !important}
+  .cp2 .cp-t{font-size:min(clamp(22px,2vw,34px),4.4vh) !important}
+  .cp2 .cp-it.on .cp-d{margin-top:min(10px,1vh)}
+  .cp2 .cp-d{font-size:min(var(--bodyP),2.7vh) !important}
+  /* Solutions banners: the headline never runs under the menu on short screens */
+  .sv-name{font-size:min(clamp(48px,6vw,104px),11.5vh) !important}
+  .sv-body{bottom:min(clamp(48px,11vh,120px),9vh) !important}
+  .sv-desc{font-size:min(var(--bodyP),2.7vh) !important}
 }
+@media (min-width:901px){
+  /* Command and control panel: the camera wall scales down with the panel height so nothing is cut off */
+  .cp2 .cp-stage{container-type:size}
+  .cp2 .cp-ccx .ccx-main{width:min(100%,calc((100cqh - 34px) * 1.338));justify-self:center}
+}
+/* footer Follow (2 Dec): minimal row of small icons, no card. <html data-social="linkedin instagram youtube tiktok x"> lists the
+   networks to show; add a name to switch its icon on (this year: LinkedIn only) */
+.ft3-soc{background:none !important;border:0 !important;padding:0 !important;box-shadow:none !important;display:flex !important;flex-direction:column;gap:12px;align-self:start}
+.ft3-tiles{gap:6px !important}
+.ft3-tile{width:34px !important;height:34px !important;border-color:rgba(255,254,250,.18) !important}
+.ft3-tile > svg:first-child{width:15px !important;height:15px !important}
+html[data-social] .ft3-tile[data-net]{display:none !important}
+html[data-social~="linkedin"] .ft3-tile[data-net="linkedin"],html[data-social~="instagram"] .ft3-tile[data-net="instagram"],html[data-social~="youtube"] .ft3-tile[data-net="youtube"],html[data-social~="tiktok"] .ft3-tile[data-net="tiktok"],html[data-social~="x"] .ft3-tile[data-net="x"]{display:flex !important}
+@media (min-width:1101px){.ft3-bento{grid-template-columns:minmax(0,1fr) auto !important;align-items:start}}
+.ft3-soc{min-width:96px}
+/* menu (2 Dec): back to the v6 menu, a small square dot under the current or picked item; only About Us keeps its "Join us" dropdown */
+.nav-item > a::after{width:5px !important;height:5px !important;margin-left:-2.5px !important;bottom:2px !important;border-radius:0 !important;background:#E4E4E1 !important}
+/* ---------- Brand fonts (2 Dec): PP Mori replaces Inter (Inter stays as the fallback, as the guidelines allow).
+   Guidelines p108: headlines PP Mori Regular · body copy PP Mori Extralight · Semibold sparingly · PP Eiko Thin for highlight words. */
+.hl,.nh-h,.cp-h,.ft3-h,.sv-name,.jb-h,.prod-name,.nw-t,.ab-h1,.cp-t,.sx-aw{font-weight:400 !important}
+.hl .eiko,.nh-h .eiko,.cp-h .eiko,.ft3-h .eiko,.jb-h .eiko,.sv-name .eiko{font-weight:100 !important}
+.hero2 .hl{font-size:clamp(38px,6.5vw,120px) !important}
+.ft3-soc{overflow:visible !important}
+/* "Join us" under About Us (2 Dec): a slim chip that hangs from the menu dot on a hairline, instead of a large box */
+.nav-dd{top:calc(100% + 16px) !important;min-width:0 !important;padding:0 !important;border-radius:4px !important;background:rgba(20,17,18,.78) !important;border:1px solid rgba(255,254,250,.16) !important;box-shadow:0 10px 30px rgba(0,0,0,.35) !important;clip-path:inset(0 0 100% 0);transform:translate(-50%,0) !important;transition:clip-path .45s var(--ease),opacity .2s,visibility 0s .45s !important}
+.nav-dd::before{top:-17px !important;left:50% !important;right:auto !important;width:1px;height:16px !important;background:linear-gradient(rgba(228,228,225,.0),rgba(228,228,225,.7));transform:scaleY(0);transform-origin:50% 0;transition:transform .3s var(--ease)}
+.nav-item:hover .nav-dd,.nav-item:focus-within .nav-dd{clip-path:inset(0 0 0 0);transition:clip-path .45s var(--ease) .08s,opacity .2s,visibility 0s !important}
+.nav-item:hover .nav-dd::before,.nav-item:focus-within .nav-dd::before{transform:scaleY(1)}
+.nav-dd{overflow:visible !important}
+.nav-dd a{display:flex !important;align-items:center;gap:12px;padding:10px 14px !important;font-size:11.5px !important;letter-spacing:.12em !important;color:#FFFEFA !important;border-radius:3px}
+.nav-dd a svg{width:12px;height:12px;color:#86AAC3;transition:transform .35s var(--ease)}
+.nav-dd a:hover{background:rgba(255,254,250,.06) !important}
+.nav-dd a:hover svg{transform:translateX(3px)}
+/* one dot at a time: while you point at the menu, only the item under the pointer shows its dot */
+.nav-links:hover .nav-item > a:not(:hover)::after{opacity:0 !important;transform:scale(0) !important}
+.nav-links:hover .nav-item:hover > a::after{opacity:1 !important;transform:scale(1) !important}
+.nav-dd{clip-path:none !important;opacity:0;transform:translate(-50%,-4px) !important;transition:opacity .3s,transform .4s var(--ease),visibility 0s .4s !important}
+.nav-item:hover .nav-dd,.nav-item:focus-within .nav-dd{opacity:1;transform:translate(-50%,0) !important;transition:opacity .3s .06s,transform .4s var(--ease) .06s,visibility 0s !important}
+.nav-dd::before{top:-14px !important;height:12px !important;background:rgba(228,228,225,.55) !important}
+.nav-item:has(.nav-dd)::after{content:"";position:absolute;left:-12px;right:-12px;top:100%;height:20px}
+/* About intro (reference layout): heading, the engineers line and the buttons on the left; the rolling video on the right */
+.ab-intro-v2 .ab-people-lede{margin:0;max-width:40ch;text-wrap:pretty}
+.ab-intro-v2 .ab-intro-copy{gap:28px}
+@media (max-width:600px){.ab-intro-v2 .ab-intro-copy .nh-h{font-size:36px !important}}
+/* About: the rolling film (placeholder from the ADR motion pack) */
+.ab-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* About text sections: photo under the copy */
+.ab-txt-fig{margin:8px 0 0;border-radius:8px;overflow:hidden;aspect-ratio:16/9;background:#141112}
+.ab-txt-fig img{width:100%;height:100%;object-fit:cover;display:block}
+/* About: The people behind the robots, copy and buttons on the left, the film on the right */
+.ab-people-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px 64px;align-items:center;padding-top:40px;border-top:1px solid rgba(255,254,250,.12)}
+.ab-people-copy{display:grid;gap:24px;justify-items:start}
+.ab-people-copy .nh-h{margin:0}
+.ab-people-copy p{margin:0;max-width:40ch;font-size:var(--bodyP);line-height:1.5;color:rgba(255,254,250,.8)}
+.ab-people-copy .ab-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.ab-people-film{aspect-ratio:16/9}
+@media (max-width:900px){.ab-people-grid{grid-template-columns:minmax(0,1fr)}}
+/* ---------- footer index (2 Dec, after the reference): even columns under solid label bars, then a slim bottom row ---------- */
+.ft4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 16px;margin-top:clamp(56px,9vh,104px)}
+.ft4-col{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.ft4-lb{align-self:stretch;margin-bottom:8px;padding:7px 10px;background:#E4E4E1;color:#000;font-family:var(--sans);font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;line-height:1.2}
+.ft4-col a{font-size:clamp(15px,1.15vw,18px);line-height:1.3;color:rgba(255,254,250,.86);text-decoration:none;transition:color .25s}
+.ft4-col a:hover{color:#86AAC3}
+.ft4-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:clamp(48px,7vh,80px);padding:18px 0;border-top:1px solid rgba(255,254,250,.14);border-bottom:1px solid rgba(255,254,250,.14)}
+.ft4-hq{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:rgba(255,254,250,.86)}
+.ft4-hq i{width:7px;height:7px;background:#86AAC3}
+.ft4-soc{display:flex;gap:22px}
+.ft4-soc-a{font-size:15px;color:#FFFEFA;text-decoration:none;transition:color .25s}
+.ft4-soc-a:hover{color:#86AAC3}
+html[data-social] .ft4-soc-a[data-net]{display:none}
+html[data-social~="linkedin"] .ft4-soc-a[data-net="linkedin"],html[data-social~="instagram"] .ft4-soc-a[data-net="instagram"],html[data-social~="youtube"] .ft4-soc-a[data-net="youtube"],html[data-social~="tiktok"] .ft4-soc-a[data-net="tiktok"],html[data-social~="x"] .ft4-soc-a[data-net="x"]{display:inline}
+.ft3-sign{margin-top:28px}
+@media (max-width:900px){.ft4{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 16px}}
+@media (max-width:480px){.ft4-col a{font-size:15px}}
+@media (max-width:600px){.ft3-h{font-size:clamp(34px,10vw,46px) !important}}
+/* ---------- type sizes (2 Dec): body copy larger and a touch heavier so it reads on the dark background
+   (guidelines p112: "Do not compromise legibility through insufficient size, contrast or line spacing").
+   PP Mori Regular for body on dark (Extralight is reserved for large lede text), sizes stepped up. ---------- */
+:root{--bodyP:clamp(18px,1.5vw,22px)}
+@media (max-width:900px){:root{--bodyP:17px}}
+body{font-weight:400}
+.sv-desc,.cp-intro,.cp2 .cp-d,.cp-d,.nw-x,.pc2-text,.ct-intro p,.faq-a p,.ab-lede,.nh-p,.hero2 .side #para,.ab-txt-body p,.ab-people-copy p,.prod-info .prod-desc,.jb-copy p,.jb-side p{font-weight:400 !important;color:rgba(255,254,250,.86) !important;line-height:1.5 !important}
+.hero2 .side #para{font-size:var(--bodyP) !important}
+.sv-line{font-weight:400}
+.ft4-col a,.ft4-hq,.ft4-soc-a{font-weight:400}
+.nw-t{font-weight:400}
+.faq-it summary span{font-weight:400}
+/* Solutions banners: the industry list on the right in PP Mori, sentence case, large enough to read */
+.sv-index{gap:12px !important}
+.sv-index li{font-family:var(--sans) !important;font-weight:400 !important;font-size:clamp(15px,1.15vw,18px) !important;letter-spacing:0 !important;text-transform:none !important;color:rgba(255,254,250,.55) !important;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.sv-index li.on{color:#FFFEFA !important}
+.sv-index li.on::after{content:"";display:inline-block;width:6px;height:6px;margin-left:10px;vertical-align:middle;background:#86AAC3}
+.sv-index li{font-size:clamp(17px,1.35vw,22px) !important}
+@media (min-width:901px){:root{--heroCol:clamp(440px,36vw,600px)}}
+/* News (2 Dec): one screen tall like Products, so the menu lands on the whole section; "All articles" sits in the heading row on the right */
+@media (min-width:901px){
+  .nw{min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;padding-top:calc(var(--navH) + 8px) !important;padding-bottom:4vh !important}
+  .nw .nw-head{grid-template-columns:minmax(0,1fr) auto !important;align-items:end !important;margin:0 0 min(32px,3vh) !important}
+  .nw .nw-head .nh-h{font-size:min(clamp(40px,4vw,72px),8vh) !important}
+  .nw .nw-aside{justify-self:end !important;align-self:end !important}
+  .nw .nw-grid{flex:1;min-height:0;height:calc(100svh - var(--navH) - 8px - 4vh - min(32px,3vh) - min(clamp(40px,4vw,72px),8vh) * 2.1)}
+  .nw .nw-feat{min-height:0 !important;height:100%}
+  .nw .nw-list{min-height:0}
+  .nw .nw-row{min-height:0;overflow:hidden}
+  .nw .nw-feat .nw-t{font-size:min(clamp(28px,2.6vw,44px),5vh) !important}
+  .nw .nw-t{font-size:min(clamp(20px,1.6vw,26px),3.3vh)}
+  .nw .nw-x{font-size:min(var(--bodyP),2.5vh) !important}
+}
+/* menu and small labels: PP Mori Semibold, so the strokes sit level with the 1.4 px arrows instead of looking hairline-thin */
+.nav-links a,.sq-lb,.nav-dd a{font-weight:600 !important}
+.nw-go{font-family:var(--sans) !important;font-weight:600 !important;letter-spacing:.08em !important;color:#FFFEFA !important}
+.nw-go svg,.sq-lb svg,.sq-ic svg{stroke-width:1.6}
+@media (min-width:901px){
+  .nw .nw-grid{grid-template-rows:minmax(0,1fr);overflow:hidden}
+  .nw .nw-list{grid-template-rows:repeat(2,minmax(0,1fr)) !important;height:100%}
+  .nw .nw-row,.nw .nw-feat{height:100%}
+  .nw .nw-row .nw-body{min-height:0;overflow:hidden}
+}
+@media (min-width:901px) and (max-height:700px){.nw .nw-x{-webkit-line-clamp:2 !important}.nw .nw-feat .nw-x{display:none}}
+@media (min-width:901px){
+  .nw{height:100svh;min-height:560px}
+  .nw .nw-grid{height:auto !important;flex:1 1 0 !important;min-height:0 !important}
+}
+/* About hero: the two buttons share one width and height */
+.ab-intro-v2 .ab-ctas{display:grid !important;grid-template-columns:repeat(2,minmax(0,max-content));gap:10px}
+.ab-intro-v2 .ab-ctas .sq{width:100%}
+.ab-intro-v2 .ab-ctas .sq-lb{flex:1;justify-content:center;height:48px}
+@media (min-width:601px){.ab-intro-v2 .ab-ctas{grid-template-columns:repeat(2,minmax(0,1fr));max-width:440px}}
+/* About: sections alternate sides — hero text left / film right, What we do reel left / text right, People text left / film right */
+.ab-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px 64px;align-items:center;padding-top:40px;border-top:1px solid rgba(255,254,250,.12)}
+.ab-split-copy{display:grid;gap:24px;align-content:start}
+.ab-split-copy .nh-h{margin:0}
+.ab-split-copy .ab-txt-body p{max-width:52ch}
+.ab-do2 .ab-reel{aspect-ratio:16/10}
+@media (max-width:900px){.ab-split{grid-template-columns:minmax(0,1fr)}.ab-split--rev .ab-split-copy{order:-1}}
+/* Contact (reference): office under the copy on the left behind a hairline; form on the right */
+.ct-intro .ct-office-l{margin:40px 0 0;padding-top:22px;border-top:1px solid rgba(255,254,250,.14);max-width:30ch;border-bottom:0}
+.ct-office-l div{padding:0;border:0}
+.ct-office-l dd{margin:8px 0 0;font-size:var(--bodyP);color:#FFFEFA}
+.ct-form.ct-min{align-self:center}
+.ct-form .fld.full{grid-column:1/-1}
+.ct-form textarea{min-height:200px;resize:vertical}
+.fld > span em{font-style:normal;text-transform:none;letter-spacing:0;opacity:.6;margin-left:4px}
+.ct-foot{justify-content:flex-end}
+/* About hero (2 Dec): full-screen like the Solutions banners — the film fills the screen, heading and buttons at the bottom left */
+.about main > section.ab-hero{position:relative;height:100svh;min-height:560px;padding:0 !important;overflow:hidden;background:#000}
+.ab-hero-media{position:absolute;inset:0}
+.ab-hero-media video{width:100%;height:100%;object-fit:cover;display:block}
+.ab-hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,.05) 50%,rgba(0,0,0,.82) 100%),linear-gradient(90deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 60%)}
+.ab-hero-body{position:absolute;z-index:2;left:var(--gl);right:var(--gr);bottom:clamp(48px,11vh,120px);display:grid;gap:28px;justify-items:start}
+.ab-hero-body .nh-h{margin:0;font-size:min(clamp(44px,6vw,104px),11.5vh) !important;line-height:.98 !important;max-width:12ch}
+.ab-hero .ab-pause{position:absolute;z-index:3;right:var(--gr);bottom:clamp(48px,11vh,120px);top:auto}
+@media (max-width:900px){.ab-hero-body{bottom:56px}.ab-hero .ab-pause{bottom:auto;top:calc(var(--navH) + 40px)}}
+@media (max-width:600px){.ab-hero-body .nh-h{font-size:36px !important}}
+/* ---------- v9 · Solutions in the first-round layout the team chose (V2, overlay on scroll):
+   each industry is a panel, its name, tagline and copy on the left, the still (then the short film) on the right.
+   Panels stay sticky and cover one another as you scroll. ---------- */
+@media (min-width:901px){
+  .sv-card{display:block;background:#141112 !important}
+  .sv-card .sv-media{left:36%;right:0;top:0;bottom:0;inset:auto;position:absolute;top:0;bottom:0;transform-origin:50% 0}
+  .sv-card .sv-shade{display:none}
+  .sv-card .sv-index{display:none}
+  .sv-card .sv-body{position:absolute;left:0;right:auto;top:0;bottom:0;width:36%;max-width:none !important;box-sizing:border-box;padding:calc(var(--navH) + 4vh) clamp(28px,3vw,56px) clamp(36px,6vh,72px) var(--gl);display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid rgba(255,254,250,.1)}
+  .sv-card .sv-name{font-size:min(clamp(44px,4.6vw,84px),9.5vh) !important;line-height:1 !important;white-space:normal !important}
+  .sv-card .sv-line{margin-top:min(20px,2vh) !important;font-size:min(clamp(20px,1.6vw,26px),3.2vh) !important;color:rgba(255,254,250,.7) !important;max-width:22ch !important}
+  .sv-card .sv-desc{margin-top:auto !important;max-width:40ch !important}
+  .sv-card .sv-cta{margin-top:min(24px,2.6vh)}
+}
+.sv-card .sv-media{inset:0}
+@media (min-width:901px){.sv-card .sv-media{inset:0 0 0 36%}}
+/* phones: panel above the image */
+@media (max-width:900px){
+  .sv-card{display:flex;flex-direction:column;background:#141112 !important}
+  .sv-card .sv-shade{display:none}
+  .sv-card .sv-body{position:relative;left:auto;right:auto;bottom:auto;order:-1;padding:calc(var(--navH) + 40px) var(--gr) 24px var(--gl)}
+  .sv-card .sv-media{position:relative;flex:1;min-height:0}
+  .sv-card .sv-name{font-size:44px !important}
+}
+.sv-card .sv-line,.sv-card .sv-name{white-space:normal !important;text-wrap:balance}
+/* Products (v9): the stage takes the shape of its content (camera wall, robot cards, diagram) instead of a fixed screen-tall box,
+   capped to the screen height so it is never cut; the section shrinks to fit */
+@media (min-width:901px){
+  .cp2{min-height:0 !important;display:block !important}
+  .cp2 .cp-body{height:auto !important;flex:none !important;align-items:start !important}
+  .cp2 .cp-stage{height:auto !important;aspect-ratio:1.3;max-height:calc(100svh - var(--navH) - 8px - 4vh);justify-self:end;width:min(100%,calc((100svh - var(--navH) - 8px - 4vh) * 1.3))}
+  .cp2 .cp-ccx{padding:14px !important;align-content:start !important}
+}
+@media (min-width:901px){.sv-card .sv-body{padding-bottom:clamp(20px,3vh,40px) !important}}
+/* heading hierarchy (v9): the section heading (h2 "Autonomy at work") stays the largest; the industry names (h3) step down */
+@media (min-width:901px){.sv-card .sv-name{font-size:min(clamp(34px,3.2vw,58px),7.5vh) !important}}
+@media (max-width:900px){.sv-card .sv-name{font-size:34px !important}}
+/* real product films on the robot cards */
+.cp-robots .prod[data-bot="robodog"] .prod-film, .cp-robots .prod[data-bot="dbot"] .prod-film { object-position: 50% 50%; }
+/* Solutions media: full-bleed, no shrink on cover, nothing peeking from behind the film */
+.sv-card .sv-media { overflow: hidden; transform: none !important; }
+.sv-card.is-live .sv-still { opacity: 0; transition: opacity 1.4s var(--ease, ease) .2s; }
+.sv-film { object-position: 50% 50%; }
+/* Humanoid: "Coming Soon" on the title line */
+.prod-soon-tag { font: inherit; color: inherit; white-space: normal; display: block; }
+.prod-soon-dash { display: none; }
+.prod-row .prod:hover .prod-soon-tag, .prod-row .prod:focus-within .prod-soon-tag { display: inline; }
+.prod-row .prod:hover .prod-soon-dash, .prod-row .prod:focus-within .prod-soon-dash { display: inline; }
+/* Command and control: main feed is a banner that turns into the footage on hover */
+.ccx-feed--main .ccx-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .6s var(--ease, ease); z-index: 0; }
+.ccx-feed--main.is-playing .ccx-film { opacity: 1; }
+.ccx-feed--main .ccx-box { transition: opacity .4s var(--ease, ease); }
+.ccx-feed--main.is-playing .ccx-box { opacity: 0; }
+.ccx-feed--main { cursor: pointer; }
+/* hero banner: humanoid silhouette (client "adrobotbanner_3") replaces the hands plate */
+.hero2 .h-frame { width: max(100cqw, calc(100cqh * var(--hAR))); aspect-ratio: var(--hAR); }
+.hero2 .h-plate { object-fit: cover; }
+@media (max-width: 900px) { .hero2 .h-frame { left: 50%; translate: -47% -50%; } }
+/* Hero text: headline left, subheading + CTA right, wide gap (client-approved layout) */
+@media (min-width:901px){
+  .hero2 .content{grid-template-columns:minmax(0,auto) minmax(300px,400px) !important;justify-content:space-between;column-gap:clamp(48px,6vw,120px) !important;align-items:end}
+  .hero2 .hl{font-size:clamp(40px,5.4vw,108px) !important}
+  .hero2 .side{display:grid;gap:24px;justify-items:start;padding-bottom:.35em}
+  .hero2 .side #para{max-width:34ch;margin:0}
+  .hero2 .ctas{display:flex !important;width:auto}
+  .hero2 .ctas .sq{width:auto}
+  .hero2 .ctas .sq-lb{padding:0 28px;min-width:230px}
+}
+/* News: a single article across the full width */
+.nw .nw-grid.nw-one{grid-template-columns:minmax(0,1fr) !important}
+.nw .nw-one .nw-feat .nw-x{max-width:62ch}
+/* Command and control: one clean banner that turns into the footage on hover (no overlays) */
+.cp-ccx .ccx-clean::after{display:none}
+.cp-ccx .ccx-clean img{filter:none}
+.cp2 .cp-ccx .ccx-main{align-content:center}
+.cp2 .cp-ccx{align-content:stretch !important}
+.cp2 .cp-ccx .ccx-main{width:100% !important;height:100%;grid-template-rows:minmax(0,1fr);justify-self:stretch !important}
+.cp2 .cp-ccx .ccx-clean{aspect-ratio:auto;height:100%;min-height:220px}
+.cp2 .cp-ccx .ccx-clean img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 45%}
+/* FAQ answer list (Q2) */
+.faq-a .faq-ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.faq-a .faq-ul li{font-size:var(--bodyP);line-height:1.5;color:rgba(255,254,250,.78);padding-left:16px;position:relative}
+.faq-a .faq-ul li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:1px;background:currentColor}
+.faq-a .faq-ul b{font-weight:500;color:#fffefa}
+/* Privacy policy page */
+.lg{padding:calc(var(--navH, 80px) + clamp(40px,7vh,96px)) var(--gr, 24px) clamp(64px,10vh,140px) var(--gl, 24px)}
+.lg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px clamp(40px,6vw,120px);align-items:start;max-width:1440px;margin:0 auto}
+.lg-head{position:sticky;top:calc(var(--navH, 80px) + 32px)}
+.lg-head .nh-h{margin:0}
+.lg-date{margin:20px 0 0;font-family:var(--mono, "IBM Plex Mono", monospace);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,254,250,.55)}
+.lg-body{max-width:68ch;border-top:1px solid rgba(255,254,250,.12);padding-top:28px}
+.lg-body h2{margin:40px 0 12px;font-size:clamp(20px,1.6vw,26px);font-weight:400;line-height:1.25;color:#fffefa;letter-spacing:-.01em}
+.lg-body p,.lg-body li{font-size:var(--bodyP);line-height:1.6;color:rgba(255,254,250,.78);margin:0 0 14px}
+.lg-body ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px}
+.lg-body li{padding-left:18px;position:relative;margin:0}
+.lg-body li::before{content:"";position:absolute;left:0;top:.8em;width:7px;height:1px;background:currentColor}
+.lg-body a{color:#fffefa;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){.lg-grid{grid-template-columns:minmax(0,1fr)}.lg-head{position:static}}
+/* Privacy page: plain black page, so a solid band sits behind the menu and text never runs under it */
+body.legal::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--navH, 80px) + 24px);background:linear-gradient(#000 78%,rgba(0,0,0,0));z-index:40;pointer-events:none}
+@media (max-width:900px){body.legal::before{height:calc(var(--navH, 64px) + 64px)}}
+/* About › What we do: the film matches the text column, top of heading to last line */
+@media (min-width:901px){
+  .ab-do2 .ab-split{align-items:stretch}
+  .ab-do2 .ab-reel{aspect-ratio:auto !important;height:auto;min-height:420px;align-self:stretch}
+  .ab-do2 .ab-reel video{object-position:50% 50%}
+}
+/* Top alignment (like Solutions): text blocks start level with the media beside them */
+@media (min-width:901px){
+  .ab-intro-grid,.ab-intro-grid.ab-intro-v1,.ab-intro-grid.ab-intro-v2,.ab-people-grid{align-items:start !important}
+  .ab-intro-copy,.ab-people-copy{align-self:start !important;margin-top:0 !important}
+}
+/* header logo stays visible at the footer too */
+html.at-foot .brand{opacity:1 !important;pointer-events:auto !important;visibility:visible !important}
+
+/* ---------- mobile stability (10 Dec) ----------
+   1. Solutions on phones keep the stacking banners (each slides up over the last, which eases back and dims, then its film
+      fades in). Two fixes stop the black gaps seen on iPhone:
+      - the banner is the full screen height (100lvh, not 100svh). When Safari hides its toolbar the screen grows, and a
+        100svh banner left a dark strip at the bottom where the next banner showed through;
+      - banners stick just below the menu row instead of under it, so they carry no empty padding on top: the text sits at
+        the top edge of each banner as it slides in, instead of a ~140px empty dark band above it.
+   2. Touch screens: no background blur behind the floating menu. iOS repaints a blurred layer above playing video on every
+      scroll frame, which shows as flicker and black tiles. A near-solid fill looks the same on the black site. */
+@media (max-width:900px){
+  /* banners stick just below the menu row (not under it), so they need no empty top padding: the text sits at the
+     banner's top edge while it slides in, instead of a ~140px empty dark band above it */
+  .sv-card{--svTop:calc(var(--navH) - 8px + env(safe-area-inset-top,0px));top:var(--svTop);height:calc(100vh - var(--svTop));height:calc(100lvh - var(--svTop))}
+  .sv-card .sv-body{padding-top:28px;padding-bottom:20px}
+  .sv-card .sv-media{min-height:34%}
+}
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){.sv-card.is-near .sv-body > *{opacity:1;transform:none}}
+@media (hover:none){
+  .is-scrolled .nav-links,.is-scrolled .nav-logo,.nav-menu,.nav-dd,.sq-sec .sq-ic,.sq-sec .sq-lb,.ft2-img figcaption{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+  .is-scrolled .nav-links,.is-scrolled .nav-logo,.nav-menu{background:rgba(20,17,18,.94)}
+}
+/* 3. Phones: once scrolled, a black band sits behind the logo, the Contact button and the menu row, so the page
+      (white buttons, photos) no longer slides visibly underneath them and collides with the logo. */
+@media (max-width:900px){
+  .nav::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 58px);z-index:-1;pointer-events:none;
+    background:linear-gradient(180deg,#000 0,#000 calc(100% - 18px),rgba(0,0,0,0) 100%);opacity:0;transition:opacity .35s}
+  .nav.is-scrolled::before{opacity:1}
+}
+
+/* ---------- phones/touch (10 Dec): films are started before they scroll into view, so they cut in quickly
+   instead of a long cross-fade over the still image ---------- */
+@media (hover:none), (max-width:900px){
+  .sv-film,.cp-robots .prod-film,.ccx-feed--main .ccx-film{transition-duration:.3s}
+  .sv-card.is-live .sv-still{transition:opacity .3s ease 0s}
+}
+
+/* "Follow us" is switched off for now with the hidden attribute in index.html (10 Dec) */
+#social[hidden]{display:none !important}
+
+/* ---------- phones (10 Dec): hamburger menu. The row of links under the logo is replaced by a menu button;
+   Solutions, Products, News, About Us and Contact open in a full-screen panel. Tablets and desktop keep the top links. ---------- */
+.nav-burger,.mnav{display:none}
+@media (max-width:760px){
+  :root{--navH:84px}
+  .nav-links{display:none !important}
+  .nav::before{height:calc(100% + 18px)}
+  .nav-burger{display:grid;place-content:center;gap:5px;width:44px;height:44px;padding:0;border-radius:4px;border:1px solid rgba(255,254,250,.2);
+    background:rgba(20,17,18,.72);color:#FFFEFA;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .nav-burger span{display:block;width:18px;height:1.5px;background:currentColor;border-radius:1px;transition:transform .4s var(--ease),opacity .2s}
+  .menu-on .nav-burger{background:#141112;border-color:rgba(255,254,250,.35)}
+  .menu-on .nav-burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+  .menu-on .nav-burger span:nth-child(2){opacity:0}
+  .menu-on .nav-burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+  .mnav{display:flex;position:fixed;inset:0;z-index:59;background:#000;overflow-y:auto;overscroll-behavior:contain;
+    padding:calc(var(--navH) + 20px + env(safe-area-inset-top,0px)) var(--gr) calc(28px + env(safe-area-inset-bottom,0px)) var(--gl);
+    opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  .menu-on .mnav{opacity:1;visibility:visible;transition:opacity .3s}
+  .mnav nav{display:flex;flex-direction:column;width:100%;min-height:100%}
+  .mnav ul{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,254,250,.12)}
+  .mnav li{border-bottom:1px solid rgba(255,254,250,.12)}
+  .mnav .mi{display:flex;align-items:baseline;gap:14px;padding:18px 0;font-size:34px;line-height:1.1;letter-spacing:-.02em;color:#FFFEFA;text-decoration:none;
+    opacity:0;transform:translateY(14px);transition:opacity .3s,transform .5s var(--ease),color .2s}
+  .menu-on .mnav .mi{opacity:1;transform:none;transition-delay:calc(var(--i) * 50ms + 60ms)}
+  .mnav .mi .n{font-family:var(--mono,monospace);font-size:11px;letter-spacing:.06em;color:rgba(255,254,250,.45);transform:translateY(-1.1em)}
+  .mnav .mi:active,.mnav .mi[aria-current]{color:#86AAC3}
+  .mnav-join{margin-top:auto;padding-top:32px;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:rgba(255,254,250,.78);text-decoration:none}
+  .mnav-join svg{width:12px;height:12px;color:#86AAC3}
+  html.menu-on,html.menu-on body{overflow:hidden}
+}
+
+/* ---------- phones (10 Dec, client request): Solutions is a plain list, no stacking. Each banner scrolls past like
+   normal content: its text, then its video below it. Nothing sticks or slides over the banner before it. ---------- */
+@media (max-width:900px){
+  .sv-card{position:relative !important;top:auto !important;height:auto !important;min-height:0 !important;overflow:visible;--cover:0 !important}
+  .sv-card::after{display:none}
+  .sv-card .sv-body{padding:48px var(--gr) 24px var(--gl) !important}
+  .sv-card .sv-body > *{opacity:1 !important;transform:none !important}
+  .sv-card .sv-media{position:relative !important;inset:auto !important;flex:none;min-height:0 !important;aspect-ratio:4/5;transform:none !important}
+  .sv-card .sv-still{transform:none !important}
+  .sv-card:last-child .sv-media{margin-bottom:0}
+}
+
+/* ---------- phones (10 Dec, client request): Products accordion. Each item holds its own image or video under its
+   heading (site.js moves the panels into .cp-stage-m); the shared box below the list is hidden. ---------- */
+@media (max-width:900px){
+  .cp2.cp-inline .cp-body > .cp-stage:not(.cp-stage-m){display:none !important}
+  .cp2 .cp-stage-m{display:none;position:relative;height:auto !important;min-height:0 !important;margin:16px 0 4px;grid-column:1 / -1}
+  .cp2 .cp-it.on > .cp-stage-m{display:block}
+  .cp2 .cp-stage-m > .cp-panel{display:block !important}
+}
+
+/* ---------- 10 Dec (client request): one even gap between home-page sections, from the last thing in one section
+   to the heading of the next: 120px on phones, about 144px on desktop. Every section is on the same black, so each
+   section carries the whole gap above it and none below. News no longer stretches to a full screen on desktop,
+   which had left a large empty band before Get in touch. ---------- */
+:root{--secGap:clamp(120px,10vw,160px)}
+@media (max-width:900px){:root{--secGap:120px}}
+main > #solutions > .sv-intro{padding-top:var(--secGap) !important}
+main > #solutions{padding-bottom:0 !important}
+main > #products.cp2,main > #news.nw,main > #contact.ct{padding-top:var(--secGap) !important;padding-bottom:0 !important}
+main > #news.nw{height:auto !important;min-height:0 !important}
+#footer .ft3-in{padding-top:var(--secGap) !important}
+@media (max-width:900px){
+  /* Products: the hidden button and the empty media row left ~30px under the list */
+  main > #products .cp-list{margin-bottom:0 !important}
+  main > #products.cp-inline .cp-body{row-gap:0 !important;gap:0 !important}
+}
+/* the hero photo fades to black at its foot, so the gap the eye reads is from the hero button to "Autonomy at work";
+   the button sits 78px (phones 56px + the iPhone's bottom safe area) above the hero's edge, so that is taken off here */
+:root{--heroIn:78px}
+@media (max-width:760px){:root{--heroIn:calc(56px + env(safe-area-inset-bottom,0px))}}
+main > #solutions > .sv-intro{padding-top:max(32px,calc(var(--secGap) - var(--heroIn))) !important}
+/* footer heading on phones (10 Dec): at 10vw "Designed in Abu Dhabi" was a little too wide and broke as
+   "Designed in Abu / Dhabi / for real-world work". Sized with the screen so the first line always fits on one line
+   ("Abu Dhabi" is also joined with a no-break space in the markup) */
+@media (max-width:600px){.ft3-h{font-size:clamp(26px,8.6vw,46px) !important}}
+
+
+/* =====================================================================
+   Website (CMS) additions. Everything above is the design build (demo-dark-v9.1), unchanged.
+   When a new design build replaces this file, carry this block over.
+   ===================================================================== */
+/* the loader is skipped when the visitor comes from another page of the site (set in PageView.tsx before first paint) */
+html.ld-skip #ldr{display:none}
 /* Products tabs: no box around a tab when it takes keyboard focus (it showed after using the arrow keys on a tab).
    Keyboard focus is shown on the tab's own top line and title instead, in Sky Blue. */
 .cp2 .cp-it > button:focus-visible{outline:none}
 .cp2 .cp-it > button:focus-visible .cp-t{color:#86AAC3}
 .cp2 .cp-it:has(> button:focus-visible)::before{background:#86AAC3;transform:scaleX(1)}
-/* Careers (About): two columns, set like the other About sections (rule on top, section heading size).
-   Left: the title with a photo under it.
-   Right: the Greenhouse job listing. It is Greenhouse's own page in an iframe, so its colours are set in Greenhouse, not here. */
-.ab-jobs .ab-jobs-fig{aspect-ratio:16 / 10}
-/* desktop: the title sits on its own line; the photo and the listing start level beneath it, and the photo stays in view */
-@media (min-width:901px){
-  .ab-jobs .ab-txt-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"title ." "photo list";align-items:start;gap:28px 64px}
-  .ab-jobs .nh-h{grid-area:title}
-  .ab-jobs .ab-jobs-fig{grid-area:photo;position:sticky;top:calc(var(--navH) + 24px);aspect-ratio:auto;height:min(60vh,640px)}
-  .ab-jobs .jb-embed{grid-area:list}
-}
-.jb-embed{min-height:320px;border-radius:12px;overflow:hidden;background:#fff}
-.jb-embed iframe{display:block;width:100%;border:0}
-.jb-fallback{display:block;padding:28px;font-size:var(--bodyP);color:#141112;text-decoration:underline;text-underline-offset:3px}
 /* FAQ questions: no box on keyboard focus (same as the Products tabs); the focused question turns Sky Blue instead */
 .faq-it summary:focus-visible{outline:none;color:#86AAC3}
-/* About text sections with a photo ("Services, not hardware", "From Abu Dhabi"): heading and copy stacked in one column,
-   the photo in the other, framed like the engineers' reel. The second section is mirrored so the photos alternate sides. */
-.ab-pic-copy{display:grid;gap:24px;align-content:center}
-.ab-fig{margin:0;aspect-ratio:16 / 10;overflow:hidden;border-radius:12px;border:1px solid rgba(255,254,250,.08);background:#141112}
-.ab-fig img{display:block;width:100%;height:100%;object-fit:cover}
-@media (min-width:901px){
-  .ab-pic .ab-txt-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:32px 64px}
-  .ab-pic--flip .ab-txt-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-  .ab-pic--flip .ab-fig{order:-1}
-  .ab-pic .ab-txt-body{padding-top:0}
-  .ab-pic .ab-txt-body p{max-width:46ch}
-}
 /* FAQ: while an answer is closing (it stays open until the move ends) its plus sign already turns back */
 .faq-it.is-closing summary i::after{transform:rotate(90deg)}
-/* job listing: while the page is scrolling, wheel turns pass through the embedded listing to the page (site.js) */
-.jb-embed.is-scrolling iframe{pointer-events:none}
+/* FAQ answers are written in the admin's text editor, which gives a plain <ul> and <strong>: style them as the design's .faq-ul list */
+.faq-a ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.faq-a ul li{font-size:var(--bodyP);line-height:1.5;color:rgba(255,254,250,.78);padding-left:16px;position:relative}
+.faq-a ul li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:1px;background:currentColor}
+.faq-a ul strong{font-weight:500;color:#fffefa}
 
 /* ---------- contact form: the success message in Sage (a lighter tint for small text on black, as the error uses a lighter Raw Amber) ---------- */
 .ct-status.ok{color:#A9BA7E}
@@ -286,6 +706,8 @@ html.ld-skip #ldr{display:none}
 .nav{transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s}
 html.at-foot .nav{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s .45s}
 html.at-foot .nav > *{pointer-events:none}
+/* the design build shows the logo again at the footer ("Header logo no longer hides"); the client asked to keep hiding it with the menu */
+html.at-foot .brand{opacity:0 !important;pointer-events:none !important;visibility:hidden !important}
 
 /* ---------- contact form: while an enquiry is being sent, the button shows a loader in place of its label ---------- */
 .ct-form .sq.is-busy{cursor:progress}
@@ -296,4 +718,11 @@ html.at-foot .nav > *{pointer-events:none}
 .ct-status.busy{opacity:0}
 @media (prefers-reduced-motion:reduce){
   .ct-form .sq.is-busy .sq-lb::before{content:"Sending\2026";display:grid;place-items:center;width:auto;height:auto;border:0;border-radius:0;color:#000000;animation:none}
+}
+
+/* News on desktop (website fix, 11 Dec): the design's 10 Dec change let the section take its natural height, but the
+   card grid was still sized as "what is left of a full screen", which is now nothing, so the story collapsed to a
+   2px line. The grid gets a height of its own; the card and its type keep scaling with the screen as before. */
+@media (min-width:901px){
+  main > #news.nw .nw-grid{flex:none !important;height:clamp(380px,62svh,640px) !important}
 }

@@ -163,7 +163,7 @@ export interface Page {
   layout: (
     | {
         /**
-         * The text before the highlight is line one; the highlighted phrase is line two. The hands photo behind it is part of the design and is not changed here.
+         * The text before the highlight is line one; the highlighted phrase is line two. The photo behind it is part of the design and is not changed here.
          */
         headline?: {
           /**
@@ -184,7 +184,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -214,15 +214,6 @@ export interface Page {
          * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
          */
         primaryHref?: string | null;
-        videoLabel?: string | null;
-        /**
-         * Opens full screen when the video button is pressed.
-         */
-        film?: (number | null) | Media;
-        /**
-         * Shown before the video starts.
-         */
-        filmPoster?: (number | null) | Media;
         id?: string | null;
         blockName?: string | null;
         blockType: 'hero';
@@ -247,7 +238,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -276,7 +267,7 @@ export interface Page {
          */
         intro?: string | null;
         /**
-         * The solutions shown, in this order. Drag to reorder, remove one to hide it, or add another. Click one to edit it. Each has its own headline, text, photo and video. If this is left empty, all of them are shown.
+         * The solutions shown, in this order. Drag to reorder, remove one to hide it, or add another. Click one to edit it. Each has its own name, tagline, text, photo and video. If this is left empty, all of them are shown.
          */
         banners?: (number | Solution)[] | null;
         /**
@@ -307,7 +298,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -331,7 +322,6 @@ export interface Page {
             bold?: number | null;
           };
         };
-        intro?: string | null;
         /**
          * Opens the contact form.
          */
@@ -344,11 +334,11 @@ export interface Page {
          * The robot cards shown, in this order. Drag to reorder, remove one to hide it, or add another. Click one to edit it. Each has its own name, text, photo and video. The layout is designed for three. If this is left empty, all of them are shown.
          */
         robotCards?: (number | Robot)[] | null;
-        commandControl: {
+        intelligenceLayer: {
           title: string;
           description: string;
         };
-        intelligenceLayer: {
+        commandControl: {
           title: string;
           description: string;
         };
@@ -357,6 +347,9 @@ export interface Page {
         blockType: 'products';
       }
     | {
+        /**
+         * The articles are chosen automatically from News in the menu: the one ticked "Featured" is the large story, followed by the two newest others. With a single article, it takes the full width. To change what shows, edit the articles there.
+         */
         headline?: {
           /**
            * The plain part of the headline. A line break here is kept on the page.
@@ -376,7 +369,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -400,20 +393,15 @@ export interface Page {
             bold?: number | null;
           };
         };
-        /**
-         * The three articles are chosen automatically from News in the menu: the one ticked "Featured" is the large story, followed by the two newest others. To change what shows, edit the articles there.
-         */
-        intro?: string | null;
-        buttonLabel?: string | null;
-        /**
-         * There is no "all articles" page yet. Leave as # until there is one, or link to another site.
-         */
-        buttonHref?: string | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'news';
       }
     | {
+        /**
+         * Keeps the content here but leaves the section off the page until it is wanted.
+         */
+        hidden?: boolean | null;
         headline?: {
           /**
            * The plain part of the headline. A line break here is kept on the page.
@@ -433,7 +421,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -486,7 +474,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -512,10 +500,8 @@ export interface Page {
         };
         subheading?: string | null;
         body?: string | null;
-        officeLabel?: string | null;
-        office?: string | null;
         /**
-         * The form asks for a name and a company email (personal addresses such as Gmail are refused). What visitors send is saved under Enquiries and emailed to the people listed under Enquiry emails.
+         * The form asks for a name, a company email (personal addresses such as Gmail are refused) and an optional message. What visitors send is saved under Enquiries and emailed to the people listed under Enquiry emails.
          */
         submitLabel?: string | null;
         /**
@@ -529,7 +515,7 @@ export interface Page {
       }
     | {
         /**
-         * The large title at the top of the page. The text before the highlight is line one; the highlighted phrase is line two.
+         * The large title at the top of the page.
          */
         headline?: {
           /**
@@ -550,7 +536,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -575,9 +561,26 @@ export interface Page {
           };
         };
         /**
-         * Sits to the right of the title.
+         * Shown under the title. Up to two. The first is the main, solid button; the second is outlined. A link to another site opens in a new tab.
          */
-        lede?: string | null;
+        buttons?:
+          | {
+              label: string;
+              /**
+               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+               */
+              href: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional. Plays silently on a loop beside the title, with a pause button. Without one, the title stands alone.
+         */
+        video?: (number | null) | Media;
+        /**
+         * Shown until the video starts.
+         */
+        videoPoster?: (number | null) | Media;
         id?: string | null;
         blockName?: string | null;
         blockType: 'pageIntro';
@@ -602,7 +605,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -631,79 +634,20 @@ export interface Page {
          */
         body?: string | null;
         /**
-         * Stacked to the right of the text, for example Vision and Mission. Each card title is circled in Sage.
+         * One or more silent videos. They play one after the other, on a loop, while the section is on screen. The visitor can pause them.
          */
-        cards?:
-          | {
-              label: string;
-              text: string;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'textWithCards';
-      }
-    | {
-        headline?: {
-          /**
-           * The plain part of the headline. A line break here is kept on the page.
-           */
-          before?: string | null;
-          /**
-           * One or two words, set in the thin serif face and marked by hand.
-           */
-          highlight?: string | null;
-          /**
-           * Usually empty.
-           */
-          after?: string | null;
-          breakBeforeHighlight?: boolean | null;
-          /**
-           * Only for multi-sentence headlines. One-sentence headlines take no full stop.
-           */
-          stop?: boolean | null;
-          mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
-            colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
-            /**
-             * 1 = as wide as the phrase.
-             */
-            width?: number | null;
-            /**
-             * Lower is flatter.
-             */
-            flatten?: number | null;
-            /**
-             * Negative moves left.
-             */
-            x?: number | null;
-            /**
-             * Lower values move up.
-             */
-            y?: number | null;
-            /**
-             * Above 1 is heavier.
-             */
-            bold?: number | null;
-          };
-        };
+        videos?: (number | Media)[] | null;
         /**
-         * Leave an empty line between paragraphs.
+         * Shown until the first video starts.
          */
-        body?: string | null;
-        image?: (number | null) | Media;
+        videoPoster?: (number | null) | Media;
         /**
-         * Across then down, as two percentages. "50% 50%" is the centre, "50% 30%" keeps more of the top, "70% 50%" more of the right.
-         */
-        imagePosition?: string | null;
-        /**
-         * Unticked, the picture is on the right. Alternate them down the page.
+         * Unticked, the video is on the left and the text on the right.
          */
         flip?: boolean | null;
         id?: string | null;
         blockName?: string | null;
-        blockType: 'textWithPicture';
+        blockType: 'textWithVideo';
       }
     | {
         /**
@@ -729,7 +673,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -755,7 +699,20 @@ export interface Page {
         };
         body?: string | null;
         /**
-         * The people shown, in this order. Drag to reorder, remove one to hide it, or add another. Click one to edit it. The reel shows one photo at a time and moves on every few seconds. If this is left empty, all of them are shown.
+         * Shown under the text. A link to another site opens in a new tab.
+         */
+        buttons?:
+          | {
+              label: string;
+              /**
+               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+               */
+              href: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * The photos shown, in this order. Drag to reorder, remove one to hide it, or add another. Click one to edit it. The reel shows one photo at a time and moves on every few seconds. If this is left empty, all of them are shown.
          */
         members?: (number | TeamMember)[] | null;
         id?: string | null;
@@ -763,9 +720,6 @@ export interface Page {
         blockType: 'team';
       }
     | {
-        /**
-         * The open roles are not edited here: they come live from the AD Robotics Greenhouse job board and appear beside the photo.
-         */
         headline?: {
           /**
            * The plain part of the headline. A line break here is kept on the page.
@@ -785,65 +739,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
-            colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
-            /**
-             * 1 = as wide as the phrase.
-             */
-            width?: number | null;
-            /**
-             * Lower is flatter.
-             */
-            flatten?: number | null;
-            /**
-             * Negative moves left.
-             */
-            x?: number | null;
-            /**
-             * Lower values move up.
-             */
-            y?: number | null;
-            /**
-             * Above 1 is heavier.
-             */
-            bold?: number | null;
-          };
-        };
-        image?: (number | null) | Media;
-        /**
-         * Across then down, as two percentages. "50% 50%" is the centre, "50% 30%" keeps more of the top, "70% 50%" more of the right.
-         */
-        imagePosition?: string | null;
-        /**
-         * A fallback link, shown only until the live listing loads or if it is blocked.
-         */
-        jobBoardUrl?: string | null;
-        jobBoardLabel?: string | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'careers';
-      }
-    | {
-        headline?: {
-          /**
-           * The plain part of the headline. A line break here is kept on the page.
-           */
-          before?: string | null;
-          /**
-           * One or two words, set in the thin serif face and marked by hand.
-           */
-          highlight?: string | null;
-          /**
-           * Usually empty.
-           */
-          after?: string | null;
-          breakBeforeHighlight?: boolean | null;
-          /**
-           * Only for multi-sentence headlines. One-sentence headlines take no full stop.
-           */
-          stop?: boolean | null;
-          mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -868,7 +764,7 @@ export interface Page {
           };
         };
         /**
-         * The questions shown, in this order. Drag to reorder, remove one to hide it, or add another. Click one to edit it. The first one starts open. If this is left empty, all of them are shown.
+         * The questions shown, in this order. Drag to reorder, remove one to hide it, or add another. Click one to edit it. The first one starts open, and only one is open at a time. If this is left empty, all of them are shown.
          */
         items?: (number | Faq)[] | null;
         id?: string | null;
@@ -895,7 +791,7 @@ export interface Page {
            */
           stop?: boolean | null;
           mark?: {
-            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
             colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
             /**
              * 1 = as wide as the phrase.
@@ -957,6 +853,43 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * One full-screen panel per industry. Which ones appear on the home page, and in what order, is set in Pages → Home → Solutions.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "solutions".
+ */
+export interface Solution {
+  id: number;
+  _order?: string | null;
+  /**
+   * For example Security. The large heading of the panel, also shown in the small list at its side.
+   */
+  name: string;
+  /**
+   * The line under the industry name, for example "Patrols taken on, your teams in command". No full stop.
+   */
+  tagline: string;
+  description: string;
+  /**
+   * Shown first, filling the screen, before the video fades in.
+   */
+  still: number | Media;
+  /**
+   * Optional. A short silent loop. On phones it plays under the text.
+   */
+  film?: (number | null) | Media;
+  /**
+   * Across then down, as two percentages. "50% 50%" is the centre, "50% 30%" keeps more of the top, "70% 50%" more of the right.
+   */
+  stillPosition?: string | null;
+  /**
+   * Used in links: "security" makes /#security jump to this solution. Lowercase, hyphens for spaces. Changing it breaks existing links, including the footer.
+   */
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Every photo and video used on the site. You can also upload from any photo or video field while editing.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -983,78 +916,6 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * One full-screen panel per industry. Which ones appear on the home page, and in what order, is set in Pages → Home → Solutions.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "solutions".
- */
-export interface Solution {
-  id: number;
-  _order?: string | null;
-  /**
-   * For example Security. Shown in the small list at the side of the panel and read out by screen readers.
-   */
-  name: string;
-  headline?: {
-    /**
-     * The plain part of the headline. A line break here is kept on the page.
-     */
-    before?: string | null;
-    /**
-     * One or two words, set in the thin serif face and marked by hand.
-     */
-    highlight?: string | null;
-    /**
-     * Usually empty.
-     */
-    after?: string | null;
-    breakBeforeHighlight?: boolean | null;
-    /**
-     * Only for multi-sentence headlines. One-sentence headlines take no full stop.
-     */
-    stop?: boolean | null;
-    mark?: {
-      shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
-      colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
-      /**
-       * 1 = as wide as the phrase.
-       */
-      width?: number | null;
-      /**
-       * Lower is flatter.
-       */
-      flatten?: number | null;
-      /**
-       * Negative moves left.
-       */
-      x?: number | null;
-      /**
-       * Lower values move up.
-       */
-      y?: number | null;
-      /**
-       * Above 1 is heavier.
-       */
-      bold?: number | null;
-    };
-  };
-  description: string;
-  /**
-   * Shown first, filling the screen, before the video fades in.
-   */
-  still: number | Media;
-  /**
-   * Optional. A short silent loop of about 8 to 10 seconds.
-   */
-  film?: (number | null) | Media;
-  /**
-   * Used in links: "security" makes /#security jump to this solution. Lowercase, hyphens for spaces. Changing it breaks existing links, including the footer.
-   */
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * The robot cards on the home page. Which ones appear, and in what order, is set in Pages → Home → Robots and intelligence layer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1065,12 +926,16 @@ export interface Robot {
   _order?: string | null;
   name: string;
   /**
+   * Optional, for a robot that is not available yet: "coming soon" shows as "Humanoid: coming soon".
+   */
+  tag?: string | null;
+  /**
    * Shown when the card opens.
    */
   description: string;
   image: number | Media;
   /**
-   * Optional. Plays when the card is pointed at or tapped.
+   * Optional. Plays when the card is pointed at; on phones it plays by itself while the card is on screen.
    */
   film?: (number | null) | Media;
   /**
@@ -1093,7 +958,7 @@ export interface Robot {
 export interface SocialPost {
   id: number;
   _order?: string | null;
-  network: 'linkedin' | 'instagram' | 'youtube' | 'x';
+  network: 'linkedin' | 'instagram' | 'youtube' | 'x' | 'tiktok';
   /**
    * Written exactly as it should read, for example "2 days ago". It does not update by itself.
    */
@@ -1102,6 +967,10 @@ export interface SocialPost {
    * Adds a play icon to the card.
    */
   isVideo?: boolean | null;
+  /**
+   * Shown on the card, for example "@adrobotics_". Left empty, the card says "@adrobotics".
+   */
+  handle?: string | null;
   /**
    * The post on its network, starting with https://. Opens in a new tab.
    */
@@ -1112,7 +981,7 @@ export interface SocialPost {
   createdAt: string;
 }
 /**
- * The photo reel in the People section of About Us. That section is currently hidden on the site; switch it on in Pages → About Us → People.
+ * The photo reel in the People section of About Us. Which photos appear, and in what order, is set in Pages → About Us → People.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "team-members".
@@ -1121,13 +990,12 @@ export interface TeamMember {
   id: number;
   _order?: string | null;
   /**
-   * Shown as the caption under the photo.
+   * Only used here in the admin, to tell the photos apart. The reel shows the photos without captions.
    */
-  role: string;
+  label: string;
   /**
-   * Not shown on the site yet. Kept for when names are approved.
+   * Its description (in the media library) is read out by screen readers.
    */
-  name?: string | null;
   photo: number | Media;
   updatedAt: string;
   createdAt: string;
@@ -1161,7 +1029,7 @@ export interface Faq {
   createdAt: string;
 }
 /**
- * The home page shows three: the article ticked "Featured" as the large story, then the two newest others.
+ * The home page shows up to three: the article ticked "Featured" as the large story, then the two newest others. A single article takes the full width.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news".
@@ -1222,6 +1090,10 @@ export interface ContactSubmission {
   id: number;
   name: string;
   email: string;
+  /**
+   * Optional on the form, so it can be empty.
+   */
+  message?: string | null;
   /**
    * For the team to keep track. Change it once someone has answered.
    */
@@ -1403,9 +1275,6 @@ export interface PagesSelect<T extends boolean = true> {
               subheading?: T;
               primaryLabel?: T;
               primaryHref?: T;
-              videoLabel?: T;
-              film?: T;
-              filmPoster?: T;
               id?: T;
               blockName?: T;
             };
@@ -1461,7 +1330,6 @@ export interface PagesSelect<T extends boolean = true> {
                           bold?: T;
                         };
                   };
-              intro?: T;
               ctaLabel?: T;
               robots?:
                 | T
@@ -1470,13 +1338,13 @@ export interface PagesSelect<T extends boolean = true> {
                     description?: T;
                   };
               robotCards?: T;
-              commandControl?:
+              intelligenceLayer?:
                 | T
                 | {
                     title?: T;
                     description?: T;
                   };
-              intelligenceLayer?:
+              commandControl?:
                 | T
                 | {
                     title?: T;
@@ -1508,15 +1376,13 @@ export interface PagesSelect<T extends boolean = true> {
                           bold?: T;
                         };
                   };
-              intro?: T;
-              buttonLabel?: T;
-              buttonHref?: T;
               id?: T;
               blockName?: T;
             };
         social?:
           | T
           | {
+              hidden?: T;
               headline?:
                 | T
                 | {
@@ -1567,8 +1433,6 @@ export interface PagesSelect<T extends boolean = true> {
                   };
               subheading?: T;
               body?: T;
-              officeLabel?: T;
-              office?: T;
               submitLabel?: T;
               successMessage?: T;
               errorMessage?: T;
@@ -1598,45 +1462,19 @@ export interface PagesSelect<T extends boolean = true> {
                           bold?: T;
                         };
                   };
-              lede?: T;
-              id?: T;
-              blockName?: T;
-            };
-        textWithCards?:
-          | T
-          | {
-              headline?:
-                | T
-                | {
-                    before?: T;
-                    highlight?: T;
-                    after?: T;
-                    breakBeforeHighlight?: T;
-                    stop?: T;
-                    mark?:
-                      | T
-                      | {
-                          shape?: T;
-                          colour?: T;
-                          width?: T;
-                          flatten?: T;
-                          x?: T;
-                          y?: T;
-                          bold?: T;
-                        };
-                  };
-              body?: T;
-              cards?:
+              buttons?:
                 | T
                 | {
                     label?: T;
-                    text?: T;
+                    href?: T;
                     id?: T;
                   };
+              video?: T;
+              videoPoster?: T;
               id?: T;
               blockName?: T;
             };
-        textWithPicture?:
+        textWithVideo?:
           | T
           | {
               headline?:
@@ -1660,8 +1498,8 @@ export interface PagesSelect<T extends boolean = true> {
                         };
                   };
               body?: T;
-              image?: T;
-              imagePosition?: T;
+              videos?: T;
+              videoPoster?: T;
               flip?: T;
               id?: T;
               blockName?: T;
@@ -1691,37 +1529,14 @@ export interface PagesSelect<T extends boolean = true> {
                         };
                   };
               body?: T;
-              members?: T;
-              id?: T;
-              blockName?: T;
-            };
-        careers?:
-          | T
-          | {
-              headline?:
+              buttons?:
                 | T
                 | {
-                    before?: T;
-                    highlight?: T;
-                    after?: T;
-                    breakBeforeHighlight?: T;
-                    stop?: T;
-                    mark?:
-                      | T
-                      | {
-                          shape?: T;
-                          colour?: T;
-                          width?: T;
-                          flatten?: T;
-                          x?: T;
-                          y?: T;
-                          bold?: T;
-                        };
+                    label?: T;
+                    href?: T;
+                    id?: T;
                   };
-              image?: T;
-              imagePosition?: T;
-              jobBoardUrl?: T;
-              jobBoardLabel?: T;
+              members?: T;
               id?: T;
               blockName?: T;
             };
@@ -1797,29 +1612,11 @@ export interface PagesSelect<T extends boolean = true> {
 export interface SolutionsSelect<T extends boolean = true> {
   _order?: T;
   name?: T;
-  headline?:
-    | T
-    | {
-        before?: T;
-        highlight?: T;
-        after?: T;
-        breakBeforeHighlight?: T;
-        stop?: T;
-        mark?:
-          | T
-          | {
-              shape?: T;
-              colour?: T;
-              width?: T;
-              flatten?: T;
-              x?: T;
-              y?: T;
-              bold?: T;
-            };
-      };
+  tagline?: T;
   description?: T;
   still?: T;
   film?: T;
+  stillPosition?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1831,6 +1628,7 @@ export interface SolutionsSelect<T extends boolean = true> {
 export interface RobotsSelect<T extends boolean = true> {
   _order?: T;
   name?: T;
+  tag?: T;
   description?: T;
   image?: T;
   film?: T;
@@ -1865,6 +1663,7 @@ export interface SocialPostsSelect<T extends boolean = true> {
   network?: T;
   dateLabel?: T;
   isVideo?: T;
+  handle?: T;
   url?: T;
   image?: T;
   text?: T;
@@ -1888,8 +1687,7 @@ export interface FaqsSelect<T extends boolean = true> {
  */
 export interface TeamMembersSelect<T extends boolean = true> {
   _order?: T;
-  role?: T;
-  name?: T;
+  label?: T;
   photo?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1901,6 +1699,7 @@ export interface TeamMembersSelect<T extends boolean = true> {
 export interface ContactSubmissionsSelect<T extends boolean = true> {
   name?: T;
   email?: T;
+  message?: T;
   status?: T;
   notification?: T;
   updatedAt?: T;
@@ -1990,7 +1789,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * The logo is part of the design and is not changed here.
+ * The links at the top of every page. On phones they open from the menu button, numbered in the same order, followed by the button on the right. The logo is part of the design and is not changed here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header".
@@ -2007,6 +1806,19 @@ export interface Header {
          * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
          */
         href: string;
+        /**
+         * Optional. Shown in a small box when the menu link is pointed at, for example "Join us" under About Us. On phones they sit at the bottom of the menu. A link to another site opens in a new tab.
+         */
+        dropdown?:
+          | {
+              label: string;
+              /**
+               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+               */
+              href: string;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -2048,7 +1860,7 @@ export interface Footer {
      */
     stop?: boolean | null;
     mark?: {
-      shape?: ('none' | 'u1' | 'u2' | 'u3' | 'e1' | 'e2') | null;
+      shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
       colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
       /**
        * 1 = as wide as the phrase.
@@ -2073,7 +1885,7 @@ export interface Footer {
     };
   };
   /**
-   * The layout is designed for three columns.
+   * The layout is designed for four columns: Solutions, Products, Company and Legal.
    */
   columns?:
     | {
@@ -2091,34 +1903,24 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
-  followLabel?: string | null;
+  office?: string | null;
   /**
-   * One tile per network. The layout is designed for four.
+   * Shown as the network names, in this order. Remove one to hide it.
    */
   social?:
     | {
-        network: 'linkedin' | 'instagram' | 'youtube' | 'x';
+        network: 'linkedin' | 'instagram' | 'youtube' | 'x' | 'tiktok';
         /**
-         * The company's page on that network, starting with https://. A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+         * The company's page on that network, starting with https://. It opens in a new tab.
          */
         href: string;
         id?: string | null;
       }[]
     | null;
-  copyright?: string | null;
   /**
-   * For example Terms and Privacy, beside the copyright line.
+   * Beside the logo at the very bottom. The legal links are the fourth link column.
    */
-  legal?:
-    | {
-        label: string;
-        /**
-         * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
-         */
-        href: string;
-        id?: string | null;
-      }[]
-    | null;
+  copyright?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2156,6 +1958,13 @@ export interface HeaderSelect<T extends boolean = true> {
     | {
         label?: T;
         href?: T;
+        dropdown?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
         id?: T;
       };
   cta?:
@@ -2206,7 +2015,7 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  followLabel?: T;
+  office?: T;
   social?:
     | T
     | {
@@ -2215,13 +2024,6 @@ export interface FooterSelect<T extends boolean = true> {
         id?: T;
       };
   copyright?: T;
-  legal?:
-    | T
-    | {
-        label?: T;
-        href?: T;
-        id?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

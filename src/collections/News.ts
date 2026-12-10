@@ -10,7 +10,7 @@ export const News: CollectionConfig = {
     group: 'Content',
     useAsTitle: 'title',
     defaultColumns: ['title', 'publishedAt', 'featured'],
-    description: 'The home page shows three: the article ticked "Featured" as the large story, then the two newest others.',
+    description: 'The home page shows up to three: the article ticked "Featured" as the large story, then the two newest others. A single article takes the full width.',
   },
   defaultSort: '-publishedAt',
   fields: [

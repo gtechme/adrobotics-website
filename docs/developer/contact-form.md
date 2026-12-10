@@ -46,7 +46,7 @@ The script learns what the widget is doing from `window.ctCaptcha`, which three 
 
 The collection's own create access is signed-in only, so the endpoint is the only public way to create an enquiry.
 
-By decision, an enquiry holds only a name and a company email, plus a status (New, Replied, Closed) and the email outcome. The visitor receives no email.
+By decision, an enquiry holds a name, a company email and an optional message (added with design v9.1, 11 December 2026), plus a status (New, Replied, Closed) and the email outcome. The visitor receives no email. The message is part of the notification email when there is one, with its line breaks.
 
 ## The email's design
 
@@ -69,11 +69,11 @@ These were confirmed to the client's IT security team (Unify Group) in November 
 | The app can only send from one mailbox | The site only ever sends from `MAIL_FROM`. On the client's side the app registration is restricted to that mailbox. |
 | No redirect URI | None is used. The client-credentials flow does not need one. |
 | Certificate authentication | Supported and preferred. A client secret is used only when no certificate is configured. |
-| Visitors cannot choose the recipient | The endpoint accepts a name and an email only. Recipients are read on the server from the `enquiry-settings` global, which the public cannot read. |
+| Visitors cannot choose the recipient | The endpoint accepts a name, an email and a message only. Recipients are read on the server from the `enquiry-settings` global, which the public cannot read. |
 | Recipients limited to company addresses | `ENQUIRY_RECIPIENT_DOMAINS` restricts what a signed-in admin can enter, and addresses outside it are dropped at send time. |
 | The visitor's address is never the sender | It is used as Reply-To only. |
 | No email to the visitor | None is sent. They see a message on the form. |
-| Input validation and sanitising | Name: control characters and line breaks removed, whitespace collapsed, 200 characters at most. Email: validated as an address, 320 characters at most, personal providers refused (unless `CONTACT_ALLOW_PERSONAL_EMAIL` is set; see below). The email is built as structured data for Graph (no raw headers, so no header injection) and every value is escaped in its HTML. Database access is parameterised. |
+| Input validation and sanitising | Message (optional): control characters removed, line breaks kept (two in a row at most), spaces collapsed, 2,000 characters at most; it is only ever shown as plain text, HTML-escaped in the email. Name: control characters and line breaks removed, whitespace collapsed, 200 characters at most. Email: validated as an address, 320 characters at most, personal providers refused (unless `CONTACT_ALLOW_PERSONAL_EMAIL` is set; see below). The email is built as structured data for Graph (no raw headers, so no header injection) and every value is escaped in its HTML. Database access is parameterised. |
 | CAPTCHA | Cloudflare Turnstile, checked on the server, when its keys are set. |
 | Rate limiting | Five enquiries per ten minutes per visitor address, stored in the database so it holds across server instances. A hidden trap field catches simple bots. |
 

@@ -13,13 +13,41 @@
   function eio(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function eo(t) { return 1 - Math.pow(1 - t, 3); }
 
+  /* ---------- films: play / stop. On phones and tablets a film that stays stopped gives back its decoded
+     frames (the source is detached and restored on the next play), so seven HD loops never sit in memory
+     at once. iOS Safari reloads the tab, showing a black screen, when the page holds too much video. ---------- */
+  var LITE = matchMedia('(hover: none), (max-width: 900px)').matches;
+  function filmPlay(v) {
+    if (!v) return;
+    clearTimeout(v.__free);
+    if (v.__src && !v.getAttribute('src')) { v.src = v.__src; }
+    v.muted = true; v.preload = 'auto'; v.__played = true;
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function filmWarm(v) {                            // start downloading a film before it is needed, without playing it
+    if (!v) return;
+    if (v.__src && !v.getAttribute('src')) { v.src = v.__src; }
+    if (v.preload !== 'auto') { v.preload = 'auto'; if (v.readyState === 0) { try { v.load(); } catch (e) {} } }
+  }
+  function filmStop(v) {
+    if (!v) return;
+    v.pause();
+    if (!LITE) return;
+    clearTimeout(v.__free);
+    v.__free = setTimeout(function () {             // after any fade-out has finished, and only if it is still stopped
+      if (!v.paused || !v.getAttribute('src') || !v.__played) return;   // a film that never played keeps its buffered start
+      v.__src = v.getAttribute('src'); v.removeAttribute('src'); v.preload = 'none';
+      try { v.load(); } catch (e) {}
+    }, 2500);
+  }
+
   /* ---------- smooth scroll: one Lenis, paused while the loader is up ---------- */
   var lenis = null;
   if (!reduce && window.Lenis) {
     lenis = window.lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false });
     (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
-    // Act only when the loader lock itself changes. This observer fires for every class change on <html> (the menu
-    // backing, the footer state), and lenis.resize() drops the scroll in flight, which made fast scrolling stall.
+    // react only when the loader lock itself changes: other <html> classes (nav-solid, nav-plain, at-foot) flip while scrolling,
+    // and resizing Lenis on each of those made the page jump mid-scroll
     var locked = null;
     var syncLock = function () { var l = root.classList.contains('ld-lock'); if (l === locked) return; locked = l; if (l) lenis.stop(); else { lenis.start(); lenis.resize(); } };
     new MutationObserver(syncLock).observe(root, { attributes: true, attributeFilter: ['class'] });
@@ -46,12 +74,12 @@
     addEventListener('scroll', onScroll, { passive: true });
     if (lenis) lenis.on('scroll', onScroll);
     onScroll();
-    var navLinks = Q('.nav-links a[href^="#"]');
+    var navLinks = Q('.nav-item > a[href^="#"]');   // top-level items only; the dropdown links don't carry the dot
     if ('IntersectionObserver' in window && navLinks.length) {
       var io = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           if (!e.isIntersecting) return;
-          navLinks.forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)); });
+          navLinks.forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)); a.classList.remove('is-picked'); });   // one dot: the section in view
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
       ['solutions', 'products', 'news', 'contact'].forEach(function (id) { var s = $(id); if (s) io.observe(s); });
@@ -69,8 +97,8 @@
     var playActive = function () {
       slides.forEach(function (s, i) {
         var v = s.querySelector('video'); if (!v) return;
-        if (i === solOn && solVisible && !reduce) { v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-        else v.pause();
+        if (i === solOn && solVisible && !reduce) filmPlay(v);
+        else filmStop(v);
       });
     };
     setSol = function (k, focus) {
@@ -125,8 +153,8 @@
   /* ---------- products: One Brain · Intelligent Robots · Command & Control ---------- */
   var cp = document.querySelector('.cp2');
   var setProd = function () {};
-  var PROD_KEYS = ['robots', 'command-control', 'intelligence-layer'];   // tab order: robots, command and control, intelligence layer
-  var P_ROBOTS = 0, P_CC = 1, P_BRAIN = 2;
+  var PROD_KEYS = ['robots', 'intelligence-layer', 'command-control'];   // 1 Dec feedback: Robots first (Products opens here), Intelligence layer second, Command and control last
+  var P_ROBOTS = 0, P_BRAIN = 1, P_CC = 2;
   if (cp) {
     var its = Q('.cp-it', cp), pbtn = Q('.cp-it > button', cp), panels = Q('.cp-panel', cp);
     var prodOn = 0, cpVisible = false, anomT = [];
@@ -151,9 +179,43 @@
       if (ccx) { ccx.classList.remove('go'); if (k === P_CC) { void ccx.offsetWidth; ccx.classList.add('go'); } }
       if (k === P_BRAIN) ccStart(); else ccStop();
       if (window.__robotsOff && k !== P_ROBOTS) window.__robotsOff();
+      if (k === P_CC && LITE && window.__ccxPlay && !reduce) window.__ccxPlay();   // phones: the feed plays the moment its tab opens
     };
+    // phones (10 Dec, client request): each product's image or video sits inside its own accordion item, right under
+    // its heading, instead of in one shared box below all three. The panel elements are moved (not copied) into a
+    // small box in each item, and moved back to the shared box on wider screens.
+    var cpStageEl = cp.querySelector('.cp-stage'), cpNarrow = matchMedia('(max-width: 900px)');
+    var cpBoxes = its.map(function (it) { var d = document.createElement('div'); d.className = 'cp-stage cp-stage-m'; return d; });
+    var cpPlace = function () {
+      panels.forEach(function (p) {
+        var k = +p.getAttribute('data-panel');
+        if (cpNarrow.matches) { if (!cpBoxes[k].parentNode) its[k].appendChild(cpBoxes[k]); cpBoxes[k].appendChild(p); }
+        else if (p.parentNode !== cpStageEl) cpStageEl.appendChild(p);
+      });
+      cp.classList.toggle('cp-inline', cpNarrow.matches);
+    };
+    cpPlace();
+    if (cpNarrow.addEventListener) cpNarrow.addEventListener('change', cpPlace); else if (cpNarrow.addListener) cpNarrow.addListener(cpPlace);
+    if (LITE && 'IntersectionObserver' in window) {   // phones: download the Products films while the visitor is still a screen away
+      new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        Q('.prod-film', cp).forEach(filmWarm); if (window.__ccxWarm) window.__ccxWarm();
+      }, { rootMargin: '100% 0px 100% 0px' }).observe(cp);
+    }
     pbtn.forEach(function (b, i) {
-      b.addEventListener('click', function () { setProd(i); history.replaceState(null, '', '#' + PROD_KEYS[i]); });
+      if (i === P_CC) b.addEventListener('pointerdown', function () { if (window.__ccxWarm) window.__ccxWarm(); }, { passive: true });
+      b.addEventListener('click', function () {
+        setProd(i); history.replaceState(null, '', '#' + PROD_KEYS[i]);
+        // phones: closing the item above can pull the tapped heading up under the header; bring it back into view
+        // (checked again once the description of the item above has finished closing, ~0.6 s)
+        if (cpNarrow.matches) {
+          var align = function (soft) {
+            var t = b.getBoundingClientRect().top, nb = navBottom() + 12;
+            if (t < nb - 2) { var y = (lenis ? lenis.scroll : scrollY) + t - nb; if (lenis) lenis.scrollTo(y, soft ? { duration: 0.5 } : { immediate: true }); else scrollTo({ top: y, behavior: soft ? 'smooth' : 'auto' }); }
+          };
+          requestAnimationFrame(function () { align(true); }); setTimeout(function () { align(true); }, 700);
+        }
+      });
       b.addEventListener('keydown', function (e) {
         var n = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
         if (n) { e.preventDefault(); setProd((prodOn + n + pbtn.length) % pbtn.length, true); }
@@ -230,7 +292,7 @@
       c.querySelector('.pc2-ic').innerHTML = n.svg;
       c.querySelector('.pc2-nn').textContent = n.name;
       if (!pt.video) c.querySelector('.pc2-play').remove();
-      c.querySelector('time').textContent = pt.date;
+      c.querySelector('time').textContent = pt.date; if (pt.handle) { var hb = c.querySelector('.pc2-meta b'); if (hb) hb.textContent = pt.handle; } c.target = '_blank'; c.rel = 'noopener';
       c.querySelector('.pc2-text').textContent = pt.text;
       c.querySelector('.pc2-go').textContent = 'View on ' + n.name;
       c.style.setProperty('--i', i);
@@ -258,6 +320,10 @@
   Q('[data-gst]').forEach(function (el) {
     var tick = function () { try { el.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit' }); } catch (e) {} };
     tick(); setInterval(tick, 15000);
+  });
+  /* footer cards: a soft light follows the pointer */
+  Q('.ft3-card').forEach(function (c) {
+    c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
   });
   var ftMark = $('ftMark');
   if (ftMark && 'IntersectionObserver' in window) new IntersectionObserver(function (es) {
@@ -292,18 +358,6 @@
     });
   });
 
-  /* ---------- job listing (About): let the wheel through while the page is moving ----------
-     The listing is another site in an iframe, so a wheel turn over it never reaches the smooth scroll and the page
-     jumps instead. While the page is scrolling the listing ignores the pointer; 200ms after it stops it is clickable again. */
-  var jbEmbed = document.querySelector('.jb-embed');
-  if (jbEmbed && lenis) {
-    var jbT = 0;
-    addEventListener('scroll', function () {
-      if (!jbT) jbEmbed.classList.add('is-scrolling');
-      clearTimeout(jbT); jbT = setTimeout(function () { jbT = 0; jbEmbed.classList.remove('is-scrolling'); }, 200);
-    }, { passive: true });
-  }
-
   /* ---------- live clock on the command & control feed ---------- */
   Q('[data-clock]').forEach(function (el) {
     var tick = function () { var d = new Date(); el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return ('0' + n).slice(-2); }).join(':'); };
@@ -325,12 +379,15 @@
     if (!el) return false;
     var top;
     if (el === 'top') top = 0;
+    // Solutions: land on the first full-screen banner so the section shows in full, not its top half
+    else if (el.id === 'solutions' && $('svStack')) top = $('svStack').getBoundingClientRect().top + window.scrollY - (getComputedStyle($('svStack').firstElementChild).position === 'sticky' ? 0 : navBottom());
     else if (el.classList && el.classList.contains('sv-card')) {
-      var stk = $('svStack'); top = stk.getBoundingClientRect().top + window.scrollY + (+el.getAttribute('data-i')) * innerHeight;
+      if (getComputedStyle(el).position !== 'sticky') top = el.getBoundingClientRect().top + window.scrollY - navBottom();   // phones: plain list
+      else { var stk = $('svStack'); top = stk.getBoundingClientRect().top + window.scrollY + (+el.getAttribute('data-i')) * el.offsetHeight - (parseFloat(getComputedStyle(el).top) || 0); }
     }
     else {
       // full-screen sections already leave room for the nav; others clear it + 16px
-      var roomy = el.matches('.hero2, .sols2');   // full-screen sections; the rest land with their label just below the nav
+      var roomy = el.matches('.hero2, .sols2, .cp2, .nw');   // Products is one screen tall with room for the nav: land on its top so none of it is cut off   // full-screen sections; the rest land with their label just below the nav
       var anchor = roomy ? el : (el.querySelector('.sec-head') || el);
       top = anchor.getBoundingClientRect().top + window.scrollY - (roomy ? 0 : navBottom() + 16);
     }
@@ -368,7 +425,7 @@
     form.addEventListener('input', function (e) { var f = e.target.closest('.fld, .ct-consent'); if (f && e.target.checkValidity()) f.classList.remove('bad'); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var msg = $('ctMsg'); if (msg) msg.setCustomValidity(msg.value.trim() === msg.defaultValue.trim() || !msg.value.trim() ? 'Please add a message' : '');
+      var msg = $('ctMsg'); if (msg && msg.required) msg.setCustomValidity(msg.value.trim() === msg.defaultValue.trim() || !msg.value.trim() ? 'Please add a message' : '');
       var em = form.email; if (em) em.setCustomValidity(em.value && isFreeMail(em.value) ? 'Please use your company email address' : '');
       var bad = Q('input, select, textarea', form).filter(function (el) { return el.willValidate && !el.checkValidity(); });
       Q('.bad', form).forEach(function (f) { f.classList.remove('bad'); });
@@ -403,7 +460,7 @@
         fetch('/api/contact-submissions/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: form.elements['name'].value.trim(), email: form.elements['email'].value.trim(), company_website: trap ? trap.value : '', turnstile_token: token() })
+          body: JSON.stringify({ name: form.elements['name'].value.trim(), email: form.elements['email'].value.trim(), message: form.elements['message'] ? form.elements['message'].value.trim() : '', company_website: trap ? trap.value : '', turnstile_token: token() })
         }).then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok && d.ok !== false, status: r.status, message: d && d.message }; });
         }).then(function (res) {
@@ -451,45 +508,75 @@
   var svStack = $('svStack');
   if (svStack) {
     var svCards = Q('.sv-card', svStack), svFilms = svCards.map(function (c) { return c.querySelector('.sv-film'); });
-    var svOn = -1, svTick = false, svTimer = 0, svCover = [];
+    var svOn = -1, svTick = false, svTimer = 0;
     var svActivate = function (i) {
       if (i === svOn) return; svOn = i; clearTimeout(svTimer);
-      svFilms.forEach(function (v, k) { if (k !== i && v) { v.pause(); } });
-      svCards.forEach(function (c, k) { c.classList.toggle('is-on', k === i); if (k !== i) c.classList.remove('is-live'); });
-      if (i < 0 || reduce) return;
+      if (!LITE) svFilms.forEach(function (v, k) { if (k !== i && v) filmStop(v); });   // phones: svFrame alone starts/stops films
+      svCards.forEach(function (c, k) { c.classList.toggle('is-on', k === i); if (k !== i && !LITE) c.classList.remove('is-live'); });
+      if (i < 0 || reduce || LITE) return;           // phones: films are started ahead of time in svFrame, no still-image hold
       var v = svFilms[i]; if (!v) return;
       svTimer = setTimeout(function () {             // hold the still for a beat, then let the footage in
-        v.preload = 'auto';                           // only now: a banner scrolled straight past never starts loading its film
-        var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+        filmPlay(v);
         var live = function () { if (svOn === i) svCards[i].classList.add('is-live'); };
         if (!v.paused && v.readyState > 2) live(); else v.addEventListener('playing', live, { once: true });
       }, 900);
     };
     var svFrame = function () {
       svTick = false;
-      var vh = innerHeight, y = lenis ? lenis.scroll : scrollY, top0 = svStack.getBoundingClientRect().top + scrollY, n = svCards.length;
+      var vh = svCards[0].offsetHeight || innerHeight, T = parseFloat(getComputedStyle(svCards[0]).top) || 0,   // T: where banners stick (0 on desktop, below the menu on phones)
+        y = (lenis ? lenis.scroll : scrollY) + T, top0 = svStack.getBoundingClientRect().top + scrollY, n = svCards.length;
       var inView = y + vh > top0 + vh * 0.35 && y < top0 + n * vh - vh * 0.35;
       svActivate(inView ? Math.max(0, Math.min(n - 1, Math.round((y - top0) / vh))) : -1);
+      // phones: the text sits on the banner's dark top half, so it comes in as soon as the banner starts sliding up
+      // (not only once it is the active one); otherwise the incoming banner reads as a blank black slab
+      svCards.forEach(function (c, i) { var near = top0 + i * vh - y + T < innerHeight * 0.92; if (c.__near !== near) { c.__near = near; c.classList.toggle('is-near', near); } });
       if (reduce) return;
-      svCards.forEach(function (c, i) {             // how far the next banner has covered this one
-        var cover = i < n - 1 ? clamp(1 - (top0 + (i + 1) * vh - y) / vh) : 0;
-        var cv = cover.toFixed(3);
-        if (svCover[i] !== cv) { svCover[i] = cv; c.style.setProperty('--cover', cv); }   // untouched banners are not restyled every frame
+      if (LITE) svCards.forEach(function (c, i) {    // phones have no hover: a banner's film starts while the banner is still
+        var top = top0 + i * vh - y + T,              // up to ~1.5 screens below, so it is already playing when it slides in;
+          covered = i < n - 1 && top0 + (i + 1) * vh - y <= 0,   // it stops once the next banner fully covers it
+          want = top < innerHeight * 1.5 && !covered && top0 + n * vh - y + T > 0;
+        if (top < innerHeight * 3 && !covered) filmWarm(svFilms[i]);   // download it a screen earlier still
+        if (c.__want === want) return; c.__want = want;
+        var v = svFilms[i]; if (!v) return;
+        if (want) { filmPlay(v); var live = function () { if (c.__want) c.classList.add('is-live'); }; if (!v.paused && v.readyState > 2) live(); else v.addEventListener('playing', live, { once: true }); }
+        else { filmStop(v); c.classList.remove('is-live'); }
+      });
+      svCards.forEach(function (c, i) {             // how far the next banner has covered this one (drives the dimming); written only when it changes
+        var cover = i < n - 1 ? clamp(1 - (top0 + (i + 1) * vh - y) / vh) : 0, cv = cover.toFixed(2);
+        if (c.__cv !== cv) { c.__cv = cv; c.style.setProperty('--cover', cv); }
       });
     };
     var svQueue = function () { if (!svTick) { svTick = true; requestAnimationFrame(svFrame); } };
+    var svList = matchMedia('(max-width: 900px)');   // phones: banners are a plain list (no stacking), see brand.css
+    if (svList.matches) {
+      // each banner's video plays while any of it is on screen (starting a little before it scrolls in) and stops once it has left
+      if (!reduce && 'IntersectionObserver' in window) {
+        var svWarm = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) filmWarm(e.target.querySelector('.sv-film')); }); }, { rootMargin: '0px 0px 150% 0px' });
+        var svIO = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            var c = e.target, v = c.querySelector('.sv-film'); if (!v) return;
+            c.__want = e.isIntersecting;
+            if (e.isIntersecting) { filmPlay(v); var live = function () { if (c.__want) c.classList.add('is-live'); }; if (!v.paused && v.readyState > 2) live(); else v.addEventListener('playing', live, { once: true }); }
+            else { filmStop(v); c.classList.remove('is-live'); }
+          });
+        }, { rootMargin: '0px 0px 25% 0px' });
+        svCards.forEach(function (c) { svWarm.observe(c); svIO.observe(c); });
+      }
+      svCards.forEach(function (c) { c.classList.add('is-on', 'is-near'); });
+    } else {
     addEventListener('scroll', svQueue, { passive: true }); if (lenis) lenis.on('scroll', svQueue); addEventListener('resize', svQueue);
     svFrame();
+    }
   }
 
   /* ---------- Intelligent Robots: the card you point at (or tap) plays its film ---------- */
   var robotCards = Q('.cp-robots .prod');
   if (robotCards.length) {
-    var stopFilm = function (c) { var v = c.querySelector('.prod-film'); if (v) v.pause(); c.classList.remove('is-playing'); };
+    var stopFilm = function (c) { var v = c.querySelector('.prod-film'); if (v) filmStop(v); c.classList.remove('is-playing'); };
     var startFilm = function (c) {
       var v = c.querySelector('.prod-film'); if (!v) return;
       robotCards.forEach(function (o) { if (o !== c) stopFilm(o); });
-      v.preload = 'auto'; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+      filmPlay(v);
       var on = function () { c.classList.add('is-playing'); };
       if (!v.paused && v.readyState > 2) on(); else v.addEventListener('playing', on, { once: true });
     };
@@ -497,7 +584,14 @@
     var hoverable = matchMedia('(hover: hover)').matches;
     robotCards.forEach(function (c) {
       if (hoverable) { c.addEventListener('pointerenter', function () { startFilm(c); }); c.addEventListener('pointerleave', function () { stopFilm(c); }); }
-      else c.addEventListener('click', function () { if (c.classList.contains('is-playing')) stopFilm(c); else startFilm(c); });
+      else if ('IntersectionObserver' in window && c.querySelector('.prod-film')) {
+        // touch screens have no hover: each robot film plays on its own while its card is on screen
+        var fv = c.querySelector('.prod-film'); fv.muted = true; fv.setAttribute('muted', ''); fv.setAttribute('playsinline', '');
+        new IntersectionObserver(function (es) {
+          if (es[0].isIntersecting) { filmPlay(fv); var on = function () { c.classList.add('is-playing'); }; if (!fv.paused && fv.readyState > 2) on(); else fv.addEventListener('playing', on, { once: true }); }
+          else stopFilm(c);
+        }, { rootMargin: '0px 0px 60% 0px', threshold: 0 }).observe(c);   // starts while the card is still just below the screen
+      }
       c.addEventListener('focusin', function () { startFilm(c); }); c.addEventListener('focusout', function () { stopFilm(c); });
     });
   }
@@ -583,6 +677,22 @@
   }
 
   /* ---------- full-video lightbox (hero "Full video") ---------- */
+  /* ---------- Command and control: the main feed plays its footage on hover (tap on touch) ---------- */
+  var ccxMain = $('ccxMain');
+  if (ccxMain) {
+    var ccxV = ccxMain.querySelector('.ccx-film');
+    var ccxPlay = function () { filmPlay(ccxV); var on = function () { ccxMain.classList.add('is-playing'); }; if (!ccxV.paused && ccxV.readyState > 2) on(); else ccxV.addEventListener('playing', on, { once: true }); };
+    var ccxStop = function () { filmStop(ccxV); ccxMain.classList.remove('is-playing'); };
+    window.__ccxPlay = ccxPlay; window.__ccxWarm = function () { filmWarm(ccxV); };
+    ccxV.muted = true; ccxV.defaultMuted = true; ccxV.setAttribute('muted', ''); ccxV.setAttribute('playsinline', '');
+    if (matchMedia('(hover: hover)').matches) {
+      ccxMain.addEventListener('pointerenter', ccxPlay); ccxMain.addEventListener('pointerleave', ccxStop);
+      ccxMain.addEventListener('focus', ccxPlay); ccxMain.addEventListener('blur', ccxStop);
+    } else if ('IntersectionObserver' in window) {
+      // touch screens have no hover: the footage plays on its own while the feed is on screen
+      new IntersectionObserver(function (es) { if (es[0].isIntersecting) ccxPlay(); else ccxStop(); }, { rootMargin: '0px 0px 60% 0px', threshold: 0 }).observe(ccxMain);   // starts just before it is on screen
+    } else ccxPlay();
+  }
   var filmBox = $('filmBox'), filmVid = $('filmVid');
   if (filmBox) {
     var openFilm = function () { filmBox.hidden = false; window.scrollLock.on(); var p = filmVid.play(); if (p && p.catch) p.catch(function () {}); $('filmClose').focus(); };
@@ -643,4 +753,51 @@
   }
   shards($('fx'), document.querySelector('.hero2'), 48);
   shards($('tfFx'), $('footer'), 64);
+
+  /* ---------- phones: hamburger menu ---------- */
+  var burger = document.querySelector('.nav-burger'), mnav = $('mnav');
+  if (burger && mnav) {
+    var setMenu = function (on) {
+      if (root.classList.contains('menu-on') === on) return;
+      root.classList.toggle('menu-on', on);
+      burger.setAttribute('aria-expanded', String(on)); burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu');
+      mnav.setAttribute('aria-hidden', String(!on)); if ('inert' in mnav) mnav.inert = !on;
+      if (on) window.scrollLock.on(); else window.scrollLock.off();
+    };
+    if ('inert' in mnav) mnav.inert = true;
+    burger.addEventListener('click', function () { setMenu(!root.classList.contains('menu-on')); });
+    // a menu link (or the logo / Contact Us in the header) closes the menu first, then the page scrolls there as usual
+    mnav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    if (nav) nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    var brandLink = $('brand'); if (brandLink) brandLink.addEventListener('click', function () { setMenu(false); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-on')) { setMenu(false); burger.focus(); } });
+    var wide = matchMedia('(min-width: 761px)'), onWide = function () { if (wide.matches) setMenu(false); };
+    if (wide.addEventListener) wide.addEventListener('change', onWide); else if (wide.addListener) wide.addListener(onWide);
+  }
+})();
+
+/* ---------- videos beside text (About): a .ab-video box holds a <video> and its pause button ----------
+   Website addition: in the design build this was an inline script in about.html tied to two ids. Here it works on
+   every .ab-video box, so the sections can be used on any page.
+   - The page's opening video has "autoplay": it plays muted on a loop from the start; the button pauses it.
+   - A video beside text plays only while it is on screen, until the visitor uses the button. With several videos
+     (data-films, separated by "|") they play one after the other and start again; a single video loops. */
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [].forEach.call(document.querySelectorAll('.ab-video'), function (box) {
+    var v = box.querySelector('video'), b = box.querySelector('.ab-pause'); if (!v || !b) return;
+    var play = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    var show = function (on) { b.classList.toggle('is-paused', !on); b.setAttribute('aria-pressed', String(!on)); b.setAttribute('aria-label', on ? 'Pause the video' : 'Play the video'); };
+    if (v.hasAttribute('autoplay')) {
+      if (reduce) { v.removeAttribute('autoplay'); v.pause(); show(false); }
+      b.addEventListener('click', function () { var on = v.paused; if (on) play(); else v.pause(); show(on); });
+      return;
+    }
+    var user = false, list = (v.getAttribute('data-films') || v.getAttribute('src') || '').split('|').filter(Boolean), at = 0;
+    var set = function (on) { if (on) play(); else v.pause(); show(on); };
+    b.addEventListener('click', function () { user = true; set(v.paused); });
+    if (list.length > 1) v.addEventListener('ended', function () { at = (at + 1) % list.length; v.src = list[at]; play(); });
+    else v.loop = true;
+    if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { if (user) return; set(es[0].isIntersecting); }, { threshold: .35 }).observe(v);
+  });
 })();

@@ -587,7 +587,9 @@ html.at-foot .brand { opacity: 0; pointer-events: none; }
 .ft3-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
     radial-gradient(60% 50% at 85% 18%, rgba(134,170,195, .10), transparent 70%),
-    radial-gradient(45% 40% at 8% 92%, rgba(214,134,73, .10), transparent 70%);
+    radial-gradient(45% 40% at 8% 92%, rgba(214,134,73, .10), transparent 70%),
+    linear-gradient(rgba(255,254,250, .045) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(255,254,250, .045) 1px, transparent 1px) 0 0 / 64px 64px;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 70%, transparent); }
 .ft3-marq { overflow: hidden; border-bottom: 1px solid rgba(255,254,250, .08); padding: clamp(18px, 3vh, 30px) 0; }
 .ft3-mq { display: flex; width: max-content; align-items: center; gap: .55em; font-weight: 300; font-size: clamp(48px, 7.6vw, 136px); line-height: 1; letter-spacing: -.045em; white-space: nowrap; }
@@ -615,7 +617,10 @@ html.at-foot .brand { opacity: 0; pointer-events: none; }
 .ft3-note { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(255,254,250, .58); }
 .ft3-bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; margin-top: clamp(56px, 9vh, 104px); }
 .ft3-card { position: relative; overflow: hidden; padding: clamp(22px, 2.4vw, 34px); border: 1px solid rgba(255,254,250, .09); border-radius: 16px;
-  background: linear-gradient(180deg, rgba(20,17,18, .9), rgba(20,17,18, .9)); }
+  background: linear-gradient(180deg, rgba(20,17,18, .9), rgba(20,17,18, .9)); --mx: 50%; --my: 0%; }
+.ft3-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s;
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgba(134,170,195, .10), transparent 60%); }
+.ft3-card:hover::before { opacity: 1; }
 .ft3-lb { display: block; margin-bottom: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,254,250, .42); }
 .ft3-hq { min-height: 300px; display: flex; flex-direction: column; }
 .ft3-radar { position: absolute; right: -60px; bottom: -60px; width: 260px; height: 260px; opacity: .55; }

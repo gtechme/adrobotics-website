@@ -1,3 +1,59 @@
+# Website (CMS) · design v9.1 applied (11 Dec)
+
+The editable website was brought up to the approved design build "demo-dark-v9.1", described in the sections below. The earlier layout was replaced completely. Decisions taken while applying it:
+
+- **Contact form:** the optional Message field from the design is part of an enquiry. It is saved in the admin and included in the email to the team.
+- **Header at the footer:** the whole header, logo included, still hides when the footer is in view. The design build shows the logo again there; the earlier decision stands.
+- **Privacy policy:** the page is to be supplied. Until then the footer's Terms and Privacy links lead nowhere.
+- **About Us is editable:** the opening video and its two buttons, the videos beside "What we do", and the People section's text, buttons and photos can be changed in the admin.
+- **Removed from the admin, with their content,** because the design no longer has them: the Careers section (the job listing is now the "Join us" link), Text with cards (Vision and Mission), Text with picture, the hero's video button, the office line beside the contact form, the news intro and "All articles" button, and the footer's legal line (Terms and Privacy are now the fourth footer column).
+- **News on wide screens:** in the design build the single story collapsed to a thin line on screens wider than 900px, after the 10 December spacing change. On the website the story keeps its height.
+
+# demo-dark-v9.1 · Mobile stability fix (10 Dec)
+
+Tested on iPhone (iOS Safari) and Android Chrome sizes. Layout, copy and the desktop experience are unchanged.
+
+- **Black screen on load:** the page opened behind a full-screen black loader that was only removed by its own animation script. If that script stopped for any reason, the screen stayed black and could not scroll. A safety net now always lifts the loader and unlocks scrolling within a few seconds, and at once if a script error occurs. The page is painted black (not white) while its styles load.
+- **Solutions on phones:** the stacking banners stay. Each banner still slides up over the last, which eases back and dims, and then its film fades in. Three things caused the black screens on phones, and all three are fixed:
+  - Each banner's text only appeared once the banner was more than halfway up the screen. Until then, the incoming banner showed as a blank black slab over half the screen. The text now comes in as soon as the banner starts sliding up.
+  - Each banner was 100svh tall. When Safari hides its toolbar the screen grows, which left a dark strip at the bottom. Banners now fill the full screen height (100lvh).
+  - Each banner kept about 140px of empty dark space at its top, so the text would clear the menu once the banner settled. As a banner slid in (most visibly Facility Management), that empty space showed as a black band above the text. Banners now settle just below the menu row instead of under it, so they need no empty space on top, and the text stays at the banner's top edge the whole way. Desktop is unchanged.
+- **Films on phones play on arrival, no hover needed:** phones have no hover, so no film on a phone waits for one. The waiting time on the still picture is gone:
+  - Solutions banners: each banner's film starts while the banner is still up to about 1.5 screens below. It is already playing when the banner slides in, with no 0.9 s hold on the still picture. A banner's film stops once the next banner fully covers it.
+  - Robot cards and the Command and control feed: the film starts while the card is still just below the screen, not once half of it is visible.
+  - On phones the cross-fade from picture to film is 0.3 s instead of 1.4 s.
+  - The still picture now only shows on a very slow connection, as a fallback until the film can play. Desktop (hover) is unchanged.
+- **Fixed: Logistics film freezing, Command and control waiting on its picture (phones):**
+  - Each time the on-screen banner changed, the old code paused every other banner's film. That included the next banner's film, which had already started, so Logistics could slide in frozen on one frame and then lose its video. On phones, a banner's film is now stopped only once the next banner fully covers it.
+  - The Command and control film was unloaded at page load because its tab is hidden. It only began downloading (7 MB) when the tab was opened. Now the Products films download while the visitor is still a screen away, and Command and control plays as soon as its tab is tapped.
+  - Films that have never played are no longer unloaded. Solutions films download from about three screens ahead.
+- **Footer heading on phones fixed:** it wrapped as "Designed in Abu / Dhabi / for real-world work". It now always shows as two lines, "Designed in Abu Dhabi" and "for real-world work", from 320px to 600px wide.
+  - The size now scales with the screen (8.6vw, between 26px and 46px), so the first line always fits.
+  - "Abu Dhabi" is joined with a no-break space on both pages, so it can never split.
+  - Tablet and desktop are unchanged.
+- **Even spacing between home-page sections (phones and desktop):** every gap, from the last thing in one section to the heading of the next, is now the same:
+  - 120px on phones, and about 144px on desktop (it scales between 120 and 160px with the screen width).
+  - Before, gaps ranged from 88px to 206px on phones and from 66px to 217px on desktop.
+  - How: each section carries the whole gap above it (one setting, `--secGap`) and no padding below. Below the hero, the space is measured from the "See our solutions" button, because the hero photo fades to black and its edge can't be seen.
+  - News no longer stretches to fill a full screen on desktop, which had left a large empty band before Get in touch.
+- **Products ("Three robots. One intelligence layer.") on phones (900px wide and below): each product's image or video now sits inside its own accordion item, directly under its heading.** Before, all three shared one box below the whole list, so the media showed up away from the topic it belonged to.
+  - Robots shows the three robot cards, Intelligence layer shows the map, and Command and control shows its video, which plays as soon as the item opens.
+  - When the item above closes, the page brings the tapped heading back just under the header.
+  - Desktop keeps the list beside one shared box. The panels are moved between the two layouts by `site.js`, not duplicated.
+- **Solutions on phones (900px wide and below) is now a plain list, with no stacking:** at the client's request, the banners no longer stick and slide over one another. Each scrolls past like normal content: its text, then its video below it (4:5 crop). Banners never overlap.
+  - Each video starts just before it scrolls into view, so the visitor sees footage, not the still image. It stops once it has left the screen.
+  - Desktop keeps the stacking banners.
+  - This replaces the earlier phone fixes for the sticky banners (sticking below the menu, the text reveal and the play-ahead logic), which no longer apply on phones.
+- **Hamburger menu on phones (760px wide and below), on both pages:** the row of links under the logo is replaced by a menu button beside Contact Us. The button opens a full-screen black menu:
+  - Contents: Solutions, Products, News, About Us and Contact, plus a small "Join us" careers link (the careers link from the About Us dropdown on desktop).
+  - Behaviour: tapping a link closes the menu and scrolls to that section. On the About page, the links go to the home page sections. The page can't scroll while the menu is open. The button turns into an X, and Escape also closes the menu.
+  - Layout: with the second row gone, the header is shorter (`--navH` 124 → 84px on phones), so sections and the Solutions banners get about 40px more of the screen.
+  - Tablet and desktop keep the top links as before.
+- **"Follow us" (social feed) hidden for now:** the section is still in `index.html`, switched off with the `hidden` attribute and marked with a comment. To bring it back, delete the word `hidden` on the `<section ... id="social">` line. News now runs straight into "Get in touch". The footer's social links are unchanged.
+- **Video memory on phones:** films that are scrolled past give back their memory and reload when they come back into view. Holding seven HD films at once can make iOS Safari reload the tab, which looks like a black screen.
+- **Menu on phones:** once you scroll, a black band sits behind the logo, Contact button and menu row, so page content no longer shows through them. The blur behind the menu is off on touch screens; iOS redraws a blur over playing video on every frame, which shows as flicker.
+- **Cache:** the CSS and JS links carry a new version (`?v=20261210o`), so phones that cached the old files load the fix.
+
 # demo-dark-v7 · Brand Guidelines round
 
 Built on demo-dark-v6. Layout, font sizes, spacing and every word of copy are unchanged from v6. Only the branding below is added.
@@ -159,3 +215,153 @@ Run: `adr-demo-dark-v6` in .claude/launch.json → http://localhost:4390
 - About, "The people behind the robots": "robots" has the filled underline in Sky Blue (as on "Get in touch") instead of the circle.
 - Job board (https://job-boards.eu.greenhouse.io/adrobotics), opening in a new tab, as a Careers card on both pages: label "Careers", headline "Build robots with us", one line "See our open roles in Abu Dhabi." and the button "Our job board". On About it sits after "The people behind the robots"; on Contact it sits under the form. The headline and line are placeholders until the client supplies careers copy.
 - Careers card: the line "See our open roles in Abu Dhabi." and the button sit on the right, in the same column as the News intro and button.
+
+## 1 Dec feedback round (Website Copy V1 with comments, meeting notes, NOMAD photos)
+**Copy (as agreed in the comments)**
+- Hero: Headline 3 "Robotic services for real-world work" ("real-world work" in PP Eiko with the Raw Amber underline). It is set a little smaller so the longer line clears the subheading column. Subheading option 1: "AD Robotics provides robotic services for security, inspection, delivery, and facility management." (the "deivery" typo is fixed). The page title matches.
+- Solutions taglines (desired-state style): Security "Patrols taken on, teams in command"; Facility Management "Issues spotted early, teams ready to act"; Critical Infrastructure "Hazardous sites in view, people out of harm’s way"; Logistics "Deliveries handed over at the door". All four buttons say "Contact Us".
+- Products: intro removed. Robots tab: "…designed to do real work…". Command and control tab: "Robots operate on the ground and send live alerts to the team. Teams monitor what the robots capture, choose how to respond, and can run a mission remotely." Humanoid card: "…physically demanding tasks. Coming soon." The control-room sample text is on hold, as commented, and unchanged.
+- Contact: fields "Name" and "Email". Company addresses are still required, as agreed before.
+- Closing line, option 3: "Robots at work. People in command." on both pages.
+- About: heading "The UAE’s autonomous robotics company". "Services, not hardware" and "From Abu Dhabi" are removed, since they are no longer in the copy. The people line now reads "Meet the engineers behind AD Robotics. In one short video, they explain in their own words what they are building and why." Engineer names and roles are gone.
+- FAQ: the copy's answers in English spelling (commercialisation, specialised, organisations), with the new RaaS answer and the fuller "Will robots replace human workers?" answer.
+
+**Layout and behaviour (meeting notes and screenshots)**
+- Menu: small dots under the current or picked item replace the strokes. Hover dropdowns open in full, with no inner scrolling:
+  - Solutions: the four industries.
+  - Products: Robots, Intelligence layer, Command and control.
+  - About Us: Join us.
+- Products order: Robots first (the Products link opens it), Intelligence layer second, Command and control last. The footer follows the same order.
+- Solutions: the stacked banners (each covers the last as you scroll) lead with the industry name again, large, with the tagline under it. The underline marks on the taglines are removed so the stroke is not overused.
+- News: the intro is removed, and "All articles" now sits after the cards on the right.
+- Launch switch: `<html data-off="news social">` on both pages hides News and Follow us everywhere (the sections, the News menu item and the footer News link). Delete a word from data-off to switch that section back on.
+- Footer Follow: four small round icons replace the large tiles. Links are placeholders (#) until the accounts are shared.
+- About: the text and buttons sit on the left, with "Join us" anchoring to the Join us section. The engineers' video sits on the right (a rolling placeholder of the team photos until the film exists), with the people line under it. Vision and Mission come next, then What we do, Join us (job board) and the FAQ. The "Join us" item under About Us in the menu goes to the same section.
+- Robot cards: the Robodog and Delivery Bot now use the NOMAD product photos (DA_A8355, DA_A8406). The Humanoid keeps its photo, since the shoot has no Humanoid.
+
+## 2 Dec feedback round
+- Solutions and Products fit the screen in full, laptops with short screens included (checked at 1280×600, 1366×657, 1440×760, 1440×900 and 1920×1000).
+  - Products is one screen tall: the stage takes the remaining height, and the heading, tabs and button scale with the screen height.
+  - The Command and control camera wall scales down so its thumbnails are never cut off.
+  - On the Solutions banners, the industry name and copy scale with the screen height, so they stay clear of the menu.
+- Products order confirmed: Robots, Intelligence layer, Command and control.
+- News (hidden at launch): no intro text; "All articles" sits after the cards on the right.
+- Follow us: hidden at launch.
+- Footer social: a minimal row of small icons with no card. Links: LinkedIn, Instagram (adrobotics_), YouTube (@ad_robotics), TikTok (@adrobotics, new icon) and X (_adrobotics). The tracking parameters are removed from the LinkedIn and YouTube links. `<html data-social="linkedin">` lists which icons show; this year only LinkedIn is listed. Add names (instagram youtube tiktok x) to show more.
+- About: the hero has a "Join us" button beside "See our solutions" and "Talk to our team", and the About Us menu item drops down to "Join us". Both go to the Join us section. The intro paragraph ("Some work asks too much…") is removed, and so are the Vision and Mission boxes until the copy is final.
+- Menu: back to the v6 menu. A small square dot (as in v6) marks the current or picked item. The Solutions and Products dropdowns are removed. Only About Us keeps its "Join us" dropdown, which the client asked for.
+- Menu jumps: "Solutions" lands on the first full-screen banner (Security), so the section shows in full instead of stopping halfway. "Products" lands on the top of its one-screen section, so nothing at the bottom is cut off. This works from the About page too.
+- Brand fonts (official files from the ADR Brand Assets pack): PP Mori replaces Inter, following guidelines p108. Headlines use PP Mori Regular and body copy uses PP Mori Extralight. Semibold is available for emphasis, used sparingly. PP Eiko Thin stays for the highlight words. Inter stays only as the fallback, as the guidelines allow. The fonts are Latin subsets in WOFF2 (about 19 KB each). The hero headline is a touch smaller to keep clear of the subheading in the wider Mori.
+- Logo: the header and footer use the official primary logo (AD Robotics_Logo_29.10.26_02, white SVG). The loader keeps the earlier artwork its emblem drawing was traced from.
+- Footer: the "Follow" label is no longer clipped.
+- "Join us" under About Us: a slim chip with an arrow replaces the large box. It hangs from the menu dot on a short hairline and fades in as you point at About Us, with a hover bridge so it stays open on the way down. It goes to the Join us section, as the hero's "Join us" button does. While you point at the menu, only the item under the pointer shows its dot.
+- About intro follows the reference layout and the feedback ("keep current text, open with a video, remove one unneeded text block"). The left column has the heading, the engineers line ("Meet the engineers behind AD Robotics. In one short video…") and the buttons "See our solutions", "Talk to our team" and "Join us". The rolling video placeholder sits on the right. The removed block is "Some work asks too much…", as the 2 Dec feedback asked. The heading is a little smaller on phones so "robotics company" fits.
+- About film: the placeholder on the right is now a real looping video from the ADR Brand Assets motion pack (AD_Logo Transition, compressed for the web: 1280 px, about 0.9 MB, no sound). It plays muted, has a pause button and respects reduced motion. Clips with on-screen copy ("Intelligence in human hands", "Built in Abu Dhabi") were avoided: the first was rejected for the hero, and the guidelines say "designed in", not "built in". It will be swapped for the engineers' soundbite film when that is ready.
+- About intro: the engineers line ("Meet the engineers behind AD Robotics…") is removed as the unneeded text block. The left column now holds only the heading and the three buttons, with the film on the right.
+- About, back to the reviewed demo (webdemos.tech/2026/adr-1/about.html) with only the feedback edits applied:
+  - Kept the reviewed content: What we do, "Services, not hardware" (with the engineers-and-Robodog photo), "From Abu Dhabi" (with the Robodog at the Grand Mosque photo) and the FAQ.
+  - The heading follows the copy: "The UAE’s autonomous robotics company".
+  - Removed "Some work asks too much…", the Vision and Mission boxes, and the Join us section.
+  - The hero has two buttons only: "Talk to our team" and "Join us".
+  - With the section gone, "Join us" (the hero button and the dropdown under About Us) opens the Greenhouse job board directly, in a new tab.
+  - The opening film on the right stays, as the feedback asked ("open with a video").
+- Fonts: the PP Mori (Extralight, Regular, Semibold) and PP Eiko Thin files sent on 2 Dec are identical to the brand pack files already in use (checksums match). PP Eiko Thin is re-cut from the official file with the same Latin set as Mori.
+- About, "The people behind the robots" (copy V1): restored as its own section before the FAQ. It has the heading, "Meet the engineers behind AD Robotics. In one short video…", the copy's two buttons ("See our solutions", "Talk to our team") and a film on the right. That film is the people and robot footage from the ADR motion pack (AD_Logo Transition, 6.3–13.4 s, with no on-screen copy). It plays while on screen and has a play/pause button. The hero film is now the AD Logo Animation, so the two placeholders differ; both get swapped for the engineers' film when it is ready.
+- Footer redesigned after the reference:
+  - Four even columns, each under a solid Cloud-white label bar: Solutions, Products, Company (About Us, News, Contact us, Join us) and Legal (Terms and conditions, Privacy policy, moved out of the bottom line).
+  - A slim bottom row between two hairlines: "■ Head office · Abu Dhabi, UAE" on the left (Sky Blue square) and the social links as text on the right. The data-social switch on <html> still decides which links show; LinkedIn only for now.
+  - Then the logo, "© 2026 AD Robotics. All rights reserved." and back to top.
+  - Two columns on phones, where the closing line is also sized to fit.
+- News is switched back on in the demo, so the team can review its layout (cards with no labels or dates, no intro, "All articles" after the cards). It is still hidden at launch: add "news" back to data-off on <html> in both pages. Follow us stays off.
+- The Careers card ("Build robots with us") is removed from the Contact section. "Join us" in the About Us dropdown, the About hero and the footer still opens the job board.
+- Type sizes (guidelines p112: "Do not compromise legibility through insufficient size, contrast or line spacing"):
+  - Body copy is larger (18–22 px on desktop, 17 px on phones) and set in PP Mori Regular, as Extralight was too thin on the dark background, at 86% white.
+  - The hero subheading column is wider, so the line stays on two lines at the larger size.
+  - The Solutions industry list (Security, Facility Management…) is now PP Mori, sentence case, 17–22 px with no wide tracking, instead of small spaced capitals. The current industry is in white with a Sky Blue square.
+- About: "Services, not hardware" is removed, since it is not in the latest copy.
+- News fits one screen, like Products, so clicking News in the menu shows the whole section with nothing cut at the bottom (checked at 1280×640, 1440×760, 1440×900 and 1920×1000). "All articles" moved to the heading row on the right, so it is always in view with the cards. The cards and their type scale with the screen height.
+- Menu, button and "Read article" labels are now PP Mori Semibold (Read article was a thin monospace), so their weight matches the arrows.
+- About: "From Abu Dhabi" is removed, since it is not in the latest copy. The page is now the intro and film, What we do, The people behind the robots, then the FAQ.
+- "Join us" appears once on the page, as the hero button. The footer link is removed; the menu dropdown under About Us stays, as the feedback asked. The hero's "Join us" and "Talk to our team" buttons are the same size.
+- About, What we do: the engineer photo reel sits beside the copy, with the photos on the left and the text on the right, so the sections alternate: intro text left with the film right, What we do photos left with the text right, People text left with the film right. Captions are left off: no names or roles (Yeva's note), and the old quotes mentioned "One Brain".
+- Contact, after the reference: Head office · Abu Dhabi sits under the copy on the left, behind a hairline. The form on the right has Name, Company email and Message (optional), then Send enquiry. The message is optional, so a form with only name and company email still sends.
+- About hero is full screen, like the Solutions banners. The film (people and robots footage from the ADR motion pack) fills the screen, with "The UAE’s autonomous robotics company" and the "Talk to our team" and "Join us" buttons at the bottom left, and the pause button at the bottom right. The People section now shows the AD logo animation as its placeholder, so the two films differ.
+
+## v9
+- About: back to the earlier intro (heading and buttons on the left, the logo film on the right); the People section has the people film again.
+- Solutions in the first-round V2 layout the team chose ("overlay on scroll", per the 1 Dec feedback):
+  - Each industry is a full-screen panel. On the left, on Graphite: the industry name (large, the focal point per Yeva's note), its tagline, the description at the bottom and Contact Us. On the right: the still, which plays the short film when the panel is in view.
+  - Panels stay sticky and cover one another as you scroll.
+  - Type scales with the screen height so nothing is cut on laptops.
+  - On phones the panel text sits above the image.
+- Products: the stage takes the shape of its content (the camera wall, robot cards and diagram fill it, with no empty band above or below), capped to the screen height; the section shrinks to fit.
+- Solutions panels: the description and Contact Us sit lower, closer to the bottom of the panel.
+- Menu: only one dot at a time; the section in view takes over from the item you clicked.
+- Heading hierarchy: "Autonomy at work" (h2) now leads, at the same size as the other section headings (51–72 px). The industry names on the Solutions panels (h3) step down to about 80% of that (41–58 px; 34 px on phones), with the taglines below them.
+- Highlight marks now use the exact drawings from ADR Brand Assets › AD_GRAPHIC HIGHLIGHT ELEMENTS (official SVG paths, not traces from the PDF):
+  - underlines u1 = Asset 15, u2 = Asset 17, u3 = Asset 20 (plus u4 = 16, u5 = 18, u6 = 19 available);
+  - loops e1 = Asset 12, e2 = Asset 13 (plus e3 = 11);
+  - spiral s1 = Asset 14.
+  The site's colours are kept (Raw Amber, Sky Blue, Sage). Every mark draws on along its stroke as before.
+- Follow us is switched on (data-off="" on <html>). The feed now covers all five channels with their real links and handles, and each card opens its channel in a new tab:
+  - LinkedIn: AD Robotics
+  - Instagram: @adrobotics_
+  - YouTube: @ad_robotics
+  - TikTok: @adrobotics, new, with two Robodog and Delivery Bot posts using the NOMAD photos
+  - X: @_adrobotics
+  The demo post copy uses the current terms (Robodog, Delivery Bot, intelligence layer). The tracking parameters are removed from the LinkedIn and YouTube links.
+- Footer social links: all five shown (data-social="linkedin instagram youtube tiktok x"). Delete a name to hide that channel.
+
+## v9 — Real imagery (Dec 2026)
+- Intelligence layer diagram: the Robodog and Delivery Bot cutouts are now cut from the NOMAD product photos (DA_A8354, DA_A8377) → `cc-robodog.webp`, `cc-dbot.webp`. Humanoid cutout unchanged (no real photos yet).
+- Solutions stills: Facility Management → rooftop banner, Critical Infrastructure → manhole/tunnel banner, Logistics → Delivery Bot corridor banner (robot side of each split frame). Security still unchanged (no banner supplied). All sv-film videos unchanged.
+- Command and control feeds: main feed → Robodog test bay (boxes re-placed, caption "Robodog · Test bay"); thumbs → Delivery Bot corridor, Robodog rooftop. Humanoid warehouse feed unchanged.
+- News images → hero banner stills (team in the lab, Delivery Bot with team, Robodog at manhole).
+- Follow us feed: AI images of Robodog / Delivery Bot / team replaced with banners and NOMAD shots; humanoid post unchanged.
+- About › What we do reel → the four hero banner stills (real team and robots).
+- Videos untouched.
+- Home hero: the AI hands plate is replaced by the rooftop banner (Robodog + control room "Pipe corrosion" screen), full frame (`hero-banner.jpg`); on mobile it frames the Robodog side. Hand layers removed.
+- Logistics still → NOMAD Delivery Bot shot DA_A8389 (`logistics-dbot.jpg`). Security still unchanged (per client).
+- Humanoid videos removed, images only: Robots › Humanoid card (no hover video; on hover the image darkens and a "Coming soon" label appears) and the Solutions films for Security, Facility Management and Logistics (those clips showed the humanoid). Critical Infrastructure film kept (Robodog only).
+- No repeated photos: every real photo now appears once across both pages. FM still → manhole Robodog, CI still → officer tablet (other half of the same frame), Delivery Bot card → DA_A8378, C&C third feed → Robodog service bay (DA_A8354), News → NOMAD shots (DA_A8373, 8390, 8366), Follow us → nine distinct NOMAD shots, About reel 3rd slide → DA_A8370. Team stills stay in the About reel; the rooftop banner is the hero only.
+- FAQ (About) replaced with the client's FAQ draft: 7 questions (added "What robots does AD Robotics sell?" and "What types of things can these robots do?"). Typo "deliery" fixed; British spelling kept (specialised, organisations).
+- Home hero → client "Hero_Banner" still (engineers at the bench). The rooftop robot side moved to the About reel (replacing the bench still, now in the hero).
+- Robot cards: Robodog and Delivery Bot hover videos replaced with the client product films (004_ADR_PRODUCT_ROBODOG, 005_ADR_PRODUCT_D-BOT), 1600px, muted.
+- Product films trimmed (dark fade-in and closing logo card removed: Robodog 1.0–9.3s, D-Bot 1.6–8.4s) so the hover shows the robot straight away; Main profile for wider browser support.
+- About › The people behind the robots: the video now plays the Robodog and Delivery Bot product films back to back on a loop (replaces the motion-pack placeholder).
+- FAQ: only one answer open at a time (opening one closes the other).
+- About: media swapped. What we do → the Robodog + Delivery Bot product films (robots only); The people behind the robots → team photo reel, people only (3 slides: lab, test bay, Delivery Bot workshop).
+- C&C main feed → Robodog night patrol (DA_A8376), Personnel box removed; caption "Robodog · Night patrol". Follow us TikTok post → DA_A8357.
+- Security still → NOMAD Robodog (DA_A8374), replacing the AI humanoid image.
+- FM still → rooftop banner, robot side, framed on the Robodog (the manhole crop cut the robot off). C&C night-patrol feed re-cropped so the Robodog sits clear of the alert cards.
+- Critical Infrastructure film removed (it showed the old AI robodog); still → NOMAD Robodog head-on (DA_A8366). Officer-tablet image moved to the News MoU card. Logistics still re-framed on the Delivery Bot. No Solutions panel plays a film now.
+- Solutions: client banners + videos for all four panels (Security: authorised-vehicle screen; FM: Robodog on the rooftop ducts; CI: officer with the tablet; Logistics: resident collecting the order). Films encoded 1280px, muted, looped. News MoU card back to DA_A8366 (the tablet scene is now the CI banner).
+- Solutions films: full-bleed (media no longer shrinks under the next panel; still image hidden once the film plays, so nothing peeks out at the edge). Re-encoded in higher quality: Security/FM 1920px CRF 21 from the 4K masters; CI/Logistics at their native 1280px, CRF 18.
+- Solutions films: closing AD Robotics logo card cut from all four (Security 0–16.96s, FM 0–17.76s, CI 0–10.48s, Logistics 0–18.12s), so they loop straight back to the start. Product films were already trimmed.
+- Home hero: original blue hands banner restored (per client); "Watch video" button and its film modal removed. The bench photo (former hero) now replaces the test-bay photo in the About › People reel.
+- Command and control: new client assets (Security Corniche). Main feed = Robodog beside the unattended bag (banner) that turns into the footage on hover/tap (logo end card cut, 1920px). Thumbs = control room, "Security alerted" screen, officer on the call. Old feeds removed.
+- Humanoid card: "Coming Soon" now sits on the title line ("Humanoid - Coming Soon", amber); hover overlay removed.
+- Home hero: headline on its own line block; subheading (max 44ch) and the single CTA stacked below it, left-aligned, so nothing sits beside the headline.
+- Hero (revised): two columns again: headline left, subheading + CTA right in a 300–400px column, with a wide gap between; headline scaled to clamp(40px,5.4vw,108px) so the columns never crowd.
+- Hero: text layout reverted to the earlier version (headline left, subheading + CTA in the right column). Hero image → humanoid silhouette (client adrobotbanner_3); hand layers removed.
+- Hero text: back to the two-column layout with the wide gap (headline 5.4vw left; subheading + CTA in a 300–400px column right). Humanoid image kept.
+- Copy updated to "AD Robotics Website Copy" draft 10/12/2026: Security/CI descriptions ("Our robots…"); C&C interface alert cards removed (struck in the doc); News = one article ("AD Robotics launches at a $1 billion valuation", full width); Follow us feed = LinkedIn, Instagram, YouTube, X (TikTok posts removed; footer keeps TikTok per doc); Contact head office removed; About › What we do + two paragraphs (UAE ambition; backers); FAQ = 6 questions ("Who owns" removed, Q1 now "What robots does AD Robotics offer?", wording tweaks).
+- Hero: light-shard motion removed.
+- Robots › Humanoid card image → the humanoid silhouette (same as the hero banner).
+- Intelligence layer: humanoid cutout → client render (04-turn-left), background removed.
+- Command and control simplified: one still banner (officer on the call) that turns into the Corniche footage on hover/tap; thumbnails, captions and detection boxes removed.
+- FAQ already reads "What robots does AD Robotics offer?".
+- Humanoid card: "Coming Soon" in white like the title; collapsed card shows "Humanoid" / "Coming Soon" on two lines without the dash; on hover/focus it reads "Humanoid - Coming Soon".
+- News: the single launch story; summary shortened ("…humanoid robotics..."); cover = hero humanoid image. Press release PDF not linked (draft with placeholders).
+- Follow us: YouTube humanoid post image → hero humanoid image.
+- Command and control on touch screens: the footage plays automatically (muted, inline) whenever the feed is on screen; no tap needed.
+- Copy updated to the 10/12 PDF (green = chosen): hero subheading option 2; taglines "…your teams in command", "…your teams ready to act", "…your people out of harm’s way", Logistics "From the lobby to the doorstep"; Intelligence layer "…so your teams…"; CTA "Tell us about your challenge"; diagram label "Last Mile Delivery"; Humanoid "Humanoid: coming soon"; News "All articles" removed; closing line "Designed in Abu Dhabi for real-world work"; footer "About us"; About: "intelligence layers", VentureOne/ATRC/TII sentences, People intro shortened; FAQ A2 as intro + four labelled lines; FAQ A1 garbled in the PDF ("humanoid robotssdelivery robots, robodogs, and humanoid robots") set to "humanoid robots, delivery robots, and robodogs" — to confirm.
+- FAQ updated to the latest PDF: A1 (robotic services: robots, software, support; product order humanoids, robodogs, delivery robots; double full stop fixed), A3 "AI brain manufacturing", A5 "Our robots…", A6 "We’re headquartered in Abu Dhabi."
+- Robot cards on touch screens: the Robodog and Delivery Bot films play on their own while the card is on screen (no tap).
+- New Privacy policy page (privacy.html), basic policy modelled on the ATRC website policy, rewritten for AD Robotics (contact form data, log data, cookies, use, sharing, retention, security, links, choices, changes, contact). Footer 'Privacy policy' links to it on all pages; included in the single-file demo.
+- FAQ: 'Does AD Robotics manufacture its own hardware?' removed (5 questions).
+- Smoother scrolling: Lenis no longer resizes every time an <html> class flips during scroll (only on the loader lock); the menu-box hit test is throttled (≤ every 180 ms + once at scroll end) instead of every frame; Solutions --cover is written only when it changes.
+- Privacy page: a black band sits behind the menu so the policy text no longer runs under it.
+- About › What we do: the film now stretches to the height of the text column (top and bottom aligned).
+- Top alignment like Solutions: About intro and 'The people behind the robots' text now start level with the media beside them. Humanoid title: no space before the colon ('Humanoid: coming soon').
+- Header logo no longer hides when the footer is on screen.

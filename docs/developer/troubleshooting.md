@@ -18,7 +18,7 @@ pnpm 11 reads build approvals from `pnpm-workspace.yaml`. `esbuild`, `sharp` and
 
 ### The dev server hangs, or fails with `index ... already exists`
 
-A schema change made Payload rebuild an existing table and the automatic update stopped half way. Rebuild the local database from the old one: see "Warning: automatic updates on the local file" in [Deployment](deployment.md).
+A schema change made Payload rebuild an existing table and the automatic update stopped half way. Rebuild the local database from the old one: see "Warning: automatic updates on the local file" in [Deployment](deployment.md). The copy script fills a new required field with an empty value and says so; fill those in afterwards, or run `pnpm seed:replace`.
 
 The same error appears if a `payload run` script starts while the dev server is applying a schema change. Let the dev server finish first.
 
@@ -48,9 +48,17 @@ Something caused React to re-render the markup under the scripts. Check that you
 
 `muted` is missing from the rendered `<video>`. React omits it on the server; write the tag as an HTML string, as the solution and robot cards do.
 
-### The Greenhouse job listing stays on its fallback link
+### The page stays black after loading
 
-Its script starts on the window `load` event. It must be a normal `<script>` in the page, not injected later.
+Only `loader.js` lifts the loader. Since design v9.1 the inline gate in `PageView.tsx` lifts it anyway after 6.5 seconds or after a script error, so a black page that never clears means the gate itself did not run. Check the browser console and that the page has a Hero section.
+
+### The news story is a thin line on a wide screen
+
+The rule that gives the desktop News grid its height is missing. It is the last rule of the "Website (CMS) additions" block at the end of `brand.css`, and has to be put back after taking a new design build. See [Front end](frontend.md#taking-a-new-design-build).
+
+### A migration fails on deploy with "Cannot add a NOT NULL column" or "no such column"
+
+The generated migration was not corrected by hand. See "Changing the database structure" in [Deployment](deployment.md). The statements before the failing one have already run: fix the migration so it can continue from there, or restore the database from Turso's point-in-time backup and deploy again.
 
 ### The loader lifts onto the middle or bottom of the page
 

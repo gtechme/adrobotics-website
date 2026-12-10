@@ -8,6 +8,8 @@ The AD Robotics marketing website: two designed pages (Home and About Us) plus a
 
 It started as a hand-written static demo ("demo-dark-v7") built over several rounds of client feedback. That demo was converted to Payload so the client can edit the content. The design, the CSS and the behaviour scripts are the demo's, carried over unchanged; Payload supplies the content.
 
+The design kept moving after the conversion. On 11 December 2026 the site was brought up to the approved build **"demo-dark-v9.1"** (four rounds later): new fonts, hero, Solutions, Products, footer, phone menu and About Us. The old layout was replaced, not kept beside the new one: sections and fields the new design does not use were deleted from the admin and the database. How to take the next build is in [Front end](frontend.md#taking-a-new-design-build).
+
 | | |
 | --- | --- |
 | Live address | https://www.adrobotics.com (`adrobotics.com` redirects to it) and https://adrobotics.gtechme.info. Both show the coming soon page until launch; sign in at `/admin` to see the full site. |
@@ -29,7 +31,7 @@ No credential is stored in the repository. Each one lives in the service that is
 | **GitHub** | Source code and issues | `gtechme/adrobotics-website` |
 | **Microsoft 365 (Graph)** | Sending enquiry emails | Set up on 3 December 2026 on Production and Staging: the client's IT (Unify Group) registered the app, restricted to the shared mailbox `webmaster@adrobotics.com`; we hold the certificate's private key (expires 27 November 2028). See [Contact form and email](contact-form.md). |
 | **Cloudflare Turnstile** | The contact form's CAPTCHA | Not set up yet. Needs a widget in a Cloudflare account. |
-| **Greenhouse** | The job listing on About Us | Embedded from `boards.eu.greenhouse.io`, board `adrobotics`. Nothing to configure. |
+| **Greenhouse** | The client's job board | Only linked to ("Join us" in the menu and on About Us): `https://job-boards.eu.greenhouse.io/adrobotics`. The embedded listing was removed with design v9.1. |
 
 To get a working local `.env` for a new developer, copy `.env.example` to `.env` and set a `PAYLOAD_SECRET`. Nothing else is needed locally, see [Local setup](setup.md).
 
@@ -44,9 +46,10 @@ In rough order of importance.
 3. **The form's CAPTCHA is built but switched off** until a Cloudflare Turnstile widget is created and its two keys are set on Vercel. The rate limit now lives in the database and holds across instances; a Vercel Firewall rule on the endpoint would add a hard limit at the edge.
 4. **Page caching.** Pages are rendered on every request. With the functions next to the database this takes about 0.25 to 0.6 seconds. Caching with revalidation on publish would make it faster still.
 5. **News article pages.** There are none. Home page cards link to each article's "Article link" or nowhere. The article body field exists so content can be written ahead.
-6. **Terms and Privacy.** The footer links point to `#`. Create the pages in the admin (Page title and intro + Text sections) and point the links at them.
-7. **Placeholder content.** News, social posts, Vision and Mission, and the team reel await client assets. The People section on About Us is switched off.
-8. **A layout issue at about 800 pixels wide.** The home hero headline runs under the text and buttons on the right. It comes from the original CSS.
+6. **Terms and Privacy.** The footer links point to `#`. The client is to supply the privacy policy (the v9.1 design notes mention a `privacy.html`, but it was not in the build). When it arrives, create the page in the admin (Page opening + Text sections) and point the footer's Legal links at it.
+7. **Placeholder content.** The one news article has no page to link to, and the social posts are examples. "Follow us" is switched off on Home (tick box on the section) by client request of 10 December 2026.
+7a. **Production and Staging still hold the old content until the new content is loaded.** The v9.1 code needs its migration (runs by itself on deploy) and then `pnpm seed:replace` against each environment, see [Deployment](deployment.md#replacing-the-content-with-the-seed). Between the two steps the site shows old content in the new layout, with empty taglines and no About videos. Do both in one sitting, Staging first.
+8. **Check the hero between 760 and 1300 pixels wide.** The v7 build needed a fix there (the headline ran under the text on the right). The v9.1 styles replaced that fix; it looked right at 1440 and at phone width on 11 December, the widths between were not checked one by one.
 9. **Official emblem and favicon.** The icons in `public/brand` were cut from the logo file. Replace them if the client supplies proper ones.
 10. **Preview deployments do not work**, by design: only Production and Staging have a database. Switch them off in Vercel's Git settings if the failed builds are a nuisance.
 11. **The client's DNS is done.** The client's IT added the records on 4 December 2026 and `adrobotics.com`, `www` and `staging` were verified in Vercel the same day. Nothing left to do; the records are listed in [Deployment](deployment.md#the-dns-records).
@@ -68,10 +71,13 @@ These were made deliberately. Check with the project owner before reversing one.
 | **The original CSS and scripts are kept as plain files** in `public/assets`, not rewritten as React | The design was signed off round by round. Rewriting it would risk regressions for no visible gain. See [Front end](frontend.md) for the rules this imposes. |
 | **Blocks list their items** (solutions, robots, posts, people, questions) instead of only pointing at a collection | Editors could not see or reorder the items from inside the page, which was confusing. |
 | **The two product panels are not editable** (intelligence-layer diagram, command-and-control panel) | They are illustrations composed by the designer. Editable photos and boxes were built, judged confusing, and removed. Only each tab's name and text are editable. |
+| **The hero photo is not editable** | Design v9.1 replaced the layered robot-and-hand hero with one photograph that the layout is cut around. |
+| **A new design replaces the old one completely** | By request (11 December 2026): the admin should show only what the current layout uses. Careers, Text with cards and Text with picture sections, the hero video button, the office line on the contact section and the footer's legal line were deleted, with their data. |
+| **The header hides completely when the footer is in view**, logo included | Decided before v9.1 and confirmed on 11 December 2026, although the v9.1 build shows the logo again there. |
 | **Drafts on pages, without autosave** | Drafts give a review step before publishing. Autosave was tried and removed: the preview reloads on every save, which is distracting while typing. |
 | **Live preview reloads the frame** instead of updating in place | The scripts build on the rendered DOM, so a React re-render underneath them would undo their work. |
-| **No form builder plugin** | There is one designed form with two fields and a custom rule. The plugin would add admin complexity for no gain. Revisit if more forms are needed. |
-| **An enquiry is only a name and a company email** | By request. Which button the visitor pressed is not recorded. |
+| **No form builder plugin** | There is one designed form with three fields and a custom rule. The plugin would add admin complexity for no gain. Revisit if more forms are needed. |
+| **An enquiry is a name, a company email and an optional message** | The message was added with design v9.1 (confirmed 11 December 2026); until then an enquiry was only a name and an email, by request. Which button the visitor pressed is not recorded. |
 | **The visitor gets no confirmation email** | By request. They see a message on the form. |
 | **Enquiry recipients are a separate setting**, not on the form's page section | Page content is public through the API and edited by content editors; where leads go is a management decision. |
 | **Email through Microsoft Graph, with a certificate** | The client's choice. Their security team asked for certificate authentication over a client secret, one dedicated mailbox, and no redirect URI. |
