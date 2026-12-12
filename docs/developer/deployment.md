@@ -175,12 +175,12 @@ The seed refuses to run again while content exists. Users are not seeded: the fi
 It **deletes** every page, solution, robot, news article, social post, question, People photo and media file (the files in Blob too), loads them again from the seed, and overwrites the Menu and Footer. It keeps users, enquiries and the enquiry email settings. Anything an editor changed since the last seed is lost, so agree it with the client first.
 
 1. Deploy the code, so the migration has run on that environment (check with `pnpm payload migrate:status`).
-2. Move the local `media/` folder aside, as for the first seed.
-3. Run it with that environment's variables set for the one command only, never saved in `.env`:
-   `TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... BLOB_READ_WRITE_TOKEN=... pnpm seed:replace`
-4. Open the site and the admin and check both pages.
+2. Run `pnpm seed:remote` in your own terminal. It asks for the environment's three values (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BLOB_READ_WRITE_TOKEN`; pasted, not shown, not saved), shows the database's name and asks for the word "replace", moves the local `media/` folder aside, runs `pnpm seed:replace` and puts `media/` back, also when it fails (`scripts/seed-remote.sh`). The values are in Vercel under Storage, on the page of that environment's database and Blob store.
+3. Open the site and the admin and check both pages.
 
-Do Staging first. Between step 1 and step 3 the environment shows the old content in the new layout.
+By hand it is the same three things: move `media/` aside, `TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... BLOB_READ_WRITE_TOKEN=... pnpm seed:replace` (the values on that one command only, never saved in `.env`), move `media/` back.
+
+Do Staging first. Between step 1 and step 2 the environment shows the old content in the new layout.
 
 ## Checking a deployment
 

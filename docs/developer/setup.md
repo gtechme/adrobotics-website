@@ -69,6 +69,7 @@ When the email variables are empty, emails are written to the server log instead
 | Create a migration after a schema change | `pnpm migrate:create <name>` |
 | Seed an empty database | `pnpm seed` |
 | Replace the content with the seed (keeps users and enquiries) | `pnpm seed:replace` |
+| The same on Staging or Production (asks for that environment's values) | `pnpm seed:remote` |
 | Integration tests | `pnpm test:int` |
 | One test file | `pnpm exec vitest run --config ./vitest.config.mts tests/int/graph-mail.int.spec.ts` |
 | End-to-end tests | `pnpm test:e2e` |
