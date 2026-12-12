@@ -990,3 +990,11 @@ html.ld-lock .to-top,.menu-on .to-top{opacity:0 !important;pointer-events:none !
   .sv-card.sv-held .sv-film{transition:opacity .4s var(--e-fade)}
   .sv-card.sv-held.is-live .sv-still{transition:opacity .4s var(--e-fade) .05s}
 }
+/* Reduced motion (the visitor's system setting). The scroll reveals, line animation, smooth scrolling and autoplay are
+   already switched off in site.js. What is left here is the movement that lived in CSS alone: accordion and tab marks
+   turn at once, the phone menu's links are simply there, and the alert ping does not pulse. Fades stay. */
+@media (prefers-reduced-motion:reduce){
+  :root{--t-in:0s;--t-move:0s}
+  .mnav .mi,.menu-on .mnav .mi{transform:none;transition:opacity var(--t-quick) var(--e-fade)}
+  .cc-alert i{animation:none}
+}

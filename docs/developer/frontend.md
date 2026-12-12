@@ -171,7 +171,7 @@ How it is switched on is in [Deployment](deployment.md#coming-soon-mode).
 - No em dashes in copy.
 - One body size site-wide: 20px on wide screens, 17px on smaller laptops, 16px on mobile, line height 1.5.
 - Copy is client-approved ("Website Copy V1"). The seed carries it word for word. Do not reword it unless asked.
-- Honour `prefers-reduced-motion`: the scripts read it once into `reduce` and skip motion.
+- Honour `prefers-reduced-motion`: the scripts read it once into `reduce` and skip motion. Checked across the four pages at desktop and phone width on 13 December 2026: with the setting on, nothing waits to be revealed (`js-rv` is never set, so no text is split or hidden), scrolling is the browser's own, Solutions shows its photographs, the About videos sit paused on their starting frame with a working Play button, Questions open at once and back to top jumps. The block at the very end of `brand.css` covers what the scripts cannot: it sets `--t-in` and `--t-move` to 0s (the plus sign and tab arrow turn at once), shows the phone menu's links without the slide, and stops the alert ping. Fades are kept on purpose; they are not movement.
 
 ## Admin branding
 
