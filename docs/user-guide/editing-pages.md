@@ -31,6 +31,8 @@ Change the text you want, then save (see below). To close the section again, cli
 
 Most sections can be used once per page, because they are built around animations that expect a single copy. If you add a second one, the admin tells you when you try to save. The two plain sections, **Text** and **Text with video**, can be used as many times as you like.
 
+The **Privacy policy** page (`/privacy`) is a page like any other: open it under Pages to change its text or its "Last updated" line, and press Publish.
+
 The Home page was designed as a whole. You can reorder its sections, but check the result in the preview before publishing.
 
 ## Save Draft and Publish
@@ -99,10 +101,11 @@ The page is then live at its address, for example `/privacy`. To link to it from
 | Section | What it is |
 | --- | --- |
 | Page opening (title, buttons, video) | The large title at the top of a page, up to two buttons under it, and a silent looping video beside it. Without a video, the title stands alone. |
-| Text with video | A heading and text beside one or more silent videos, which play one after the other while the section is on screen. |
+| Text with video | A heading and text beside one or more silent videos, which play one after the other while the section is on screen. **Video starts at (seconds)**, here and in Page opening, is the moment in the video its cover image was taken from, so the video carries on from the image. |
 | People (photo reel) | A heading, a line of text and up to two buttons beside the slideshow of photos. It can be hidden with a tick box. |
 | Questions and answers | The list of questions that open and close. |
-| Text | Plain writing, for pages such as terms or a privacy policy. |
+| Text | A piece of plain writing inside a page. |
+| Policy page | A whole page of long text, such as the privacy policy: the title stays on the left while the text scrolls on the right. Fill in the title, the small line under it ("Last updated: December 2026") and the text. In the text, use **Heading 2** for the heading of each part. Use it as the only section of its page. |
 
 Some parts are part of the design and are not edited in the admin: the photo in the hero, the animated diagram, the photo and video of the Command and control tab, and the logo.
 

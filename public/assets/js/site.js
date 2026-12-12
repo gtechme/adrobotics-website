@@ -29,8 +29,29 @@
     if (v.__src && !v.getAttribute('src')) { v.src = v.__src; }
     if (v.preload !== 'auto') { v.preload = 'auto'; if (v.readyState === 0) { try { v.load(); } catch (e) {} } }
   }
+  /* A Solutions video comes in over its photo (website change, 12 Dec, client request). With "Video starts at" set
+     (#t=seconds on its address) the video is held still on that moment, which is the photo's own frame, while it fades
+     in, and only then starts to move: the hand-over cannot be seen. It is played for an instant first, because phones
+     show no frame of a video that has never played. Every return to the banner starts from that moment again.
+     Without a start time it plays as it fades, as in the design build. */
+  var filmFade = matchMedia('(hover: none), (max-width: 900px)').matches ? 350 : 500;   // the fade in brand.css, plus a little
+  function filmEnter(v, wanted, live) {
+    var m = /#t=([\d.]+)/.exec(v.getAttribute('src') || v.__src || '');
+    clearTimeout(v.__hold);
+    if (!m) { filmPlay(v); if (!v.paused && v.readyState > 2) live(); else v.addEventListener('playing', live, { once: true }); return; }
+    var t = +m[1];
+    var go = function () { live(); v.__hold = setTimeout(function () { if (wanted()) filmPlay(v); }, filmFade); };
+    var hold = function () {
+      if (!wanted()) return;
+      v.pause();
+      if (Math.abs(v.currentTime - t) > 0.001) { v.addEventListener('seeked', go, { once: true }); v.currentTime = t; } else go();
+    };
+    filmPlay(v);
+    if (!v.paused && v.readyState > 2) hold(); else v.addEventListener('playing', hold, { once: true });
+  }
   function filmStop(v) {
     if (!v) return;
+    clearTimeout(v.__hold);
     v.pause();
     if (!LITE) return;
     clearTimeout(v.__free);
@@ -194,8 +215,20 @@
       });
       cp.classList.toggle('cp-inline', cpNarrow.matches);
     };
+    // phones: close every item (nothing selected); its films and the map animation stop with it
+    var cpClose = function (i) {
+      prodOn = -1;
+      its.forEach(function (it) { it.classList.remove('on'); });
+      pbtn.forEach(function (b, j) { b.setAttribute('aria-selected', 'false'); b.tabIndex = j === i ? 0 : -1; });
+      showAnoms(false); ccStop();
+      if (window.__robotsOff) window.__robotsOff();
+      if (window.__ccxStop) window.__ccxStop();
+      history.replaceState(null, '', location.pathname + location.search);
+    };
+    // going back to a wide screen with everything closed: open the first item again, so the shared box is never empty
+    var cpPlaceAll = function () { cpPlace(); if (!cpNarrow.matches && prodOn < 0) setProd(0); };
     cpPlace();
-    if (cpNarrow.addEventListener) cpNarrow.addEventListener('change', cpPlace); else if (cpNarrow.addListener) cpNarrow.addListener(cpPlace);
+    if (cpNarrow.addEventListener) cpNarrow.addEventListener('change', cpPlaceAll); else if (cpNarrow.addListener) cpNarrow.addListener(cpPlaceAll);
     if (LITE && 'IntersectionObserver' in window) {   // phones: download the Products films while the visitor is still a screen away
       new IntersectionObserver(function (es) {
         if (!es[0].isIntersecting) return;
@@ -205,6 +238,8 @@
     pbtn.forEach(function (b, i) {
       if (i === P_CC) b.addEventListener('pointerdown', function () { if (window.__ccxWarm) window.__ccxWarm(); }, { passive: true });
       b.addEventListener('click', function () {
+        // phones (10 Dec, client request): tapping the open item closes it, so every item opens and closes
+        if (cpNarrow.matches && prodOn === i) { cpClose(i); return; }
         setProd(i); history.replaceState(null, '', '#' + PROD_KEYS[i]);
         // phones: closing the item above can pull the tapped heading up under the header; bring it back into view
         // (checked again once the description of the item above has finished closing, ~0.6 s)
@@ -344,9 +379,10 @@
     d.open = true;
     var to = open ? d.offsetHeight : d.querySelector('summary').offsetHeight + (d.offsetHeight - d.clientHeight);
     d.style.overflow = 'hidden';
-    d._a = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)' });
+    // same time and curve as the Products tabs on the home page (brand.css, .cp2 .cp-d), so the two accordions move alike
+    d._a = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 700, easing: 'cubic-bezier(.7,0,.2,1)' });   // --t-move, --e-move in brand.css
     d._a.onfinish = function () { d._a = null; d.open = open; d.style.overflow = ''; };
-    var ans = d.querySelector('.faq-a'); if (ans) ans.animate({ opacity: open ? [0, 1] : [1, 0] }, { duration: open ? 480 : 200, easing: 'ease' });
+    var ans = d.querySelector('.faq-a'); if (ans) ans.animate({ opacity: open ? [0, 1] : [1, 0] }, { duration: 700, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
   }
   faqs.forEach(function (d) {
     d.removeAttribute('name');                      // handled here instead, so the item being closed animates too
@@ -516,10 +552,8 @@
       if (i < 0 || reduce || LITE) return;           // phones: films are started ahead of time in svFrame, no still-image hold
       var v = svFilms[i]; if (!v) return;
       svTimer = setTimeout(function () {             // hold the still for a beat, then let the footage in
-        filmPlay(v);
-        var live = function () { if (svOn === i) svCards[i].classList.add('is-live'); };
-        if (!v.paused && v.readyState > 2) live(); else v.addEventListener('playing', live, { once: true });
-      }, 900);
+        filmEnter(v, function () { return svOn === i; }, function () { if (svOn === i) svCards[i].classList.add('is-live'); });
+      }, svCards[i].classList.contains('sv-held') ? 250 : 900);   // a video that starts on the photo's frame needs no long look at the photo first
     };
     var svFrame = function () {
       svTick = false;
@@ -538,7 +572,7 @@
         if (top < innerHeight * 3 && !covered) filmWarm(svFilms[i]);   // download it a screen earlier still
         if (c.__want === want) return; c.__want = want;
         var v = svFilms[i]; if (!v) return;
-        if (want) { filmPlay(v); var live = function () { if (c.__want) c.classList.add('is-live'); }; if (!v.paused && v.readyState > 2) live(); else v.addEventListener('playing', live, { once: true }); }
+        if (want) filmEnter(v, function () { return c.__want; }, function () { if (c.__want) c.classList.add('is-live'); });
         else { filmStop(v); c.classList.remove('is-live'); }
       });
       svCards.forEach(function (c, i) {             // how far the next banner has covered this one (drives the dimming); written only when it changes
@@ -556,7 +590,7 @@
           es.forEach(function (e) {
             var c = e.target, v = c.querySelector('.sv-film'); if (!v) return;
             c.__want = e.isIntersecting;
-            if (e.isIntersecting) { filmPlay(v); var live = function () { if (c.__want) c.classList.add('is-live'); }; if (!v.paused && v.readyState > 2) live(); else v.addEventListener('playing', live, { once: true }); }
+            if (e.isIntersecting) filmEnter(v, function () { return c.__want; }, function () { if (c.__want) c.classList.add('is-live'); });
             else { filmStop(v); c.classList.remove('is-live'); }
           });
         }, { rootMargin: '0px 0px 25% 0px' });
@@ -660,8 +694,16 @@
       });
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
     rvMap.forEach(function (els, t) { rvIO.observe(t); });
-    // safety net: if nothing has revealed shortly after load (observer not running), show everything
-    setTimeout(function () { if (!document.querySelector('[data-rv].is-in')) { rvIO.disconnect(); root.classList.remove('js-rv'); } }, 1500);
+    // safety net: if nothing has revealed shortly after load (observer not running), show everything.
+    // Website: only when something that should have revealed is actually on screen. The build switched every reveal off
+    // whenever nothing had revealed after 1.5s, which is always the case on a page that opens on the hero (nothing with
+    // [data-rv] is in view yet), so the home page never played them while About Us did.
+    setTimeout(function () {
+      if (document.querySelector('[data-rv].is-in')) return;
+      var vh = window.innerHeight, stuck = false;
+      rvMap.forEach(function (els, t) { var r = t.getBoundingClientRect(); if (r.height && r.top < vh * 0.7 && r.bottom > vh * 0.2) stuck = true; });
+      if (stuck) { rvIO.disconnect(); root.classList.remove('js-rv'); }
+    }, 1500);
   }
 
   /* ---------- About: the intro film plays while on screen (not with reduced motion) and can be paused ---------- */
@@ -683,7 +725,7 @@
     var ccxV = ccxMain.querySelector('.ccx-film');
     var ccxPlay = function () { filmPlay(ccxV); var on = function () { ccxMain.classList.add('is-playing'); }; if (!ccxV.paused && ccxV.readyState > 2) on(); else ccxV.addEventListener('playing', on, { once: true }); };
     var ccxStop = function () { filmStop(ccxV); ccxMain.classList.remove('is-playing'); };
-    window.__ccxPlay = ccxPlay; window.__ccxWarm = function () { filmWarm(ccxV); };
+    window.__ccxPlay = ccxPlay; window.__ccxStop = ccxStop; window.__ccxWarm = function () { filmWarm(ccxV); };
     ccxV.muted = true; ccxV.defaultMuted = true; ccxV.setAttribute('muted', ''); ccxV.setAttribute('playsinline', '');
     if (matchMedia('(hover: hover)').matches) {
       ccxMain.addEventListener('pointerenter', ccxPlay); ccxMain.addEventListener('pointerleave', ccxStop);
@@ -779,7 +821,7 @@
 /* ---------- videos beside text (About): a .ab-video box holds a <video> and its pause button ----------
    Website addition: in the design build this was an inline script in about.html tied to two ids. Here it works on
    every .ab-video box, so the sections can be used on any page.
-   - The page's opening video has "autoplay": it plays muted on a loop from the start; the button pauses it.
+   - The page's opening video (data-autoplay) plays muted on a loop as soon as the page is open; the button pauses it.
    - A video beside text plays only while it is on screen, until the visitor uses the button. With several videos
      (data-films, separated by "|") they play one after the other and start again; a single video loops. */
 (function () {
@@ -788,16 +830,313 @@
     var v = box.querySelector('video'), b = box.querySelector('.ab-pause'); if (!v || !b) return;
     var play = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
     var show = function (on) { b.classList.toggle('is-paused', !on); b.setAttribute('aria-pressed', String(!on)); b.setAttribute('aria-label', on ? 'Pause the video' : 'Play the video'); };
-    if (v.hasAttribute('autoplay')) {
+    if (v.hasAttribute('data-autoplay')) {
+      // The markup's "autoplay" starts it the moment the browser reads the page, before any script: no wait.
+      // Behind the loader it is stopped, and started again from its first frame when the loader lifts.
+      var used = false, html = document.documentElement;
       if (reduce) { v.removeAttribute('autoplay'); v.pause(); show(false); }
-      b.addEventListener('click', function () { var on = v.paused; if (on) play(); else v.pause(); show(on); });
+      else if (html.classList.contains('ld-lock')) {
+        v.removeAttribute('autoplay'); v.pause();
+        var mo = new MutationObserver(function () {
+          if (html.classList.contains('ld-lock')) return;
+          mo.disconnect(); if (used) return;
+          var m = /#t=([\d.]+)/.exec(v.getAttribute('src') || ''); try { v.currentTime = m ? +m[1] : 0; } catch (e) {}
+          play();
+        });
+        mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+      }
+      b.addEventListener('click', function () { used = true; var on = v.paused; if (on) play(); else v.pause(); show(on); });
       return;
     }
     var user = false, list = (v.getAttribute('data-films') || v.getAttribute('src') || '').split('|').filter(Boolean), at = 0;
     var set = function (on) { if (on) play(); else v.pause(); show(on); };
-    b.addEventListener('click', function () { user = true; set(v.paused); });
+    b.addEventListener('click', function () { user = true; clearTimeout(wait); set(v.paused); });
     if (list.length > 1) v.addEventListener('ended', function () { at = (at + 1) % list.length; v.src = list[at]; play(); });
     else v.loop = true;
-    if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { if (user) return; set(es[0].isIntersecting); }, { threshold: .35 }).observe(v);
+    // the first time it comes on screen the cover image is held for a beat (0.3s), then it plays;
+    // after that it simply stops and carries on as it leaves and returns
+    var first = true, wait = 0;
+    if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      if (user) return;
+      var on = es[0].isIntersecting; clearTimeout(wait);
+      if (on && first) wait = setTimeout(function () { first = false; if (!user) set(true); }, 300);
+      else set(on);
+    }, { threshold: .15 }).observe(v);
   });
+})();
+
+/* ---------- contact form: the page keeps scrolling when the pointer is over the Message box ----------
+   Website addition. The box carries data-lenis-prevent so the wheel scrolls its own text, but that also froze the
+   page whenever the pointer rested on the box, even an empty one. The attribute is now kept only while the box can
+   actually scroll in the direction of the wheel; otherwise the wheel goes to the page as everywhere else. */
+(function () {
+  var msg = document.getElementById('ctMsg'); if (!msg) return;
+  var sync = function (e) {
+    var can = msg.scrollHeight > msg.clientHeight + 1;
+    if (can && e && e.deltaY) can = e.deltaY < 0 ? msg.scrollTop > 0 : msg.scrollTop + msg.clientHeight < msg.scrollHeight - 1;
+    if (can) msg.setAttribute('data-lenis-prevent', ''); else msg.removeAttribute('data-lenis-prevent');
+  };
+  msg.addEventListener('wheel', sync, { passive: true });
+  sync();
+})();
+
+/* ---------- solutions: a banner's text comes in once, as the banner arrives, and stays ----------
+   Website addition (11 Dec, client request). In the design build the text is tied to "this is the active banner"
+   (.is-on), which only becomes true when the banner is half way up the screen: until then its dark panel slides in
+   empty, the text then pops in while the banner is still moving, and it fades out again as soon as the next banner
+   becomes the active one. Here the text is tied to the banner being on screen instead (.sv-in): it comes in when the
+   banner's top edge passes three quarters of the way down the screen, and only resets once the banner has left the
+   screen again at the bottom. The timing is in brand.css. */
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('.sv-card')); if (!cards.length) return;
+  var tick = false;
+  var frame = function () {
+    tick = false;
+    var vh = innerHeight;
+    cards.forEach(function (c) {
+      var on = c.getBoundingClientRect().top < vh;
+      if (on !== c.__in) { c.__in = on; c.classList.toggle('sv-in', on); }
+      // each group of text comes in when it is itself on screen (its top edge 10% above the bottom of the screen):
+      // the name and tagline as the banner arrives, the description and button later, when the banner has risen far
+      // enough to show them. Timed from the banner alone, the lower group played below the screen, unseen.
+      (c.__groups || []).forEach(function (g) {
+        var show = on && g.length > 0 && (g.shown || g[0].getBoundingClientRect().top < vh * 0.9);
+        if (show !== !!g.shown) { g.shown = show; g.forEach(function (el) { el.classList.toggle('in', show); }); }
+      });
+    });
+  };
+  var queue = function () { if (!tick) { tick = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  /* The text uses the hero's entrance: the name, the tagline and the description are split into the lines the
+     browser laid them out in (.pl > .pli, as in the hero's paragraph) and each line rises from behind its own edge;
+     the button fades up after the last line. --i is the place of each line in the banner's sequence (brand.css turns
+     it into a delay). Desktop only, not with reduced motion; the lines are measured again when the window or the
+     fonts change. */
+  var mq = matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)');
+  var build = function () {
+    cards.forEach(function (c) {
+      var body = c.querySelector('.sv-body'); if (!body) return;
+      var i = 0, upper = [], lower = [], was = c.__groups || [];
+      upper.shown = was[0] && was[0].shown; lower.shown = was[1] && was[1].shown;
+      c.__groups = [upper];
+      [].forEach.call(body.children, function (el) {
+        if (/(^|\s)sv-desc(\s|$)/.test(el.className)) i = 0;            // the lower group (description, button) has its own sequence
+        var isText = /(^|\s)sv-(name|line)(\s|$)/.test(el.className);
+        if (isText) { if (el.__text == null) el.__text = el.textContent; el.textContent = el.__text; el.classList.remove('is-lines'); }
+        if (getComputedStyle(el).display === 'none') return;
+        // the description and the button under it do not animate (client decision, 11 Dec): they are simply there
+        // when the banner slides in. Only the name and tagline play the entrance.
+        if (lower.length || /(^|\s)sv-desc(\s|$)/.test(el.className)) { lower.push(el); el.classList.add('still'); return; }
+        upper.push(el);
+        if (!isText || !mq.matches) { el.style.setProperty('--i', i++); return; }
+        var words = el.__text.split(/\s+/).filter(Boolean), lines = [], top = null;
+        el.textContent = '';
+        words.forEach(function (w, k) { var s = document.createElement('span'); s.textContent = w; el.appendChild(s); if (k < words.length - 1) el.appendChild(document.createTextNode(' ')); });
+        [].forEach.call(el.children, function (s) { var y = s.offsetTop; if (top === null || Math.abs(y - top) > 2) { lines.push([]); top = y; } lines[lines.length - 1].push(s.textContent); });
+        el.textContent = '';
+        lines.forEach(function (ws, k) {
+          var l = document.createElement('span'), li = document.createElement('span');
+          l.className = 'pl'; li.className = 'pli'; li.textContent = ws.join(' '); li.style.setProperty('--i', i++);
+          l.appendChild(li); el.appendChild(l); if (k < lines.length - 1) el.appendChild(document.createTextNode(' '));
+        });
+        el.classList.add('is-lines');
+      });
+    });
+  };
+  var again = 0;
+  addEventListener('resize', function () { clearTimeout(again); again = setTimeout(build, 150); });
+  if (mq.addEventListener) mq.addEventListener('change', build);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+  build();
+  frame();
+})();
+
+/* ---------- menu: one dot that slides ----------
+   Website addition (11 Dec, client request). In the design build every menu link has its own dot, which pops in and
+   out. Here a single dot (.nav-dot) sits under the link being pointed at or focused, otherwise under the current
+   one (the section in view, the page, or the link just picked), and slides between them. When there is nothing to
+   mark it fades out, and it fades back in at its new place without sliding in from the old one. */
+(function () {
+  var links = document.querySelector('.nav-links'); if (!links) return;
+  var items = [].slice.call(links.querySelectorAll('.nav-item > a')); if (!items.length) return;
+  var dot = document.createElement('span'); dot.className = 'nav-dot'; dot.setAttribute('aria-hidden', 'true');
+  links.appendChild(dot); links.classList.add('has-dot');
+  var hover = null, shown = false;
+  var place = function () {
+    var a = hover || links.querySelector('.nav-item > a.is-picked') || links.querySelector('.nav-item > a[aria-current="true"]');
+    if (!a) { shown = false; dot.style.opacity = '0'; return; }
+    var lr = links.getBoundingClientRect(), ar = a.getBoundingClientRect();
+    var x = ar.left + ar.width / 2 - lr.left - links.clientLeft, y = ar.bottom - lr.top - links.clientTop - 7;
+    if (!shown) { dot.style.transition = 'opacity .25s'; dot.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; void dot.offsetWidth; dot.style.transition = ''; }
+    else dot.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    shown = true; dot.style.opacity = '1';
+  };
+  items.forEach(function (a) {
+    a.addEventListener('mouseenter', function () { hover = a; place(); });
+    a.addEventListener('focus', function () { hover = a; place(); });
+    a.addEventListener('blur', function () { if (hover === a) { hover = null; place(); } });
+  });
+  links.addEventListener('mouseleave', function () { hover = null; place(); });
+  if ('MutationObserver' in window) new MutationObserver(place).observe(links, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'class'] });
+  addEventListener('resize', place);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  place();
+})();
+
+/* ---------- hero: the paragraph comes in line by line, on the headline's clock ----------
+   Website addition (11 Dec, client request). In the design build the paragraph and the button fade in together as
+   one block, half a second after the headline's words rise. Here the hero reads top to bottom as one sequence:
+   headline words, then each line of the paragraph rising from behind its own edge like the headline does, then the
+   button (delays in brand.css). The lines are measured from the paragraph as the browser laid it out, and their
+   delays are counted from where the headline's own animation is right now, so they stay in step whether this script
+   runs early, late or while the loader holds the hero. Once the last line is in, the paragraph is put back as plain
+   text, so it re-wraps normally on resize. */
+(function () {
+  var root = document.documentElement, hero = document.querySelector('.hero2'), para = document.getElementById('para');
+  if (!hero || !para || !root.classList.contains('h-js')) return;
+  var plain = function () { para.classList.add('is-in'); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('in-preview') || !para.getAnimations) { plain(); return; }
+  var text = para.textContent, START = 300, STEP = 80, over = false;
+  var finish = function () { if (over) return; over = true; para.textContent = text; plain(); };
+  var split = function () {
+    if (over) return;
+    var lead = hero.querySelector('.wi'), anim = lead && lead.getAnimations()[0];
+    if (!anim) { finish(); return; }                       // the headline has already finished: nothing to keep step with
+    var at = Number(anim.currentTime) || 0, words = text.split(/\s+/).filter(Boolean), lines = [], top = null;
+    para.textContent = '';
+    words.forEach(function (w, i) { var s = document.createElement('span'); s.textContent = w; para.appendChild(s); if (i < words.length - 1) para.appendChild(document.createTextNode(' ')); });
+    [].forEach.call(para.children, function (s) { var t = s.offsetTop; if (top === null || Math.abs(t - top) > 2) { lines.push([]); top = t; } lines[lines.length - 1].push(s.textContent); });
+    para.textContent = '';
+    lines.forEach(function (ws, i) {
+      var l = document.createElement('span'), li = document.createElement('span');
+      l.className = 'pl'; li.className = 'pli'; li.textContent = ws.join(' '); li.style.animationDelay = (START + i * STEP - at) + 'ms';
+      l.appendChild(li); para.appendChild(l); if (i < lines.length - 1) para.appendChild(document.createTextNode(' '));
+    });
+    para.parentNode.style.setProperty('--pl', lines.length);   // the button follows the last line
+    plain();
+  };
+  para.addEventListener('animationend', function (e) { var last = para.lastElementChild; if (last && e.target === last.firstChild) finish(); });
+  split();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(split);   // the wrap can change once the fonts are in
+})();
+
+/* "Back to top" (website change, 11 Dec, client request): the round button is fixed to the bottom right corner and
+   only shows once the visitor is a screen down the page. At the footer the copyright line pushes it up as it scrolls
+   in (--lift, in px), so the button always sits 14px above that line instead of over it. brand.css has the look. */
+(function () {
+  var b = document.getElementById('toTop');
+  if (!b) return;
+  var on = null, busy = false, lift = 0, copy = document.querySelector('.ft3-meta');
+  var check = function () {
+    busy = false;
+    var y = window.scrollY || 0;
+    var now = y > window.innerHeight * 0.9;
+    if (now !== on) { on = now; b.classList.toggle('on', now); }
+    // where the button's bottom edge rests (its own CSS bottom), against the top of the copyright line
+    var rest = window.innerHeight - (parseFloat(getComputedStyle(b).bottom) || 24);
+    var up = copy ? Math.max(0, Math.round(rest - (copy.getBoundingClientRect().top - 14))) : 0;
+    if (up !== lift) { lift = up; b.style.setProperty('--lift', up); }
+  };
+  var ask = function () { if (!busy) { busy = true; requestAnimationFrame(check); } };
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  check();
+})();
+
+/* Body text comes in line by line, like the hero's paragraph (website change, 11 Dec, client request).
+   Each paragraph is cut into the lines it wraps to (.pl > .pli, numbered --i) and brand.css raises them from behind
+   their own edge on .is-in. Once they are in, the paragraph's own markup is put back, so it wraps normally again.
+   Two kinds:
+   - short text that fades up with a section in the build ([data-rv="rise"]: the Solutions intro, the line under a
+     page title, the paragraphs beside a video or the photo reel) moves as one block, when the reveal observer adds .is-in;
+   - an article's text (paragraphs, the quote, the list under "About the companies" with its small headings) and the contact section's intro
+     go paragraph by paragraph, each when it comes into view itself (.lxc on the container, .is-in added here), so a
+     page of text never queues up.
+   The questions of the Questions list come in the same way, one after the other; their answers and a policy page
+   are left alone. */
+(function () {
+  var root = document.documentElement;
+  if (!root.classList.contains('js-rv') || root.classList.contains('in-preview') || !document.createRange) return;
+  var blocks = [].filter.call(document.querySelectorAll('p[data-rv="rise"], .ab-txt-body[data-rv="rise"]'), function (b) { return !b.closest('.pr-text, .lg-body, .faq-list'); });
+  var items = blocks.map(function (b) {
+    var ps = b.tagName === 'P' ? [b] : [].slice.call(b.querySelectorAll('p'));
+    return { el: b, ps: ps, html: ps.map(function (p) { return p.innerHTML; }), done: false };
+  });
+  // an article's text and the contact intro: every paragraph and quote is its own item, watched by its own observer
+  var own = [];
+  [].forEach.call(document.querySelectorAll('.pr-text, .pr-list, .ct-intro, .faq-list, .cp2 .cp-list'), function (c) {
+    c.classList.add('lxc');
+    // in the Questions list it is the questions that come in, one after the other (80ms apart when several are in view)
+    // and so do the names of the Products tabs on the home page, so the two accordions arrive alike
+    var faq = (c.classList.contains('faq-list') && !c.classList.contains('pr-list')) || c.classList.contains('cp-list');
+    [].forEach.call(c.querySelectorAll(c.classList.contains('cp-list') ? '.cp-tx' : faq ? 'summary > span' : 'h3, p, blockquote, figcaption'), function (p, i) {
+      if (faq) p.style.setProperty('--d', (i * 80) + 'ms');
+      var it = { el: p, ps: [p], html: [p.innerHTML], done: false }; items.push(it); own.push(it);
+    });
+  });
+  if (!items.length) return;
+  var restore = function (it) { it.ps.forEach(function (p, i) { p.innerHTML = it.html[i]; }); };
+  // the lines a paragraph wraps to, read from where each word sits (line breaks in the markup count too)
+  var linesOf = function (p) {
+    var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null), range = document.createRange(), lines = [], top = null, n;
+    while ((n = walker.nextNode())) {
+      var re = /\S+/g, m;
+      while ((m = re.exec(n.nodeValue))) {
+        range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
+        var r = range.getClientRects()[0]; if (!r) continue;
+        if (top === null || Math.abs(r.top - top) > 4) { lines.push([]); top = r.top; }
+        lines[lines.length - 1].push(m[0]);
+      }
+    }
+    return lines.map(function (ws) { return ws.join(' '); });
+  };
+  var split = function (it) {
+    if (it.done) return;
+    // already in, or the reveals were switched off by their safety net: plain text
+    if (it.el.classList.contains('is-in') || !root.classList.contains('js-rv')) { finish(it); return; }
+    restore(it);
+    var all = it.ps.map(linesOf), i = 0, total = all.reduce(function (s, l) { return s + l.length; }, 0);
+    if (!total) return;
+    it.ps.forEach(function (p, k) {
+      p.textContent = '';
+      all[k].forEach(function (t) {
+        var l = document.createElement('span'), li = document.createElement('span');
+        l.className = 'pl'; li.className = 'pli'; li.textContent = t; li.style.setProperty('--i', i++);
+        l.appendChild(li); p.appendChild(l);
+      });
+    });
+    it.el.style.setProperty('--st', total > 6 ? '50ms' : '80ms');   // a longer text runs a little quicker, line to line
+    // a button row right under the text follows its last line, as the hero's button does (brand.css shows it with the text)
+    var cta = it.el.nextElementSibling;
+    if (cta && cta.matches('.ab-ctas[data-rv]')) cta.style.setProperty('--d', ((parseFloat(it.el.style.getPropertyValue('--d')) || 0) + total * (total > 6 ? 50 : 80) + 80) + 'ms');   // one step after the last line starts
+    it.el.classList.add('lx');
+  };
+  var finish = function (it) { if (it.done) return; it.done = true; restore(it); it.el.classList.remove('lx'); };
+  items.forEach(function (it) {
+    split(it);
+    it.el.addEventListener('transitionend', function (e) {
+      var last = it.el.querySelectorAll('.pli'); last = last[last.length - 1];
+      if (last && e.target === last && it.el.classList.contains('is-in')) finish(it);
+    });
+  });
+  // Every split text is started here, when its first line is a little way into the screen. The site's reveal observer
+  // waits for 12% of the element, which for a tall block ("What we do") meant a screen with a title and a hole under it.
+  {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in'); io.unobserve(e.target);
+        // the plain text goes back when the last line has landed; this is the fallback if that event never comes
+        var it = items.filter(function (o) { return o.el === e.target; })[0];
+        if (it) setTimeout(function () { finish(it); }, 3000);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
+    items.forEach(function (it) { io.observe(it.el); });
+  }
+  var again = function () { items.forEach(split); }, timer;
+  window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(again, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+  // just after the reveals' safety net (1.5s): if it tripped, the text goes back to plain
+  setTimeout(function () { if (!root.classList.contains('js-rv')) again(); }, 1700);
 })();

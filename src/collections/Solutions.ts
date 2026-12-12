@@ -36,7 +36,7 @@ export const Solutions: CollectionConfig = {
                 { name: 'film', type: 'upload', relationTo: 'media', label: 'Video', admin: { width: '50%', description: 'Optional. A short silent loop. On phones it plays under the text.' } },
               ],
             },
-            { type: 'row', fields: [focus('stillPosition', 'Photo focus')] },
+            { type: 'row', fields: [focus('stillPosition', 'Photo focus'), { name: 'filmStart', type: 'number', min: 0, label: 'Video starts at (seconds)', admin: { step: 0.1, width: '50%', description: 'Optional. Where the video starts the first time it plays, for example 8.5. Use the moment the photo was taken from, so the video carries on from it. Leave empty to start at the beginning. When the video repeats, it plays from the beginning.' } }] },
           ],
         },
       ],

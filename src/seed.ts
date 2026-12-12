@@ -1,5 +1,5 @@
 /**
- * Loads the site's content (the approved design build "demo-dark-v9.1" and the client's copy of 10/12/2026) into Payload.
+ * Loads the site's content (the approved design build "demo-dark-v9.2" and the client's copy of 11/12/2026) into Payload.
  *
  *   pnpm seed             on an empty database. It stops if content is already there, so it never overwrites
  *                         edits made in the admin.
@@ -30,10 +30,16 @@ const amberLine: Mark = { shape: 'u1', colour: 'amber', width: 0.98, flatten: 0.
 /* Lexical rich text, as stored by Payload's editor */
 const node = { version: 1, direction: 'ltr', format: '', indent: 0 }
 const text = (t: string, bold = false) => ({ type: 'text', text: t, detail: 0, format: bold ? 1 : 0, mode: 'normal', style: '', version: 1 })
-const link = (t: string, url: string) => ({
+const link = (t: string, url: string, newTab = false) => ({
   type: 'link', version: 3, direction: 'ltr', format: '', indent: 0,
-  fields: { linkType: 'custom', newTab: false, url },
+  fields: { linkType: 'custom', newTab, url },
   children: [text(t)],
+})
+const h2 = (t: string) => ({ ...node, type: 'heading', tag: 'h2', children: [text(t)] })
+/** A plain bulleted list. */
+const list = (items: string[]) => ({
+  ...node, type: 'list', listType: 'bullet', tag: 'ul', start: 1,
+  children: items.map((t, i) => ({ ...node, type: 'listitem', value: i + 1, children: [text(t)] })),
 })
 const para = (...children: unknown[]) => ({ ...node, type: 'paragraph', textFormat: 0, textStyle: '', children })
 /** A bulleted list. Each item is a bold label followed by its text. */
@@ -75,25 +81,25 @@ async function seed() {
       name: 'Security', slug: 'security',
       tagline: 'Patrols taken on, your teams in command',
       description: 'Our robots patrol large spaces, navigating obstacles, and alerting security teams when something needs attention. The team reviews the alert and decides what happens next.',
-      still: ['sol-security-banner.jpg', 'The control room screen confirming an authorised vehicle spotted by the Robodog'], stillPosition: '45% 50%', film: 'sol-security.mp4',
+      still: ['sol-security-banner.jpg', 'The control room screen confirming an authorised vehicle spotted by our robodog'], stillPosition: '45% 50%', film: 'sol-security.mp4', filmStart: 13.36,
     },
     {
-      name: 'Facility Management', slug: 'facility-management',
+      name: 'Facility management', slug: 'facility-management',
       tagline: 'Issues spotted early, your teams ready to act',
       description: 'Our robots take on the repetitive checks, inspecting plant rooms to spot leaks, obstructions, and equipment issues early. Facility teams get the information to act sooner, and more time for the work that needs a person.',
-      still: ['sol-facility-banner.jpg', 'The Robodog inspecting rooftop ducts and pipework'], stillPosition: '44% 60%', film: 'sol-facility.mp4',
+      still: ['sol-facility-frame.jpg', 'Our robodog inspecting rooftop ducts and pipework'], stillPosition: '44% 60%', film: 'sol-facility.mp4', filmStart: 1.36,
     },
     {
-      name: 'Critical Infrastructure', slug: 'critical-infrastructure',
+      name: 'Critical infrastructure', slug: 'critical-infrastructure',
       tagline: 'Hazardous sites in view, your people out of harm’s way',
       description: 'Our robots inspect industrial sites and other hazardous places that are difficult or dangerous for people to enter. They share what they find with the teams overseeing operations, who decide what happens next.',
-      still: ['sol-infrastructure-banner.jpg', 'A site officer following the Robodog’s live feed on a tablet'], stillPosition: '50% 50%', film: 'sol-infrastructure.mp4',
+      still: ['sol-infrastructure-banner.jpg', 'A site officer following our robodog’s live feed on a tablet'], stillPosition: '50% 50%', film: 'sol-infrastructure.mp4', filmStart: 8.56,
     },
     {
       name: 'Logistics', slug: 'logistics',
       tagline: 'From the lobby to the doorstep',
-      description: 'The Delivery Bot carries deliveries autonomously from a building’s lobby to the resident’s door, making the last stretch simpler for residents and smarter for property management companies. In warehouses and manufacturing, our robots add consistency to repetitive workflows.',
-      still: ['sol-logistics-banner.jpg', 'A resident collecting an order the Delivery Bot brought to the door'], stillPosition: '46% 50%', film: 'sol-logistics.mp4',
+      description: 'Our delivery bot carries deliveries autonomously from a building’s lobby to the resident’s door, making the last stretch simpler for residents and smarter for property management companies. In warehouses and manufacturing, our robots add consistency to repetitive workflows.',
+      still: ['sol-logistics-frame.jpg', 'A resident collecting an order our delivery bot brought to the door'], stillPosition: '46% 50%', film: 'sol-logistics.mp4', filmStart: 10,
     },
   ]
   const solutionIds: number[] = []
@@ -106,16 +112,17 @@ async function seed() {
   }
 
   payload.logger.info('Robots…')
-  const robots: { name: string; tag?: string; description: string; image: string; imagePosition: string; film?: string }[] = [
-    { name: 'Humanoid', tag: 'coming soon', description: 'The Humanoid is designed to work in spaces built for people, taking on repetitive and physically demanding tasks. Coming soon.', image: 'hero-humanoid.jpg', imagePosition: '46% 40%' },
-    { name: 'Robodog', description: 'The Robodog patrols and inspects environments from warehouses and industrial sites, to places that are difficult or dangerous for people to enter. It shares what it finds with the teams overseeing operations.', image: 'robodog-nomad.jpg', imagePosition: '50% 50%', film: 'robot-robodog.mp4' },
-    { name: 'Delivery Bot', description: 'The Delivery Bot is a wheeled robot that carries deliveries autonomously from a building’s lobby to the resident’s doorstep.', image: 'nm-8378.jpg', imagePosition: '55% 55%', film: 'robot-dbot.mp4' },
+  // the card titles keep a capital; everywhere else the robots' names are lower case (client decision, design v9.2)
+  const robots: { name: string; tag?: string; description: string; image: string; alt: string; imagePosition: string; film?: string }[] = [
+    { name: 'Humanoid', tag: 'coming soon', description: 'Our humanoid is designed to work in spaces built for people, taking on repetitive and physically demanding tasks. Coming soon.', image: 'hero-humanoid.jpg', alt: 'Our humanoid', imagePosition: '46% 40%' },
+    { name: 'Robodog', description: 'Our robodog patrols and inspects environments from warehouses and industrial sites, to places that are difficult or dangerous for people to enter. It shares what it finds with the teams overseeing operations.', image: 'robodog-nomad.jpg', alt: 'Our robodog', imagePosition: '50% 50%', film: 'robot-robodog.mp4' },
+    { name: 'Delivery bot', description: 'Our delivery bot is a wheeled robot that carries deliveries autonomously from a building’s lobby to the resident’s doorstep.', image: 'nm-8378.jpg', alt: 'Our delivery bot', imagePosition: '55% 55%', film: 'robot-dbot.mp4' },
   ]
   const robotIds: number[] = []
-  for (const r of robots) {
+  for (const { alt, ...r } of robots) {
     const doc = await payload.create({
       collection: 'robots',
-      data: { ...r, image: await media(r.image), film: r.film ? await media(r.film) : undefined },
+      data: { ...r, image: await media(r.image, alt), film: r.film ? await media(r.film) : undefined },
     })
     robotIds.push(doc.id as number)
   }
@@ -126,37 +133,49 @@ async function seed() {
     data: {
       title: 'AD Robotics launches at a $1 billion valuation',
       slug: 'ad-robotics-launches',
-      summary: 'The launch comes at a time of accelerating global investment and innovation in humanoid robotics...',
-      image: await media('hero-humanoid.jpg'),
+      summary: 'The launch comes at a time of accelerating global investment and innovation in robotics...',
+      image: await media('hero-humanoid.jpg', 'Silhouette of our humanoid against a blue light'),
       imagePosition: '50% 35%',
       featured: true,
       publishedAt: new Date(Date.UTC(2026, 11, 10)).toISOString(),
+      // The article page (/news/ad-robotics-launches), from the client's press release. Left out until confirmed, as in the
+      // design build: the exact day, the General Catalyst quote, About General Catalyst / Human Capital, the media contact.
+      headline: hl('AD Robotics launches at a', '$1 billion valuation', { shape: 'u3', colour: 'amber', width: 1.04, flatten: 0.3, y: 0.94, bold: 1.1 }),
+      lede: 'Raised from General Catalyst, Human Capital and BlueFive Capital.',
+      dateline: 'Press release · Abu Dhabi · December 2026',
+      sections: [
+        {
+          blockType: 'articleText',
+          headline: hl('The', 'announcement', { shape: 'u3', colour: 'sky', width: 1.06, flatten: 0.32, y: 0.92, bold: 1.1 }),
+          content: rich(
+            para(text('AD Robotics, a UAE-based start-up dedicated to the development and commercialisation of intelligent robots, has emerged from stealth mode and raised $120 million in a new funding round at a valuation of $1 billion. The round brings in international venture capital firms General Catalyst and Human Capital, alongside BlueFive Capital, which bootstrapped and seed-funded the company.')),
+            para(text('AD Robotics was incubated by VentureOne, the venture-building arm of Abu Dhabi’s Advanced Technology Research Council (ATRC), with its technical team hosted within the Technology Innovation Institute (TII).')),
+            para(text('While in stealth, the company has attracted more than 100 team members bringing robotics and physical AI expertise into Abu Dhabi. AD Robotics started pilots in the UAE with select clients including Transguard Group, Aldar, Abu Dhabi Department of Municipalities and Transport (DMT), EDGE Group, Noon and TAQA, with further deployments being prepared with other partners.')),
+            para(text('AD Robotics focuses on deploying its proprietary robots and AI models to perform specific jobs, starting with security, inspection and logistics. Its ambition is to build practical robotic solutions that work alongside people, improve productivity and address real-world challenges across industries.')),
+            para(text('The launch comes at a time of accelerating global investment and innovation in robotics as advances in AI enable machines to move beyond computers and screens and interact with the physical world. AD Robotics aims to position the UAE at the forefront of this emerging industry, developing homegrown capabilities with the potential to serve markets well beyond the region.')),
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          ) as any,
+          quote: 'Our ambition is to build robots that work safely alongside people and fit naturally into everyday life. We deploy robots that do real jobs, starting in security, inspection and logistics. The UAE has committed to leading in advanced technology and artificial intelligence, and we intend to play a meaningful part by building home-grown robotics capabilities. The backing of General Catalyst, Human Capital and BlueFive Capital is a strong vote of confidence in our ambition, and gives us the foundation to invest in our technology and our team as we grow.',
+          quoteBy: 'Reda Nidhakou, Co-founder and Interim CEO, AD Robotics',
+        },
+        {
+          blockType: 'articleList',
+          headline: hl('About the', 'companies', { shape: 'e2', colour: 'sky' }),
+          items: [
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            { title: 'AD Robotics', text: rich(para(text('AD Robotics is a UAE-based robotics start-up focused on developing and commercialising next-generation robotic systems. Emerging from an incubation programme led by VentureOne, the company aims to advance the application of robotics across industries, developing solutions designed to operate alongside people and address real-world operational challenges.'))) as any },
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            { title: 'VentureOne', text: rich(para(text('VentureOne, the Advanced Technology Research Council (ATRC)’s venture builder and commercialization arm, bridges the gap between pioneering research and market-ready practical applications by delivering transformative solutions in AI, autonomy, cybersecurity, and climate tech to partners and clients across the public and private sectors. It merges cutting-edge research with deep technical expertise, fostering innovation that enhances lives and generates meaningful impact.'))) as any },
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            { title: 'BlueFive Capital', text: rich(para(text('BlueFive Capital is a global investment platform that today has $15 billion in AUM and targets opportunities in high-potential economies with the goal of transforming traditional financial models and fostering sustainable growth. Incorporated in Abu Dhabi Global Market and with offices in London, Manama, Abu Dhabi, Dubai, Muscat and Beijing, the firm offers private equity, real estate, infrastructure and financial products to private wealth, institutional and retail clients. For more information, please visit '), link('www.bluefivecapital.com', 'https://www.bluefivecapital.com', true), text('.'))) as any },
+          ],
+        },
+      ],
     },
   })
 
-  payload.logger.info('Social posts…')
-  const LINKEDIN = ['linkedin', 'https://www.linkedin.com/company/adrobotics/', 'AD Robotics'] as const
-  const INSTAGRAM = ['instagram', 'https://www.instagram.com/adrobotics_/', '@adrobotics_'] as const
-  const YOUTUBE = ['youtube', 'https://www.youtube.com/@ad_robotics', '@ad_robotics'] as const
-  const X = ['x', 'https://x.com/_adrobotics', '@_adrobotics'] as const
-  const posts = [
-    [LINKEDIN, 'nm-8359.jpg', '2 days ago', false, 'Our Robodog completed its first extended autonomous patrol: every checkpoint logged, every anomaly reported live.'],
-    [INSTAGRAM, 'nm-8357.jpg', '4 days ago', false, 'Golden hour at the Grand Mosque. Robodog on its evening inspection round.'],
-    [YOUTUBE, 'hero-humanoid.jpg', '1 week ago', true, 'Watch: the humanoid takes on the obstacle course: stairs, ramps and a loaded carry.'],
-    [X, 'nm-8385.jpg', '1 week ago', false, 'Three robots, one intelligence layer. The Humanoid, the Robodog and the Delivery Bot share what they capture.'],
-    [LINKEDIN, 'nm-8362.jpg', '2 weeks ago', false, 'Field test day in the hangar. Our engineers walk the Robodog through a new inspection route before it goes live.'],
-    [INSTAGRAM, 'nm-8391.jpg', '3 weeks ago', false, 'Final-mile, sorted. the Delivery Bot rolls a lunch order from reception to the tenth floor.'],
-    [YOUTUBE, 'nm-8354.jpg', '3 weeks ago', true, 'A night on patrol: how Robodog covers a residential perimeter from dusk to dawn.'],
-    [X, 'nm-8365.jpg', '1 month ago', false, 'Balance before speed. Our locomotion team on teaching a humanoid to walk on real-world floors.'],
-  ] as const
-  const postIds: number[] = []
-  for (const [[network, url, handle], image, dateLabel, isVideo, body] of posts) {
-    const doc = await payload.create({
-      collection: 'social-posts',
-      data: { network, url, handle, image: await media(image), dateLabel, isVideo, text: body },
-    })
-    postIds.push(doc.id as number)
-  }
+  // No social posts: the "Follow us" section is not in design v9.2. The Social feed section and the Social posts list are
+  // still in the admin, empty, for when the client wants the feed back.
 
   payload.logger.info('FAQs…')
   const faqs: [string, ReturnType<typeof rich>][] = [
@@ -164,10 +183,10 @@ async function seed() {
     ['What types of things can these robots do?', rich(
       para(text('Our robots take on work that asks too much of the people who do it, while the teams overseeing operations decide what happens next.')),
       bullets([
-        ['Security:', ' Our Robodog patrols large spaces and alerts security teams when something needs attention.'],
+        ['Security:', ' Our robodog patrols large spaces and alerts security teams when something needs attention.'],
         ['Facility management:', ' Our robots inspect plant rooms to spot leaks, obstructions, and equipment issues early.'],
-        ['Critical infrastructure:', ' Our Robodog inspects industrial sites and other hazardous places that are difficult or dangerous for people to enter.'],
-        ['Logistics:', ' Our Delivery Bot carries deliveries autonomously from a building’s lobby to the resident’s door, and our robots add consistency to repetitive workflows.'],
+        ['Critical infrastructure:', ' Our robodog inspects industrial sites and other hazardous places that are difficult or dangerous for people to enter.'],
+        ['Logistics:', ' Our delivery bot carries deliveries autonomously from a building’s lobby to the resident’s door, and our robots add consistency to repetitive workflows.'],
       ]),
     )],
     ['How do clients purchase or hire these robots?', rich(para(text('AD Robotics operates a Robots-as-a-Service (RaaS) model. '), link('Contact us', '/#contact'), text(' for more information.')))],
@@ -183,9 +202,9 @@ async function seed() {
 
   payload.logger.info('People…')
   const team = [
-    ['In the lab', 'ban-team-lab.jpg', 'Engineers testing the Robodog at a workbench in the lab'],
-    ['At the bench', 'hero-banner.jpg', 'AD Robotics engineers working on Robodogs at the bench'],
-    ['Delivery Bot workshop', 'ban-dbot-team.jpg', 'Engineers reviewing the Delivery Bot in the workshop'],
+    ['In the lab', 'ban-team-lab.jpg', 'Engineers testing our robodog at a workbench in the lab'],
+    ['At the bench', 'hero-banner.jpg', 'AD Robotics engineers working on our robodogs at the bench'],
+    ['Delivery Bot workshop', 'ban-dbot-team.jpg', 'Engineers reviewing our delivery bot in the workshop'],
   ]
   const memberIds: number[] = []
   for (const [label, photo, alt] of team) {
@@ -229,19 +248,15 @@ async function seed() {
           { label: 'News', href: '/#news' },
           { label: 'Contact us', href: '/#contact' },
         ] },
+        // no "Terms and conditions" link: there is no such page yet (client decision, 11 December 2026)
         { label: 'Legal', links: [
-          { label: 'Terms and conditions', href: '#' },
-          { label: 'Privacy policy', href: '#' },
+          { label: 'Privacy policy', href: '/privacy' },
         ] },
       ],
       office: 'Head office · Abu Dhabi, UAE',
-      social: [
-        { network: 'linkedin', href: 'https://www.linkedin.com/company/adrobotics/' },
-        { network: 'instagram', href: 'https://www.instagram.com/adrobotics_/' },
-        { network: 'youtube', href: 'https://www.youtube.com/@ad_robotics' },
-        { network: 'tiktok', href: 'https://www.tiktok.com/@adrobotics' },
-        { network: 'x', href: 'https://x.com/_adrobotics' },
-      ],
+      // LinkedIn only for now (design v9.2). The others when the client is ready: instagram.com/adrobotics_,
+      // youtube.com/@ad_robotics, tiktok.com/@adrobotics, x.com/_adrobotics
+      social: [{ network: 'linkedin', href: 'https://www.linkedin.com/company/adrobotics/' }],
       copyright: '© 2026 AD Robotics. All rights reserved.',
     },
   })
@@ -252,11 +267,11 @@ async function seed() {
       _status: 'published',
       title: 'Home',
       slug: 'home',
-      meta: { title: 'AD Robotics · Robotic services for real-world work' },
+      meta: { title: 'AD Robotics · Robotics for real-world work' },
       layout: [
         {
           blockType: 'hero',
-          headline: hl('Robotic services for', 'real-world work', amberLine, { breakBeforeHighlight: true }),
+          headline: hl('Robotics for', 'real-world work', amberLine, { breakBeforeHighlight: true }),
           subheading: 'AD Robotics designs, deploys, and manages robots that take on hazardous and repetitive work.',
           primaryLabel: 'See our solutions',
           primaryHref: '/#solutions',
@@ -272,7 +287,7 @@ async function seed() {
           blockType: 'products',
           headline: hl('Three robots. One', 'intelligence layer', { shape: 'u3', colour: 'amber', width: 1.04, flatten: 0.3, y: 0.94, bold: 1.1 }, { stop: true }),
           robotCards: robotIds,
-          robots: { title: 'Robots', description: 'The Humanoid, the Robodog, and the Delivery Bot are designed to do real work. Each takes on a different task, from patrols and inspections to deliveries.' },
+          robots: { title: 'Robots', description: 'Our humanoid, robodog, and delivery bot are designed to do real work. Each takes on a different task, from patrols and inspections to deliveries.' },
           intelligenceLayer: { title: 'Intelligence layer', description: 'The intelligence layer is the shared AI technology behind our robotic services. It brings together what the robots capture, so your teams have a clearer view of what is happening on site.' },
           commandControl: { title: 'Command and control', description: 'Robots operate on the ground and send live alerts to the team. Teams monitor what the robots capture, choose how to respond, and can run a mission remotely.' },
           ctaLabel: 'Tell us about your challenge',
@@ -280,14 +295,6 @@ async function seed() {
         {
           blockType: 'news',
           headline: { ...hl('News and', 'insights', { shape: 'e1', colour: 'sky' }), after: 'from AD Robotics' },
-        },
-        {
-          // "Follow us" is switched off for now (client request, 10 Dec); untick "Hide this section" to bring it back
-          blockType: 'social',
-          hidden: true,
-          headline: hl('Follow', 'us', { shape: 'e1', colour: 'amber', width: 1.5 }),
-          intro: 'See the robots at work and meet the engineers behind them.',
-          posts: postIds,
         },
         {
           blockType: 'contact',
@@ -320,18 +327,20 @@ async function seed() {
           ],
           video: await media('about-film.mp4'),
           videoPoster: await media('about-film-poster.jpg'),
+          videoStart: 6.04,
         },
         {
           blockType: 'textWithVideo',
           headline: hl('What we', 'do', { shape: 'u3', colour: 'sage', width: 1.5, flatten: 0.32, x: -0.08, y: 0.92, bold: 1.1 }),
           body: [
-            'We design and engineer robots and the intelligence layers that power them. Our three robots are the Humanoid, the Robodog, and the Delivery Bot, each designed for a different kind of work. They take on tasks that are hazardous, repetitive, or physically demanding, and work alongside the teams who use them.',
-            'The intelligence layers are shared across all three robots. They bring together what the robots capture, including observations, alerts, and operational data, so teams have a clearer view of what is happening on site. People can monitor operations and make more informed decisions.',
+            'We design and engineer robots in three form factors, and the intelligence layer that connects them. Our humanoid, robodog, and delivery bot each do a different kind of work: tasks that are hazardous, repetitive, or physically demanding, carried out alongside the teams who use them.',
+            'The intelligence layers are shared across all robots. They bring together what the robots capture, including observations, alerts, and operational data, so teams have a clearer view of what is happening on site. People can monitor operations and make more informed decisions.',
             "We want to help put the UAE at the forefront of robotics. By building homegrown capability in Abu Dhabi, we aim to serve markets well beyond the region. We were incubated by VentureOne, the venture-building arm of Abu Dhabi's Advanced Technology Research Council (ATRC). VentureOne turns research from the Technology Innovation Institute (TII) into commercial companies and products.",
             'AD Robotics is backed by General Catalyst, Human Capital, and BlueFive Capital.',
           ].join('\n\n'),
           videos: [await media('robot-robodog.mp4'), await media('robot-dbot.mp4')],
           videoPoster: await media('robot-films-poster.jpg'),
+          videoStart: 2,
           flip: false,
         },
         {
@@ -346,6 +355,58 @@ async function seed() {
           members: memberIds,
         },
         { blockType: 'faq', headline: hl('Questions,', 'answered', { shape: 'e2', colour: 'sky' }), items: faqIds },
+      ],
+    },
+  })
+
+  await payload.create({
+    collection: 'pages',
+    data: {
+      _status: 'published',
+      title: 'Privacy policy',
+      slug: 'privacy',
+      meta: {
+        title: 'Privacy policy · AD Robotics',
+        description: 'How AD Robotics collects, uses and protects information on this website.',
+      },
+      layout: [
+        {
+          blockType: 'legal',
+          headline: hl('Privacy', 'policy', { shape: 'u3', colour: 'sky', width: 1.06, flatten: 0.32, y: 0.92, bold: 1.1 }),
+          dateLine: 'Last updated: December 2026',
+          // the designer's text (design v9.2), modelled on the ATRC website's policy; for the client's legal review
+          content: rich(
+            para(text('Your privacy matters to us. This policy explains how AD Robotics (“AD Robotics”, “we”, “us”) collects, uses and protects information when you visit this website and any other sites we own and operate.')),
+            h2('Information we collect'),
+            para(text('We only ask for personal information when we need it to respond to you or provide a service. We collect it fairly and lawfully, with your knowledge and consent, and we tell you why we are collecting it and how it will be used.')),
+            para(text('When you send us an enquiry through the contact form, we collect the details you choose to give us: your name, your company email address and your message.')),
+            h2('Log data'),
+            para(text('Like most websites, our servers record information that your browser sends when you visit. This may include your IP address, browser type and version, the pages you visit, the date and time of your visit, the time spent on each page and other usage statistics.')),
+            h2('Cookies'),
+            para(text('We use cookies, including persistent cookies, to remember your preferences, help you move around the site and understand how it is used so we can improve it. You can set your browser to refuse cookies, although some parts of the site may not work as intended.')),
+            h2('How we use your information'),
+            list([
+              'To reply to your enquiry and arrange demos or meetings you ask for.',
+              'To operate, maintain and improve this website.',
+              'To keep the website secure and prevent misuse.',
+            ]),
+            h2('Sharing your information'),
+            para(text('We do not sell your personal information. We do not share personally identifying information publicly or with third parties, except where we are required to by law.')),
+            h2('How long we keep it'),
+            para(text('We keep personal information only for as long as we need it to respond to your request or provide the service you asked for.')),
+            h2('How we protect it'),
+            para(text('We protect the information we hold with commercially acceptable means to prevent loss and theft, as well as unauthorised access, disclosure, copying, use or modification.')),
+            h2('Links to other websites'),
+            para(text('Our website links to sites we do not operate, such as our social media channels and our careers page. We have no control over the content and practices of those sites and cannot accept responsibility or liability for their privacy policies.')),
+            h2('Your choices'),
+            para(text('You are free to decline a request for personal information, in which case we may not be able to provide some of the services you ask for. You can ask us to access, correct or delete the information you have shared with us at any time.')),
+            h2('Changes to this policy'),
+            para(text('We may update this policy from time to time. The date at the top of this page shows when it was last changed. Continued use of our website will be regarded as acceptance of our practices around privacy and personal information.')),
+            h2('Contact us'),
+            para(text('If you have any questions about how we handle personal information, '), link('get in touch with our team', '/#contact'), text('.')),
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          ) as any,
+        },
       ],
     },
   })

@@ -158,7 +158,7 @@ export interface Page {
    */
   slug: string;
   /**
-   * The page, top to bottom. Drag a section to move it, open it to edit, or add one at the end. Most sections can be used once per page; the three plain ones (Text, Text with picture, Text with cards) can repeat.
+   * The page, top to bottom. Drag a section to move it, open it to edit, or add one at the end. Most sections can be used once per page; "Text" and "Text with video" can repeat.
    */
   layout: (
     | {
@@ -211,7 +211,7 @@ export interface Page {
         subheading: string;
         primaryLabel?: string | null;
         /**
-         * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+         * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about, /privacy. Another site: the full address starting with https://
          */
         primaryHref?: string | null;
         id?: string | null;
@@ -567,7 +567,7 @@ export interface Page {
           | {
               label: string;
               /**
-               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about, /privacy. Another site: the full address starting with https://
                */
               href: string;
               id?: string | null;
@@ -581,6 +581,10 @@ export interface Page {
          * Shown until the video starts.
          */
         videoPoster?: (number | null) | Media;
+        /**
+         * Optional. Where the video starts the first time it plays, for example 8.5. Use the moment the cover image was taken from, so the video carries on from it. Leave empty to start at the beginning. When the video repeats, it plays from the beginning.
+         */
+        videoStart?: number | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'pageIntro';
@@ -641,6 +645,10 @@ export interface Page {
          * Shown until the first video starts.
          */
         videoPoster?: (number | null) | Media;
+        /**
+         * Optional. Where the video starts the first time it plays, for example 8.5. Use the moment the cover image was taken from, so the video carries on from it. Leave empty to start at the beginning. When the video repeats, it plays from the beginning.
+         */
+        videoStart?: number | null;
         /**
          * Unticked, the video is on the left and the text on the right.
          */
@@ -705,7 +713,7 @@ export interface Page {
           | {
               label: string;
               /**
-               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about, /privacy. Another site: the full address starting with https://
                */
               href: string;
               id?: string | null;
@@ -816,7 +824,7 @@ export interface Page {
           };
         };
         /**
-         * For longer writing such as terms or a privacy policy.
+         * For a longer piece of writing inside a page. A whole policy page (privacy, terms) has its own section: "Policy page".
          */
         content: {
           root: {
@@ -836,6 +844,79 @@ export interface Page {
         id?: string | null;
         blockName?: string | null;
         blockType: 'richText';
+      }
+    | {
+        /**
+         * The large title, which stays on the left while the text scrolls.
+         */
+        headline?: {
+          /**
+           * The plain part of the headline. A line break here is kept on the page.
+           */
+          before?: string | null;
+          /**
+           * One or two words, set in the thin serif face and marked by hand.
+           */
+          highlight?: string | null;
+          /**
+           * Usually empty.
+           */
+          after?: string | null;
+          breakBeforeHighlight?: boolean | null;
+          /**
+           * Only for multi-sentence headlines. One-sentence headlines take no full stop.
+           */
+          stop?: boolean | null;
+          mark?: {
+            shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
+            colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
+            /**
+             * 1 = as wide as the phrase.
+             */
+            width?: number | null;
+            /**
+             * Lower is flatter.
+             */
+            flatten?: number | null;
+            /**
+             * Negative moves left.
+             */
+            x?: number | null;
+            /**
+             * Lower values move up.
+             */
+            y?: number | null;
+            /**
+             * Above 1 is heavier.
+             */
+            bold?: number | null;
+          };
+        };
+        /**
+         * For example "Last updated: December 2026".
+         */
+        dateLine?: string | null;
+        /**
+         * The whole policy. Use "Heading 2" for each part's heading.
+         */
+        content: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'legal';
       }
   )[];
   meta: {
@@ -883,6 +964,10 @@ export interface Solution {
    */
   stillPosition?: string | null;
   /**
+   * Optional. Where the video starts the first time it plays, for example 8.5. Use the moment the photo was taken from, so the video carries on from it. Leave empty to start at the beginning. When the video repeats, it plays from the beginning.
+   */
+  filmStart?: number | null;
+  /**
    * Used in links: "security" makes /#security jump to this solution. Lowercase, hyphens for spaces. Changing it breaks existing links, including the footer.
    */
   slug: string;
@@ -926,7 +1011,7 @@ export interface Robot {
   _order?: string | null;
   name: string;
   /**
-   * Optional, for a robot that is not available yet: "coming soon" shows as "Humanoid: coming soon".
+   * Optional, for a robot that is not available yet, for example "coming soon". It shows on its own line under the name. Keep it short.
    */
   tag?: string | null;
   /**
@@ -1029,7 +1114,7 @@ export interface Faq {
   createdAt: string;
 }
 /**
- * The home page shows up to three: the article ticked "Featured" as the large story, then the two newest others. A single article takes the full width.
+ * The home page shows up to three: the article ticked "Featured" as the large story, then the two newest others. A single article takes the full width. An article with sections under "Full article" gets its own page, which its card opens.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news".
@@ -1041,15 +1126,225 @@ export interface News {
    * One or two sentences, shown on the card under the title.
    */
   summary: string;
+  /**
+   * Also the large photo at the top of the article page.
+   */
   image: number | Media;
   /**
    * Across then down, as two percentages. "50% 50%" is the centre, "50% 30%" keeps more of the top, "70% 50%" more of the right.
    */
   imagePosition?: string | null;
   /**
-   * Where "Read article" goes, for example the article on another site. The website has no article pages of its own yet, so without a link the card does not go anywhere.
+   * Only for an article that lives on another site: its full address, starting with https://. Leave it empty to open the full article on this website. With neither a link nor a full article, the card does not go anywhere.
    */
   externalUrl?: string | null;
+  /**
+   * Optional. Use it to give the title a highlighted phrase. Left empty, the card's title is used.
+   */
+  headline?: {
+    /**
+     * The plain part of the headline. A line break here is kept on the page.
+     */
+    before?: string | null;
+    /**
+     * One or two words, set in the thin serif face and marked by hand.
+     */
+    highlight?: string | null;
+    /**
+     * Usually empty.
+     */
+    after?: string | null;
+    breakBeforeHighlight?: boolean | null;
+    /**
+     * Only for multi-sentence headlines. One-sentence headlines take no full stop.
+     */
+    stop?: boolean | null;
+    mark?: {
+      shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
+      colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
+      /**
+       * 1 = as wide as the phrase.
+       */
+      width?: number | null;
+      /**
+       * Lower is flatter.
+       */
+      flatten?: number | null;
+      /**
+       * Negative moves left.
+       */
+      x?: number | null;
+      /**
+       * Lower values move up.
+       */
+      y?: number | null;
+      /**
+       * Above 1 is heavier.
+       */
+      bold?: number | null;
+    };
+  };
+  lede?: string | null;
+  /**
+   * For example "Press release · Abu Dhabi · December 2026". Shown in small capitals.
+   */
+  dateline?: string | null;
+  /**
+   * The article, top to bottom. Each section has a heading on the left and its content on the right.
+   */
+  sections?:
+    | (
+        | {
+            /**
+             * Shown on the left of the text, for example "The announcement".
+             */
+            headline?: {
+              /**
+               * The plain part of the headline. A line break here is kept on the page.
+               */
+              before?: string | null;
+              /**
+               * One or two words, set in the thin serif face and marked by hand.
+               */
+              highlight?: string | null;
+              /**
+               * Usually empty.
+               */
+              after?: string | null;
+              breakBeforeHighlight?: boolean | null;
+              /**
+               * Only for multi-sentence headlines. One-sentence headlines take no full stop.
+               */
+              stop?: boolean | null;
+              mark?: {
+                shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
+                colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
+                /**
+                 * 1 = as wide as the phrase.
+                 */
+                width?: number | null;
+                /**
+                 * Lower is flatter.
+                 */
+                flatten?: number | null;
+                /**
+                 * Negative moves left.
+                 */
+                x?: number | null;
+                /**
+                 * Lower values move up.
+                 */
+                y?: number | null;
+                /**
+                 * Above 1 is heavier.
+                 */
+                bold?: number | null;
+              };
+            };
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            /**
+             * Shown after the text, set apart by a line. Quotation marks are added for you.
+             */
+            quote?: string | null;
+            /**
+             * Name and role, for example "Reda Nidhakou, Co-founder and Interim CEO, AD Robotics".
+             */
+            quoteBy?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleText';
+          }
+        | {
+            /**
+             * Shown on the left of the list, for example "About the companies".
+             */
+            headline?: {
+              /**
+               * The plain part of the headline. A line break here is kept on the page.
+               */
+              before?: string | null;
+              /**
+               * One or two words, set in the thin serif face and marked by hand.
+               */
+              highlight?: string | null;
+              /**
+               * Usually empty.
+               */
+              after?: string | null;
+              breakBeforeHighlight?: boolean | null;
+              /**
+               * Only for multi-sentence headlines. One-sentence headlines take no full stop.
+               */
+              stop?: boolean | null;
+              mark?: {
+                shape?: ('none' | 'u1' | 'u2' | 'u3' | 'u4' | 'u5' | 'u6' | 'e1' | 'e2' | 'e3' | 's1') | null;
+                colour?: ('amber' | 'sky' | 'sage' | 'terracotta' | 'white') | null;
+                /**
+                 * 1 = as wide as the phrase.
+                 */
+                width?: number | null;
+                /**
+                 * Lower is flatter.
+                 */
+                flatten?: number | null;
+                /**
+                 * Negative moves left.
+                 */
+                x?: number | null;
+                /**
+                 * Lower values move up.
+                 */
+                y?: number | null;
+                /**
+                 * Above 1 is heavier.
+                 */
+                bold?: number | null;
+              };
+            };
+            /**
+             * Each item is a small heading with its text under it, separated from the next by a line.
+             */
+            items?:
+              | {
+                  title: string;
+                  text: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleList';
+          }
+      )[]
+    | null;
   content?: {
     root: {
       type: string;
@@ -1074,7 +1369,7 @@ export interface News {
    */
   featured?: boolean | null;
   /**
-   * Not used on the site yet. Kept for article pages later. Lowercase, hyphens for spaces.
+   * The address of the article page: "ad-robotics-launches" gives /news/ad-robotics-launches. Lowercase, hyphens for spaces. Changing it breaks existing links to the article.
    */
   slug: string;
   updatedAt: string;
@@ -1471,6 +1766,7 @@ export interface PagesSelect<T extends boolean = true> {
                   };
               video?: T;
               videoPoster?: T;
+              videoStart?: T;
               id?: T;
               blockName?: T;
             };
@@ -1500,6 +1796,7 @@ export interface PagesSelect<T extends boolean = true> {
               body?: T;
               videos?: T;
               videoPoster?: T;
+              videoStart?: T;
               flip?: T;
               id?: T;
               blockName?: T;
@@ -1594,6 +1891,34 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        legal?:
+          | T
+          | {
+              headline?:
+                | T
+                | {
+                    before?: T;
+                    highlight?: T;
+                    after?: T;
+                    breakBeforeHighlight?: T;
+                    stop?: T;
+                    mark?:
+                      | T
+                      | {
+                          shape?: T;
+                          colour?: T;
+                          width?: T;
+                          flatten?: T;
+                          x?: T;
+                          y?: T;
+                          bold?: T;
+                        };
+                  };
+              dateLine?: T;
+              content?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   meta?:
     | T
@@ -1617,6 +1942,7 @@ export interface SolutionsSelect<T extends boolean = true> {
   still?: T;
   film?: T;
   stillPosition?: T;
+  filmStart?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1647,6 +1973,94 @@ export interface NewsSelect<T extends boolean = true> {
   image?: T;
   imagePosition?: T;
   externalUrl?: T;
+  headline?:
+    | T
+    | {
+        before?: T;
+        highlight?: T;
+        after?: T;
+        breakBeforeHighlight?: T;
+        stop?: T;
+        mark?:
+          | T
+          | {
+              shape?: T;
+              colour?: T;
+              width?: T;
+              flatten?: T;
+              x?: T;
+              y?: T;
+              bold?: T;
+            };
+      };
+  lede?: T;
+  dateline?: T;
+  sections?:
+    | T
+    | {
+        articleText?:
+          | T
+          | {
+              headline?:
+                | T
+                | {
+                    before?: T;
+                    highlight?: T;
+                    after?: T;
+                    breakBeforeHighlight?: T;
+                    stop?: T;
+                    mark?:
+                      | T
+                      | {
+                          shape?: T;
+                          colour?: T;
+                          width?: T;
+                          flatten?: T;
+                          x?: T;
+                          y?: T;
+                          bold?: T;
+                        };
+                  };
+              content?: T;
+              quote?: T;
+              quoteBy?: T;
+              id?: T;
+              blockName?: T;
+            };
+        articleList?:
+          | T
+          | {
+              headline?:
+                | T
+                | {
+                    before?: T;
+                    highlight?: T;
+                    after?: T;
+                    breakBeforeHighlight?: T;
+                    stop?: T;
+                    mark?:
+                      | T
+                      | {
+                          shape?: T;
+                          colour?: T;
+                          width?: T;
+                          flatten?: T;
+                          x?: T;
+                          y?: T;
+                          bold?: T;
+                        };
+                  };
+              items?:
+                | T
+                | {
+                    title?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
   content?: T;
   publishedAt?: T;
   featured?: T;
@@ -1803,7 +2217,7 @@ export interface Header {
     | {
         label: string;
         /**
-         * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+         * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about, /privacy. Another site: the full address starting with https://
          */
         href: string;
         /**
@@ -1813,7 +2227,7 @@ export interface Header {
           | {
               label: string;
               /**
-               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about, /privacy. Another site: the full address starting with https://
                */
               href: string;
               id?: string | null;
@@ -1825,7 +2239,7 @@ export interface Header {
   cta: {
     label: string;
     /**
-     * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+     * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about, /privacy. Another site: the full address starting with https://
      */
     href: string;
   };
@@ -1894,7 +2308,7 @@ export interface Footer {
           | {
               label: string;
               /**
-               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://
+               * A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about, /privacy. Another site: the full address starting with https://
                */
               href: string;
               id?: string | null;

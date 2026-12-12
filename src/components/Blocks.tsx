@@ -5,6 +5,7 @@ import type { Faq, Media, Robot, SocialPost, Solution, TeamMember } from '@/payl
 import { delay, esc, href, mediaAlt, mediaUrl, paragraphs, partial, payloadClient } from '@/lib/site'
 import { personalEmailAllowed } from '@/lib/freeMail'
 import { turnstileEnabled, turnstileSiteKey } from '@/lib/turnstile'
+import { hasArticle } from './Article'
 import { newTab, socialIcons } from './Chrome'
 import { HeadlineText, Highlight, lines } from './Headline'
 
@@ -21,10 +22,17 @@ const ARROW_R = (
   </svg>
 )
 
+/** On every video: no picture-in-picture or cast button, which on phones took the swipe meant for the page (design v9.2). */
+const NO_PIP = 'disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"'
+
+/** "Video starts at": a media fragment (#t=seconds) on the address makes the browser open the video at that moment,
+ *  so it carries on from the photo shown before it. A loop goes back to the real beginning. */
+const at = (start?: number | null) => (typeof start === 'number' && start > 0 ? `#t=${start}` : '')
+
 /** <video> written as a string: React leaves out the "muted" attribute when rendering on the server, and autoplay needs it. */
-const film = (cls: string, src: string, position?: string | null) =>
+const film = (cls: string, src: string, position?: string | null, start?: number | null) =>
   src
-    ? `<video class="${cls}" src="${esc(src)}" muted loop playsinline preload="none" aria-hidden="true"${position ? ` style="object-position:${esc(position)}"` : ''}></video>`
+    ? `<video ${NO_PIP} class="${cls}" src="${esc(src + at(start))}" muted loop playsinline preload="none" aria-hidden="true"${position ? ` style="object-position:${esc(position)}"` : ''}></video>`
     : ''
 
 /**
@@ -69,7 +77,7 @@ function Hero({ b, onHome }: { b: SectionOf<'hero'> } & Ctx) {
         {/* hero banner: the humanoid silhouette (client asset), one frame with the photo's aspect */}
         <div className="h-img">
           <div className="h-frame" id="hFrame" style={{ '--hAR': '2560 / 1384' } as React.CSSProperties}>
-            <img className="h-plate" src="/assets/media/hero-humanoid.jpg" alt="Silhouette of the AD Robotics humanoid against a blue light" fetchPriority="high" />
+            <img className="h-plate" src="/assets/media/hero-humanoid.jpg" alt="Silhouette of our humanoid against a blue light" fetchPriority="high" />
           </div>
         </div>
         <div className="shade" aria-hidden="true"></div>
@@ -115,13 +123,13 @@ async function Solutions({ b, onHome }: { b: SectionOf<'solutions'> } & Ctx) {
       </div>
       <div className="sv-stack" id="svStack">
         {sols.map((s, i) => (
-          <article className="sv-card" id={s.slug} data-i={i} aria-labelledby={`sv-n${i}`} key={s.id}>
+          <article className={s.filmStart ? 'sv-card sv-held' : 'sv-card'} id={s.slug} data-i={i} aria-labelledby={`sv-n${i}`} key={s.id}>
             <div
               className="sv-media"
               dangerouslySetInnerHTML={{
                 __html:
                   `<img class="sv-still" src="${esc(mediaUrl(s.still))}" alt="${esc(mediaAlt(s.still))}" style="object-position:${esc(s.stillPosition || '50% 50%')}"${i > 0 ? ' decoding="async" loading="lazy"' : ''}>` +
-                  film('sv-film', mediaUrl(s.film)),
+                  film('sv-film', mediaUrl(s.film), s.stillPosition, s.filmStart),   // same focus as the photo, so the two sit exactly on top of each other
               }}
             />
             <div className="sv-shade" aria-hidden="true"></div>
@@ -165,7 +173,7 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
             {tabs.map(({ id, t }, i) => (
               <li className={i === 0 ? 'cp-it on' : 'cp-it'} id={id} role="presentation" key={id}>
                 <button type="button" role="tab" id={`pt-${id}`} aria-selected={i === 0} data-p={i}>
-                  <span className="cp-b"><span className="cp-t">{t?.title}</span><span className="cp-d">{t?.description}</span></span>
+                  <span className="cp-b"><span className="cp-t"><span className="cp-tx">{t?.title}</span><svg className="cp-ar" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span><span className="cp-d"><span className="cp-di">{t?.description}</span></span></span>
                 </button>
               </li>
             ))}
@@ -175,14 +183,14 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
         <div className="cp-stage" id="cpStage">
           <div dangerouslySetInnerHTML={{ __html: partial('cc-diagram.html') }} style={{ display: 'contents' }} />
           <div className="cp-panel cp-robots on" data-panel="0" role="tabpanel" aria-labelledby="pt-robots">
-            <div className="prod-row">
+            <div className="prod-row" style={{ '--n': robots.length } as React.CSSProperties}>
               {robots.map((r) => (
                 <article className="prod" tabIndex={0} aria-label={r.name} key={r.id}>
                   <div
                     className="prod-media"
                     dangerouslySetInnerHTML={{
                       __html:
-                        `<img decoding="async" src="${esc(mediaUrl(r.image))}" alt="${esc(r.name)}" loading="lazy" style="object-position:${esc(r.imagePosition || '50% 50%')}">` +
+                        `<img decoding="async" src="${esc(mediaUrl(r.image))}" alt="${esc(mediaAlt(r.image) || r.name)}" loading="lazy" style="object-position:${esc(r.imagePosition || '50% 50%')}">` +
                         film('prod-film', mediaUrl(r.film), r.filmPosition),
                     }}
                   />
@@ -210,8 +218,10 @@ async function News({ b }: { b: SectionOf<'news'> }) {
   const docs = (await payload.find({ collection: 'news', sort: '-publishedAt', limit: 12, depth: 1 })).docs
   const featured = docs.find((n) => n.featured) || docs[0]
   const others = docs.filter((n) => n !== featured).slice(0, 2)
+  // another site's article if a link is given, otherwise the article's own page when it has one
+  const to = (n: (typeof docs)[number]) => n.externalUrl || (hasArticle(n) ? `/news/${n.slug}` : '#')
   const card = (n: (typeof docs)[number], cls: string) => (
-    <a className={`nw-card ${cls}`} href={n.externalUrl || '#'} data-rv="rise" key={n.id}>
+    <a className={`nw-card ${cls}`} href={to(n)} data-rv="rise" key={n.id} {...newTab(n.externalUrl)}>
       <span className="nw-media">
         <img decoding="async" src={mediaUrl(n.image)} alt="" loading="lazy" style={{ objectPosition: n.imagePosition || undefined }} />
       </span>
@@ -358,7 +368,7 @@ function PageIntro({ b }: { b: SectionOf<'pageIntro'> }) {
             aria-label="Video"
             dangerouslySetInnerHTML={{
               __html:
-                `<video src="${esc(video)}"${mediaUrl(b.videoPoster) ? ` poster="${esc(mediaUrl(b.videoPoster))}"` : ''} muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>` +
+                `<video ${NO_PIP} src="${esc(video + at(b.videoStart))}"${mediaUrl(b.videoPoster) ? ` poster="${esc(mediaUrl(b.videoPoster))}"` : ''} muted loop playsinline autoplay data-autoplay preload="auto" aria-hidden="true"></video>` +
                 `<button class="ab-pause" type="button" aria-pressed="false" aria-label="Pause the video">${PAUSE_ICONS}</button>`,
             }}
           />
@@ -381,7 +391,7 @@ function TextWithVideo({ b }: { b: SectionOf<'textWithVideo'> }) {
       data-rv="open"
       dangerouslySetInnerHTML={{
         __html:
-          `<video src="${esc(films[0])}" data-films="${esc(films.join('|'))}"${mediaUrl(b.videoPoster) ? ` poster="${esc(mediaUrl(b.videoPoster))}"` : ''} muted playsinline preload="metadata" aria-hidden="true"></video>` +
+          `<video ${NO_PIP} src="${esc(films[0] + at(b.videoStart))}" data-films="${esc(films.join('|'))}"${mediaUrl(b.videoPoster) ? ` poster="${esc(mediaUrl(b.videoPoster))}"` : ''} muted playsinline preload="metadata" aria-hidden="true"></video>` +
           `<button class="ab-pause is-paused" type="button" aria-pressed="true" aria-label="Play the video">${PAUSE_ICONS}</button>`,
       }}
     />
@@ -465,6 +475,26 @@ function RichTextSection({ b }: { b: SectionOf<'richText'> }) {
   )
 }
 
+/** A policy page (privacy, terms): the title stays on the left while the long text scrolls on the right. */
+function Legal({ b }: { b: SectionOf<'legal'> }) {
+  return (
+    <section className="lg" aria-labelledby="lg-title">
+      <div className="lg-grid">
+        <div className="lg-head">
+          <h1 className="nh-h" id="lg-title" data-rv="rise"><HeadlineText h={b.headline} /></h1>
+        </div>
+        {/* website change (12 Dec, client request): the date sits over the text column's top line, not under the title */}
+        <div className="lg-main">
+          {b.dateLine && <p className="lg-date">{b.dateLine}</p>}
+          <div className="lg-body">
+            <RichText data={b.content} disableContainer />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function RenderBlocks({ sections, onHome }: { sections: Section[] } & Ctx) {
   return (
     <>
@@ -481,6 +511,7 @@ export function RenderBlocks({ sections, onHome }: { sections: Section[] } & Ctx
           case 'team': return <Team b={b} key={b.id} />
           case 'faq': return <Faq b={b} key={b.id} />
           case 'richText': return <RichTextSection b={b} key={b.id} />
+          case 'legal': return <Legal b={b} key={b.id} />
           default: return null
         }
       })}

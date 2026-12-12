@@ -24,7 +24,7 @@ export const Robots: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'name', type: 'text', required: true, admin: { width: '50%' } },
-                { name: 'tag', type: 'text', label: 'Tag after the name', admin: { width: '50%', description: 'Optional, for a robot that is not available yet: "coming soon" shows as "Humanoid: coming soon".' } },
+                { name: 'tag', type: 'text', label: 'Tag after the name', admin: { width: '50%', description: 'Optional, for a robot that is not available yet, for example "coming soon". It shows on its own line under the name. Keep it short.' } },
               ],
             },
             { name: 'description', type: 'textarea', label: 'Text', required: true, admin: { description: 'Shown when the card opens.' } },

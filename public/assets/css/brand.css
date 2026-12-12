@@ -522,7 +522,7 @@ body{font-weight:400}
 .lg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px clamp(40px,6vw,120px);align-items:start;max-width:1440px;margin:0 auto}
 .lg-head{position:sticky;top:calc(var(--navH, 80px) + 32px)}
 .lg-head .nh-h{margin:0}
-.lg-date{margin:20px 0 0;font-family:var(--mono, "IBM Plex Mono", monospace);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,254,250,.55)}
+.lg-date{margin:20px 0 0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,254,250,.55)}
 .lg-body{max-width:68ch;border-top:1px solid rgba(255,254,250,.12);padding-top:28px}
 .lg-body h2{margin:40px 0 12px;font-size:clamp(20px,1.6vw,26px);font-weight:400;line-height:1.25;color:#fffefa;letter-spacing:-.01em}
 .lg-body p,.lg-body li{font-size:var(--bodyP);line-height:1.6;color:rgba(255,254,250,.78);margin:0 0 14px}
@@ -534,16 +534,13 @@ body{font-weight:400}
 /* Privacy page: plain black page, so a solid band sits behind the menu and text never runs under it */
 body.legal::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--navH, 80px) + 24px);background:linear-gradient(#000 78%,rgba(0,0,0,0));z-index:40;pointer-events:none}
 @media (max-width:900px){body.legal::before{height:calc(var(--navH, 64px) + 64px)}}
-/* About › What we do: the film matches the text column, top of heading to last line */
+/* About › What we do: narrower film, wider text, both the same height so the section sits on one screen */
 @media (min-width:901px){
-  .ab-do2 .ab-split{align-items:stretch}
-  .ab-do2 .ab-reel{aspect-ratio:auto !important;height:auto;min-height:420px;align-self:stretch}
-  .ab-do2 .ab-reel video{object-position:50% 50%}
-}
-/* Top alignment (like Solutions): text blocks start level with the media beside them */
-@media (min-width:901px){
-  .ab-intro-grid,.ab-intro-grid.ab-intro-v1,.ab-intro-grid.ab-intro-v2,.ab-people-grid{align-items:start !important}
-  .ab-intro-copy,.ab-people-copy{align-self:start !important;margin-top:0 !important}
+  .ab-do2 .ab-split{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr) !important;align-items:stretch !important;column-gap:clamp(40px,4.5vw,80px) !important}
+  .ab-do2 .ab-reel{aspect-ratio:auto !important;align-self:stretch !important;height:auto !important;min-height:0 !important;margin-top:0 !important;position:relative}
+  .ab-do2 .ab-reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+  .ab-do2 .ab-split-copy .ab-txt-body p{max-width:none !important}
+  .ab-do2 .ab-split-copy{gap:20px}
 }
 /* header logo stays visible at the footer too */
 html.at-foot .brand{opacity:1 !important;pointer-events:auto !important;visibility:visible !important}
@@ -611,7 +608,7 @@ html.at-foot .brand{opacity:1 !important;pointer-events:auto !important;visibili
   .mnav .mi{display:flex;align-items:baseline;gap:14px;padding:18px 0;font-size:34px;line-height:1.1;letter-spacing:-.02em;color:#FFFEFA;text-decoration:none;
     opacity:0;transform:translateY(14px);transition:opacity .3s,transform .5s var(--ease),color .2s}
   .menu-on .mnav .mi{opacity:1;transform:none;transition-delay:calc(var(--i) * 50ms + 60ms)}
-  .mnav .mi .n{font-family:var(--mono,monospace);font-size:11px;letter-spacing:.06em;color:rgba(255,254,250,.45);transform:translateY(-1.1em)}
+  .mnav .mi .n{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:rgba(255,254,250,.45);transform:translateY(-1.1em)}
   .mnav .mi:active,.mnav .mi[aria-current]{color:#86AAC3}
   .mnav-join{margin-top:auto;padding-top:32px;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:rgba(255,254,250,.78);text-decoration:none}
   .mnav-join svg{width:12px;height:12px;color:#86AAC3}
@@ -665,11 +662,74 @@ main > #solutions > .sv-intro{padding-top:max(32px,calc(var(--secGap) - var(--he
    ("Abu Dhabi" is also joined with a no-break space in the markup) */
 @media (max-width:600px){.ft3-h{font-size:clamp(26px,8.6vw,46px) !important}}
 
+/* Products accordion: a chevron on the right of each heading, in the heading's own colour; it flips when the item is open. */
+.cp2 .cp-t{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cp2 .cp-tx{min-width:0}
+.cp2 .cp-ar{flex:none;width:.72em;height:.72em;max-width:24px;max-height:24px;min-width:18px;min-height:18px;opacity:.8;transition:transform .5s cubic-bezier(.7,0,.2,1),opacity .4s}
+.cp2 .cp-it.on .cp-ar{transform:rotate(180deg);opacity:1}
+/* touch screens keep a tapped button in its hover state; a closed item must go back to the dimmed colour */
+@media (hover: none){.cp2 .cp-it:not(.on) > button:hover .cp-t{color:rgba(255,254,250,.62)}}
+
+/* ---------- phones (11 Dec): Intelligence layer map caption ----------
+   On phones the small map has no free space for the "Intelligence layer" caption: wherever it goes it sits on the
+   route lines. The accordion heading right above already says "Intelligence layer", so the caption is not shown. */
+@media (max-width:900px){.cp-cc .cc-brain span{display:none}}
+/* (11 Dec, client request) the caption comes back on phones, pinned to the top of the map on a dark fade, clear of
+   the robots and route lines instead of under the logo */
+@media (max-width:900px){
+  .cp2 .cp-stage .cp-cc::after{content:"Intelligence layer";position:absolute;left:0;right:0;top:0;z-index:7;pointer-events:none;
+    padding:14px 16px 30px;text-align:center;font-family:var(--mono);font-size:11px;line-height:1;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink);background:linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,0) 100%)}
+}
+
+@media (min-width:901px) and (max-height:780px){.ab-do2 .ab-txt-body p{font-size:16px !important;line-height:1.45 !important}.ab-do2 .ab-split-copy{gap:14px}.ab-do2 .ab-split{padding-top:24px}}
+
+/* ---------- Press release page (11 Dec): built from the About page blocks, only a few additions ---------- */
+.pr-intro{padding-top:calc(var(--navH, 80px) + clamp(24px,5vh,64px))}
+.pr-back{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,254,250,.7);text-decoration:none}
+.pr-back svg{width:14px;height:14px}.pr-back:hover{color:#fffefa}
+.pr-date{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,254,250,.55)}
+.pr-cover{aspect-ratio:16/10}
+.pr-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.pr-sec{padding-top:calc(var(--sec-y) * .6);padding-bottom:calc(var(--sec-y) * .6)}
+.pr-text{max-width:68ch}
+.pr-text p,.pr-row p{font-size:var(--bodyP);line-height:1.6;color:rgba(255,254,250,.8);margin:0 0 18px}
+.pr-text p:first-child{color:#fffefa}
+.pr-quote{margin:36px 0 0;padding:4px 0 4px 24px;border-left:1px solid rgba(255,254,250,.3)}
+.pr-quote blockquote{margin:0;font-size:var(--bodyP);line-height:1.6;color:#fffefa}
+.pr-quote figcaption{margin-top:14px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,254,250,.55)}
+.pr-row{border-bottom:1px solid rgba(255,254,250,.14);padding:24px 0 8px}
+.pr-row h3{margin:0 0 12px;font-size:clamp(18px,1.45vw,22px);line-height:1.3;font-weight:400;color:#fffefa}
+.pr-row a,.pr-text a{color:#fffefa;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){.pr-sec .ab-faq-grid{grid-template-columns:minmax(0,1fr);gap:20px}}
+/* News (single story): the grid no longer flexes to the section height, so give the card its own height */
+.nw .nw-grid.nw-one{flex:none !important;height:auto !important;min-height:0 !important;grid-template-rows:auto !important;overflow:visible}
+.nw .nw-one .nw-feat{height:auto !important;min-height:clamp(380px,52vh,620px) !important;aspect-ratio:auto}
+@media (max-width:900px){.nw .nw-one .nw-feat{min-height:440px !important}}
+
+/* ---------- Press release on phones (11 Dec): no broken words or lines ----------
+   Hyphenated words (market-ready, seed-funded…) and "Abu Dhabi" are kept on one line, paragraphs avoid leaving one
+   word alone on their last line, and the title's lines are balanced. */
+.pr-intro .nb,.pr-sec .nb{white-space:nowrap}
+.pr-text p,.pr-row p,.pr-quote blockquote,.pr-intro .ab-lede{text-wrap:pretty}
+.pr-intro h1{text-wrap:balance}
+
+/* (11 Dec) brand fonts only: the root element carries PP Mori as well, so nothing on any page falls back to a browser default */
+html{font-family:var(--sans)}
 
 /* =====================================================================
-   Website (CMS) additions. Everything above is the design build (demo-dark-v9.1), unchanged.
+   Website (CMS) additions. Everything above is the design build (demo-dark-v9.2), unchanged.
    When a new design build replaces this file, carry this block over.
    ===================================================================== */
+/* ---------- Motion: the website's own timings (12 Dec). Three kinds of movement, one set of numbers each. Use these
+   in anything added below; the design build above keeps its own values.
+   - coming in   (text lines rising):            --t-in   on --e-in, lines --t-step apart
+   - changing    (accordions, arrows, the menu): --t-move on --e-move
+   - fading      (buttons, cards, icons):        --t-fade on --e-fade
+   - small and quick (hover, a floating button): --t-quick
+   ---------- */
+:root{--e-in:cubic-bezier(.16,1,.3,1);--e-move:cubic-bezier(.7,0,.2,1);--e-fade:ease;
+  --t-in:1.1s;--t-move:.7s;--t-fade:.7s;--t-quick:.3s;--t-step:80ms}
 /* the loader is skipped when the visitor comes from another page of the site (set in PageView.tsx before first paint) */
 html.ld-skip #ldr{display:none}
 /* Products tabs: no box around a tab when it takes keyboard focus (it showed after using the arrow keys on a tab).
@@ -702,12 +762,8 @@ html.ld-skip #ldr{display:none}
 .ct-captcha:empty,.ct-captcha .cf-turnstile:empty{display:none}
 .ct-captcha{margin:4px 0 0}
 
-/* ---------- footer in view: the whole header steps aside, not only the logo (the footer has its own links) ---------- */
-.nav{transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s}
-html.at-foot .nav{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.7,0,.2,1),transform .45s cubic-bezier(.7,0,.2,1),visibility 0s .45s}
-html.at-foot .nav > *{pointer-events:none}
-/* the design build shows the logo again at the footer ("Header logo no longer hides"); the client asked to keep hiding it with the menu */
-html.at-foot .brand{opacity:0 !important;pointer-events:none !important;visibility:hidden !important}
+/* ---------- footer in view: the header stays (12 Dec, client request). It used to fade out there, logo and menu, on an
+   earlier request; the rules were removed. The build's own rule that hides the logo is overridden further up. ---------- */
 
 /* ---------- contact form: while an enquiry is being sent, the button shows a loader in place of its label ---------- */
 .ct-form .sq.is-busy{cursor:progress}
@@ -724,5 +780,213 @@ html.at-foot .brand{opacity:0 !important;pointer-events:none !important;visibili
    card grid was still sized as "what is left of a full screen", which is now nothing, so the story collapsed to a
    2px line. The grid gets a height of its own; the card and its type keep scaling with the screen as before. */
 @media (min-width:901px){
-  main > #news.nw .nw-grid{flex:none !important;height:clamp(380px,62svh,640px) !important}
+  main > #news.nw .nw-grid:not(.nw-one){flex:none !important;height:clamp(380px,62svh,640px) !important}
+}
+
+/* Robot cards (website change, 11 Dec, client request): nothing re-wraps while the cards open and close.
+   - The tag after a name ("coming soon") always sits on its own line under the name, pointed at or not.
+   - Names and tags stay on one line each. They are sized from the row's width (container units), so the longest
+     ("Delivery Bot", "coming soon": up to 5.75em wide) still fits the narrowest state of a card, and the cards narrow a little less than before
+     (1 / 1.5 instead of .8 / 1.9: an open card takes 43% of the row, not 54%).
+   - The description is set to the width it has in a fully open card, so it is revealed as the card grows instead
+     of re-flowing word by word. --n is the number of cards, set on .prod-row by Blocks.tsx. */
+.prod-row .prod:hover .prod-soon-tag,.prod-row .prod:focus-within .prod-soon-tag{display:block}
+.prod-row .prod:hover .prod-soon-dash,.prod-row .prod:focus-within .prod-soon-dash{display:none}
+@media (min-width:901px){
+  .cp-robots .prod-row{container-type:inline-size}
+  .cp-robots .prod-row:hover .prod,.cp-robots .prod-row:focus-within .prod{flex-grow:1}
+  .cp-robots .prod-row .prod:hover,.cp-robots .prod-row .prod:focus-visible,.cp-robots .prod-row .prod:focus-within{flex-grow:1.5}
+  .cp-robots .prod-name,.cp-robots .prod-soon-tag{white-space:nowrap}
+  .cp-robots .prod-name{font-size:min(40px,3.6cqw,calc(((100cqw - (var(--n,3) - 1) * 10px) / (1.5 + (var(--n,3) - 1)) - 44px) / 5.75))}
+  .cp-robots .prod-info .prod-desc{max-width:none;width:min(34ch,calc((100cqw - (var(--n,3) - 1) * 10px) * 1.5 / (1.5 + (var(--n,3) - 1)) - 44px))}
+}
+/* ...and the text opens in step with the card (same 11 Dec request). Before, the text's height ran from 0 to a fixed
+   320px in .7s while the card took .9s; as the text is only about half that tall, it had fully appeared when the card
+   was half open, and on closing it waited before moving. Now its real height, its gap and its fade all run on the
+   card's own .9s curve. Only where cards open on hover; on touch screens the text is always shown (rule further up). */
+@media (min-width:901px) and (hover:hover){
+  .cp-robots .prod .prod-info{display:grid;grid-template-rows:0fr;max-height:none;margin-top:0;opacity:0;
+    transition:grid-template-rows .9s cubic-bezier(.7,0,.2,1),margin-top .9s cubic-bezier(.7,0,.2,1),opacity .9s cubic-bezier(.7,0,.2,1)}
+  .cp-robots .prod .prod-info > .prod-desc{min-height:0;overflow:hidden}
+  .cp-robots .prod-row .prod:hover .prod-info,.cp-robots .prod-row .prod:focus-within .prod-info{grid-template-rows:1fr;margin-top:16px;opacity:1}
+}
+@media (min-width:901px) and (hover:hover) and (prefers-reduced-motion:reduce){
+  .cp-robots .prod,.cp-robots .prod .prod-info{transition:none}
+}
+
+/* Products tabs on the left (website change, 11 Dec, client request): the text under a tab opens and closes smoothly.
+   Before, its height ran between 0 and a fixed 240px although the text is about half that tall, so an opening tab
+   was fully open half way through and a closing one waited, then snapped shut: the list jumped. Now the real height
+   is animated (a grid row from 0fr to 1fr around the inner .cp-di, which Blocks.tsx adds), on the same curve and
+   time as the tab's top line, so the tab that closes and the tab that opens move together. The gap above the text
+   is inside the clipped part, so it opens and closes with it. */
+.cp2 .cp-d{display:grid !important;grid-template-rows:0fr;max-height:none !important;margin-top:0 !important;
+  transition:grid-template-rows var(--t-move) var(--e-move),opacity var(--t-move) var(--e-move) !important}
+.cp2 .cp-d > .cp-di{display:block;min-height:0;overflow:hidden}
+.cp2 .cp-d > .cp-di::before{content:"";display:block;height:min(16px,1.8vh)}   /* the gap between a tab's title and its text */
+.cp2 .cp-it.on .cp-d{grid-template-rows:1fr}
+@media (prefers-reduced-motion:reduce){.cp2 .cp-d{transition:none !important}}
+
+/* Products, left column on desktop (website change, 11 Dec, client request): the headline, the tabs and the button
+   are spread over the height of the stage beside them: headline level with its top, button level with its bottom,
+   tabs between. The list's own margins stay as the smallest gaps, for short screens where there is no room to spare. */
+@media (min-width:901px){
+  .cp2 .cp-body > .cp-text{align-self:stretch;justify-content:space-between}
+}
+
+/* Solutions, the text on each banner (website change, 11 Dec, client request): the hero's entrance, reused.
+   .sv-in is set by site.js while the banner is on screen (see there), and the same script splits the name, the
+   tagline and the description into lines (.pl > .pli), numbers them in reading order (--i) and sets .in on each
+   group of text (name and tagline; description and button) when that group is itself on screen. Each line rises
+   from behind its own edge in the hero's 1.1s on the hero's curve, 80ms apart. Only the name and tagline
+   animate; the description and button are simply there (.still).
+   Before, the fade (.9s) and the rise (1.1s, 26px) ran on different clocks, started when the banner was already
+   half way up, and reversed when the next banner took over. */
+@media (min-width:901px) and (prefers-reduced-motion:no-preference){
+  /* .still: the description and the button, which do not animate (client decision): always visible */
+  .sv-card .sv-body > *{transform:none;translate:none;transition:opacity var(--t-fade) var(--e-fade);transition-delay:calc(var(--i,0) * var(--t-step))}
+  .sv-card .sv-body > :not(.in):not(.is-lines):not(.still){opacity:0}
+  .sv-card .sv-body > .in{opacity:1}
+  .sv-card .sv-body > .still{opacity:1;transition:none}
+  .sv-card .sv-body > .is-lines{opacity:1;translate:none;transition:none}
+  .sv-card .sv-body .pl{display:block;overflow:hidden;white-space:nowrap;padding:.08em 0 .16em;margin:-.08em 0 -.16em}
+  .sv-card .sv-body .pli{display:block;transform:translateY(125%);transition:transform var(--t-in) var(--e-in);transition-delay:calc(var(--i,0) * var(--t-step))}
+  .sv-card .sv-body > .in .pli{transform:none}
+  /* leaving the screen at the bottom: reset at once, out of sight, so the next arrival plays cleanly */
+  .sv-card:not(.sv-in):not(.is-on) .sv-body > *,.sv-card:not(.sv-in):not(.is-on) .sv-body .pli{transition:none}
+}
+
+/* Menu (website change, 11 Dec, client request): one dot that slides between the links instead of a dot per link
+   popping in and out. site.js adds .nav-dot and .has-dot and moves the dot; without the script the per-link dots stay. */
+.nav-links.has-dot .nav-item > a::after{display:none !important}
+.nav-dot{position:absolute;left:0;top:0;width:5px;height:5px;margin-left:-2.5px;background:#E4E4E1;opacity:0;pointer-events:none;
+  transition:transform .45s cubic-bezier(.22,.61,.36,1),opacity .25s}
+@media (prefers-reduced-motion:reduce){.nav-dot{transition:opacity .25s}}
+
+/* Hero entrance (website change, 11 Dec, client request): one sequence on one clock, in reading order.
+   Headline words rise 50ms apart (in the build the third word of the first line had no delay and came in before
+   the others), the second line at .2s, then the paragraph line by line from .3s, 80ms apart, each rising from
+   behind its own edge like the headline, then the button. Everything uses the headline's 1.1s and curve.
+   html.h-js is set before paint (PageView.tsx) and site.js splits the paragraph into .pl > .pli lines; without the
+   script the build's block fade stays. */
+@media (prefers-reduced-motion:no-preference){
+  .hero2 #l1 .w:nth-child(1) .wi{animation-delay:0s}
+  .hero2 #l1 .w:nth-child(2) .wi{animation-delay:.05s}
+  .hero2 #l1 .w:nth-child(3) .wi{animation-delay:.1s}
+  .hero2 #l1 .w:nth-child(4) .wi{animation-delay:.15s}
+  .hero2 #l1 .w:nth-child(n+5) .wi{animation-delay:.2s}
+  .hero2 #l2 .w .wi{animation-delay:.2s}
+  html.h-js:not(.in-preview) .hero2 .side{animation:none}
+  html.h-js:not(.in-preview) .hero2 #para:not(.is-in){opacity:0}
+  .hero2 #para .pl{display:block;overflow:hidden;white-space:nowrap}
+  .hero2 #para .pli{display:block;animation:h-rise 1.1s var(--ease) backwards}
+  /* the button only fades, on a gentle curve (see the Solutions note below) */
+  html.h-js:not(.in-preview) .hero2 .ctas{animation:btn-fade 1s ease calc(.3s + var(--pl,3) * .08s) backwards}
+  @keyframes btn-fade{from{opacity:0}}
+}
+
+/* Robot cards, the description (website change, 11 Dec, client request): smaller than the body size used beside
+   it. At 22px the open card held about 22 characters a line and ran to eight lines; at 18px it reads as a caption
+   to the photo, in five or six. The name keeps its size, which matches the tab titles on the left. */
+@media (min-width:901px){
+  .cp-robots .prod .prod-info .prod-desc{font-size:clamp(15px,1.2vw,18px) !important;line-height:1.5 !important}
+}
+
+/* Body text (website change, 11 Dec, client request): at most 20px on desktop, where the build goes up to 22px.
+   Most paragraphs sit in narrow columns, where 22px gave 35 to 40 characters a line. Still fluid: 18px up to a
+   1320px window, 20px from 1467px. Phones keep the build's 17px. */
+@media (min-width:901px){:root{--bodyP:clamp(18px,1.364vw,20px)}}
+
+/* Contact (website change, 11 Dec, client request): room under the form. The sections here have no bottom padding
+   (the next section's top padding makes the gap), but the footer has none at the top, so its top line touched the
+   Send button. */
+main > #contact.ct{padding-bottom:clamp(56px,9vh,96px) !important}
+
+/* "Back to top" (website change, 11 Dec, client request): the button follows the page instead of sitting in the
+   footer's bottom row. It is fixed to the bottom right corner, comes in once the visitor has scrolled down a screen
+   (.on, set by site.js) and, at the footer, is pushed up by the copyright line, which now ends the row on the
+   right. Under the phone menu and the header. */
+.to-top{position:fixed;right:var(--gr);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:50;width:44px;height:44px;background:rgba(0,0,0,.55);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);
+  transition:opacity var(--t-quick) var(--e-fade),transform var(--t-quick) var(--e-fade),visibility 0s var(--t-quick),background var(--t-quick),color var(--t-quick)}
+.to-top.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity var(--t-quick) var(--e-fade),transform var(--t-quick) var(--e-fade),visibility 0s,background var(--t-quick),color var(--t-quick)}
+/* at the footer the copyright line pushes the button up as it scrolls in: --lift is set by site.js on every scroll frame, so it moves with the page (no jump) */
+.to-top{translate:0 calc(var(--lift,0) * -1px)}
+html.ld-lock .to-top,.menu-on .to-top{opacity:0 !important;pointer-events:none !important}
+@media (prefers-reduced-motion:reduce){.to-top,.to-top.on{transition:opacity .2s,visibility 0s;transform:none}}
+/* with the button gone from the footer's bottom row, the row is the logo and the copyright line, which ends at the right edge */
+.ft3-sign{grid-template-columns:auto minmax(0,1fr)}
+@media (max-width:900px){.ft3-sign{grid-template-columns:minmax(0,1fr)}}
+
+/* One motion on the site (website change, 11 Dec, client request): text rises line by line, and nothing else travels.
+   - Media ([data-rv="open"]: the About videos, the photo reel, an article's cover) is simply there, like the photos and
+     videos on the home page. In the build it opens out from a smaller, zoomed-in crop.
+   - Everything else that the build fades up as a block ([data-rv="rise"]: button rows, the News card, lists, an
+     article's text) fades in where it stands, like the hero's button, without the 32px rise.
+   The markup keeps the build's data-rv values. */
+.js-rv [data-rv="open"]:not(.is-in){clip-path:inset(0 0 0 0 round 12px)}
+.js-rv [data-rv="open"]:not(.is-in) > video{scale:1}
+.js-rv [data-rv="rise"]:not(.is-in){transform:none}
+
+/* Section and page headings do not animate in (website change, 11 Dec, client request). The build fades them up as a
+   block ([data-rv="rise"]); here they are simply there, and the text under them does the moving. The hand-drawn mark
+   still draws itself when the heading comes into view (brand.js). */
+.js-rv .nh-h[data-rv]:not(.is-in){opacity:1;transform:none}
+.js-rv .nh-h[data-rv]{transition:none}
+
+/* Body text comes in line by line, like the hero's paragraph (website change, 11 Dec, client request).
+   site.js cuts the paragraphs into .pl > .pli lines (.lx on the block); --st is the step between lines. In an article's
+   text and the contact intro (.lxc on the container) each paragraph is its own block and the container does not fade. */
+@media (prefers-reduced-motion:no-preference){
+  .js-rv .lx[data-rv]:not(.is-in),.js-rv .lxc[data-rv]:not(.is-in){opacity:1;transform:none}
+  /* room for descenders under the mask, on the bottom only: top and bottom margins of neighbouring lines would collapse
+     and make the block a pixel a line taller than the plain text it is swapped back to */
+  .lx .pl{display:block;overflow:hidden;white-space:nowrap;padding:0 0 .2em;margin:0 0 -.2em}
+  .lx .pli{display:block;transition:transform var(--t-in) var(--e-in) calc(var(--d,0ms) + var(--i,0) * var(--st,var(--t-step)))}
+  .js-rv .lx:not(.is-in) .pli{transform:translateY(125%);transition:none}
+}
+/* Questions: the plus sign and an open answer fade in with their question's line (site.js: .lx on the question) */
+@media (prefers-reduced-motion:no-preference){
+  .faq-list.lxc summary i,.faq-list.lxc .faq-a{transition:opacity var(--t-fade) var(--e-fade) .25s}
+  .js-rv .faq-list.lxc .faq-it:has(summary > .lx:not(.is-in)) :is(summary i,.faq-a){opacity:0;transition:none}
+}
+/* Questions open and close like the Products tabs on the home page: the plus sign turns on the same time and curve */
+.faq-it summary i::before,.faq-it summary i::after{transition:transform var(--t-move) var(--e-move)}
+/* Buttons right under a text come in with that text, not on their own: they wait for it, then fade in after its last
+   line (site.js sets their --d), like the hero's button. Without this the row has its own trigger point further down
+   the page and arrives out of step. */
+.js-rv [data-rv]:not(.is-in) + .ab-ctas[data-rv]{opacity:0 !important}
+.js-rv p[data-rv].is-in + .ab-ctas[data-rv]:not(.is-in){opacity:1}
+/* and every button row fades on the hero button's gentle curve (ease), a little quicker than at page load (.7s, not 1s)
+   so it lands with the text beside it */
+.js-rv .ab-ctas[data-rv]{transition:opacity var(--t-fade) var(--e-fade) var(--d,0ms)}
+/* Solutions: the video sits exactly on its photo while one fades into the other (website change, 12 Dec, client
+   request). Blocks.tsx gives the video the photo's focus point, and neither of them zooms: the build drifts the photo
+   from 106% to 100% over 7s (v2.css), which is switched off here. With the video held on the photo's frame during
+   the fade (filmEnter in site.js), a picture that should be still was moving, and phones never had the drift. */
+.sv-card .sv-still,.sv-card .sv-film{transform:none !important}
+/* Products tabs on the home page arrive like the Questions on About Us: each name rises as a line (site.js), and its
+   arrow and the open tab's text fade in with it */
+@media (prefers-reduced-motion:no-preference){
+  .js-rv .cp-list.lxc .cp-it:has(.cp-tx.lx:not(.is-in)) :is(.cp-ar,.cp-d){opacity:0 !important;transition:none !important}
+  /* while the name is rising (.lx.is-in, until site.js puts the plain text back): the arrow and the open tab's text fade
+     in on exactly the Questions' timing (.8s, ease, .25s later), so the two accordions arrive alike. Keep them equal. */
+  .cp-list.lxc .cp-it:has(.cp-tx.lx.is-in) .cp-ar{transition:opacity var(--t-fade) var(--e-fade) .25s !important}
+  .cp-list.lxc .cp-it:has(.cp-tx.lx.is-in) .cp-d{transition:opacity var(--t-fade) var(--e-fade) .25s !important}
+}
+/* Policy page: the date line sits above the text column's top line (website change, 12 Dec) */
+.lg-main{min-width:0;max-width:68ch}
+.lg-main .lg-date{margin:0 0 14px}
+/* Motion, the last stragglers (12 Dec):
+   - whatever still fades in as a block on scroll (the News card, an article's quote) uses the one fade, not the build's
+     .9s on the fast-start curve, which read as a pop;
+   - a Products tab's arrow turns with its panel (same time and curve), as the plus sign of a question does. */
+.js-rv [data-rv="rise"]:not(.lx):not(.ab-ctas):not(.nh-h){transition:opacity var(--t-fade) var(--e-fade) var(--d,0ms)}
+.cp2 .cp-ar{transition:transform var(--t-move) var(--e-move),opacity var(--t-quick)}
+/* Solutions, a video that starts on its photo's frame (.sv-held, from "Video starts at"): the two pictures are the
+   same, so the build's 1.4s cross-fade only delayed the moment the footage starts to move. A short fade instead;
+   filmFade in site.js is this plus a little. Touch screens already cut in quickly (.3s, further up). */
+@media (hover:hover) and (min-width:901px){
+  .sv-card.sv-held .sv-film{transition:opacity .4s var(--e-fade)}
+  .sv-card.sv-held.is-live .sv-still{transition:opacity .4s var(--e-fade) .05s}
 }

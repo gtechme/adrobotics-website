@@ -170,7 +170,7 @@ The seed refuses to run again while content exists. Users are not seeded: the fi
 
 ## Replacing the content with the seed
 
-`pnpm seed:replace` puts an environment's content back to what `src/seed.ts` holds. It was added for design v9.1 (11 December 2026), where the content changed shape along with the layout.
+`pnpm seed:replace` puts an environment's content back to what `src/seed.ts` holds. It was added for design v9.1 (11 December 2026), where the content changed shape along with the layout, and is needed again for v9.2 (new copy, the press release, the privacy page).
 
 It **deletes** every page, solution, robot, news article, social post, question, People photo and media file (the files in Blob too), loads them again from the seed, and overwrites the Menu and Footer. It keeps users, enquiries and the enquiry email settings. Anything an editor changed since the last seed is lost, so agree it with the client first.
 

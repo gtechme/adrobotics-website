@@ -1,6 +1,6 @@
 import type { Field } from 'payload'
 
-export const LINK_HELP = 'A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about. Another site: the full address starting with https://'
+export const LINK_HELP = 'A section of the home page: /#solutions, /#products, /#news, /#social, /#contact. A page: /about, /privacy. Another site: the full address starting with https://'
 
 /** A piece of link text and where it goes. */
 export const linkFields = (): Field[] => [

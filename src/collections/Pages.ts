@@ -53,7 +53,7 @@ export const Pages: CollectionConfig = {
               blocks: pageBlocks,
               admin: {
                 initCollapsed: true,
-                description: 'The page, top to bottom. Drag a section to move it, open it to edit, or add one at the end. Most sections can be used once per page; the three plain ones (Text, Text with picture, Text with cards) can repeat.',
+                description: 'The page, top to bottom. Drag a section to move it, open it to edit, or add one at the end. Most sections can be used once per page; "Text" and "Text with video" can repeat.',
               },
               required: true,
               validate: (value: unknown) => {

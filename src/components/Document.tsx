@@ -3,7 +3,7 @@ import { LivePreviewListener } from './LivePreviewListener'
 import { SiteScripts } from './SiteScripts'
 
 /** Bump when a file in public/assets changes, so browsers fetch the new one. */
-const V = '20261211c'
+const V = '20261213p'
 
 const base = [`/assets/vendor/lenis.min.js`, `/assets/js/site.js?v=${V}`, `/assets/js/brand.js?v=${V}`]
 
@@ -26,10 +26,10 @@ export function Document({
         {preview && <meta name="robots" content="noindex, nofollow" />}
         {/* the page is black from the first paint, before the stylesheets arrive (no white flash on phones) */}
         <style dangerouslySetInnerHTML={{ __html: 'html,body{background:#000;color:#FFFEFA}' }} />
-        <link rel="icon" type="image/png" href="/brand/favicon.png" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png" />
         <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&display=swap" />
         <link rel="stylesheet" href={`/assets/css/site.css?v=${V}`} />
         <link rel="stylesheet" href={`/assets/css/v2.css?v=${V}`} />
         <link rel="stylesheet" href={`/assets/css/brand.css?v=${V}`} />

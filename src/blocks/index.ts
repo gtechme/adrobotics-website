@@ -196,6 +196,7 @@ export const PageIntro: Block = {
         { name: 'videoPoster', type: 'upload', relationTo: 'media', label: 'Video cover image', admin: { width: '50%', description: 'Shown until the video starts.' } },
       ],
     },
+    { name: 'videoStart', type: 'number', min: 0, label: 'Video starts at (seconds)', admin: { step: 0.1, description: 'Optional. Where the video starts the first time it plays, for example 8.5. Use the moment the cover image was taken from, so the video carries on from it. Leave empty to start at the beginning. When the video repeats, it plays from the beginning.' } },
   ],
 }
 
@@ -215,6 +216,7 @@ export const TextWithVideo: Block = {
       admin: { description: 'One or more silent videos. They play one after the other, on a loop, while the section is on screen. The visitor can pause them.' },
     },
     { name: 'videoPoster', type: 'upload', relationTo: 'media', label: 'Video cover image', admin: { description: 'Shown until the first video starts.' } },
+    { name: 'videoStart', type: 'number', min: 0, label: 'Video starts at (seconds)', admin: { step: 0.1, description: 'Optional. Where the video starts the first time it plays, for example 8.5. Use the moment the cover image was taken from, so the video carries on from it. Leave empty to start at the beginning. When the video repeats, it plays from the beginning.' } },
     { name: 'flip', type: 'checkbox', label: 'Put the video on the right', defaultValue: false, admin: { description: 'Unticked, the video is on the left and the text on the right.' } },
   ],
 }
@@ -248,14 +250,25 @@ export const RichTextBlock: Block = {
   admin: { group: 'Page sections', disableBlockName: true },
   fields: [
     headline({ label: 'Section heading (optional)' }),
-    { name: 'content', type: 'richText', label: 'Text', required: true, admin: { description: 'For longer writing such as terms or a privacy policy.' } },
+    { name: 'content', type: 'richText', label: 'Text', required: true, admin: { description: 'For a longer piece of writing inside a page. A whole policy page (privacy, terms) has its own section: "Policy page".' } },
+  ],
+}
+
+export const LegalBlock: Block = {
+  slug: 'legal',
+  labels: { singular: 'Policy page (title and long text)', plural: 'Policy page (title and long text)' },
+  admin: { group: 'Page sections', disableBlockName: true },
+  fields: [
+    headline({ label: 'Page title', admin: { description: 'The large title, which stays on the left while the text scrolls.' } }),
+    { name: 'dateLine', type: 'text', label: 'Small line under the title', admin: { description: 'For example "Last updated: December 2026".' } },
+    { name: 'content', type: 'richText', label: 'Text', required: true, admin: { description: 'The whole policy. Use "Heading 2" for each part\'s heading.' } },
   ],
 }
 
 export const pageBlocks: Block[] = [
   Hero, SolutionsBlock, ProductsBlock, NewsBlock, SocialBlock, ContactBlock,
-  PageIntro, TextWithVideo, TeamBlock, FaqBlock, RichTextBlock,
+  PageIntro, TextWithVideo, TeamBlock, FaqBlock, RichTextBlock, LegalBlock,
 ]
 
 /** These sections are driven by scripts that expect exactly one of them on a page. */
-export const oncePerPage = ['hero', 'solutions', 'products', 'news', 'social', 'contact', 'pageIntro', 'team', 'faq']
+export const oncePerPage = ['hero', 'solutions', 'products', 'news', 'social', 'contact', 'pageIntro', 'team', 'faq', 'legal']

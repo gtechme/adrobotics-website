@@ -48,13 +48,17 @@ Something caused React to re-render the markup under the scripts. Check that you
 
 `muted` is missing from the rendered `<video>`. React omits it on the server; write the tag as an HTML string, as the solution and robot cards do.
 
+### The page will not scroll while the pointer is over a box
+
+The box has `data-lenis-prevent`, which tells the smooth scrolling to leave the wheel to that element, and `v2.css` stops the scroll passing on to the page. Fine for a box that is always full; for one that is often empty, keep the attribute only while it can scroll, as the last block of `site.js` does for the contact form's Message box.
+
 ### The page stays black after loading
 
 Only `loader.js` lifts the loader. Since design v9.1 the inline gate in `PageView.tsx` lifts it anyway after 6.5 seconds or after a script error, so a black page that never clears means the gate itself did not run. Check the browser console and that the page has a Hero section.
 
 ### The news story is a thin line on a wide screen
 
-The rule that gives the desktop News grid its height is missing. It is the last rule of the "Website (CMS) additions" block at the end of `brand.css`, and has to be put back after taking a new design build. See [Front end](frontend.md#taking-a-new-design-build).
+The rule that gives the desktop News grid its height is missing. It is in the "Website (CMS) additions" at the end of `brand.css`, and has to be put back after taking a new design build. See [Front end](frontend.md#taking-a-new-design-build).
 
 ### A migration fails on deploy with "Cannot add a NOT NULL column" or "no such column"
 

@@ -38,7 +38,9 @@ export const findSection = <T extends Section['blockType']>(page: Page | null, t
 
 /**
  * Pages that open on the full-screen hero are styled as the home page and play the loader.
- * Every other page takes the inner-page styles, which the stylesheets key off <body class="about">.
+ * Every other page takes the inner-page styles, which the stylesheets key off <body class="about">. A policy page adds
+ * "legal": a black fade under the menu, so the long text does not show through it while scrolling.
  */
 export const hasHero = (page: Page | null): boolean => Boolean(findSection(page, 'hero'))
-export const bodyClass = (page: Page | null): string | undefined => (hasHero(page) ? undefined : 'about')
+export const bodyClass = (page: Page | null): string | undefined =>
+  hasHero(page) ? undefined : findSection(page, 'legal') ? 'about legal' : 'about'

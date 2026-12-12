@@ -1,13 +1,48 @@
+# Website (CMS) · design v9.2 applied (11 Dec)
+
+The editable website was brought up to the design build "demo-dark-v9.2" (its own notes are in the "Phone fixes" section further down). What changed on the website:
+
+- **Copy:** the hero headline reads "Robotics for real-world work". The robots are written in lower case with "our" (our humanoid, our robodog, our delivery bot). The robot card titles keep a capital: "Humanoid", "Robodog", "Delivery bot". "Facility management" and "Critical infrastructure" are in sentence case. The first two paragraphs of "What we do" on About Us are the new ones.
+- **Press release page:** the News card now opens the article "AD Robotics launches at a $1 billion valuation" on its own page (`/news/ad-robotics-launches`). Any news article can have such a page: it is written in the admin, under News, on the "Full article" tab. As in the design, the exact day, the General Catalyst quote, and the "About" notes for General Catalyst and Human Capital are left out until confirmed.
+- **Privacy policy page:** the designer's text is on the site at `/privacy`, linked from the footer, and editable under Pages. It is for the client's legal review.
+- **Terms and conditions:** the footer link is removed, because there is no such page yet.
+- **Social links:** LinkedIn only for now. The "Follow us" section is no longer on the home page.
+- **Products list:** each heading has a small arrow that flips when it is open. On phones, tapping an open heading closes it.
+- **Fonts:** only the brand fonts (PP Mori and PP Eiko) are used on the site. Nothing is loaded from Google Fonts any more.
+- **Tab icon:** the new AD emblem on a black circle.
+- **Back to top:** the round arrow button now follows the page in the bottom right corner once you have scrolled down a screen, instead of sitting only in the footer. The copyright line ends the footer on the right.
+- **One motion:** text comes in line by line and nothing else moves. Videos and photos are simply there, as on the home page (on About Us they used to "grow" into place), and buttons, the News card and lists fade in where they stand instead of sliding up.
+- **Home page:** the Solutions intro and the News card now come in as you scroll to them, as on About Us. In the design build these entrances were switched off on the home page by mistake.
+- **Videos start where their photo was taken:** the Solutions videos (Security, Facility management, Critical infrastructure) and the two About Us videos now begin at the moment their photo or cover image shows, instead of jumping to the beginning. A new setting, "Video starts at (seconds)", holds this for each video. On the Solutions banners the video also sits exactly on its photo (same position; the photo's slow zoom was removed) and stays still on that frame while it fades in, then starts to move, so the change from photo to video cannot be seen.
+- **Motion tidied:** the site's animations now share one small set of timings (text coming in, things opening and closing, things fading in). Visible differences are small: the News card fades in more gently, a product tab's arrow turns in step with its panel, and the back to top button appears a touch quicker.
+- **Privacy policy:** "Last updated" moved from under the title to the top of the text column, above its line.
+- **Menu at the bottom of the page:** the logo and menu now stay on screen when you reach the footer. They used to fade out there.
+- **About Us videos:** the one beside the title plays as soon as the page opens. The one beside "What we do" shows its cover image for a moment, as the text comes in, before it starts to play.
+- **Facility management photo replaced** by an earlier frame of the same shot (the robodog under the rooftop ducts, a little further away). The photo first chosen was a fraction of a second before the video changes shot, so the video cut away as it faded in.
+- **Logistics photo replaced** by a frame taken from its video (the corridor, the popcorn and the resident at the door, 10 seconds in), because the earlier photo was not in the video.
+- **Questions on About Us:** an answer now opens and closes with the same timing and easing as the product tabs on the home page.
+- **Text:** short body text comes in line by line, like the hero's paragraph: the Solutions intro, the contact section's text, the About Us paragraphs and the press release, where each paragraph comes in as you reach it. The questions on About Us and the product tabs on the home page rise in one after the other. The privacy policy does not animate.
+- **Headings:** section and page headings no longer animate in. They are simply there, and the text under them comes in.
+- **Kept from the website, not in the design build:** the refinements agreed on 11 December (robot cards that do not re-wrap, the smooth Products list, the hero and Solutions text entrances, the sliding menu dot, body text at 20px, the space under the contact form).
+
 # Website (CMS) · design v9.1 applied (11 Dec)
 
 The editable website was brought up to the approved design build "demo-dark-v9.1", described in the sections below. The earlier layout was replaced completely. Decisions taken while applying it:
 
 - **Contact form:** the optional Message field from the design is part of an enquiry. It is saved in the admin and included in the email to the team.
 - **Header at the footer:** the whole header, logo included, still hides when the footer is in view. The design build shows the logo again there; the earlier decision stands.
-- **Privacy policy:** the page is to be supplied. Until then the footer's Terms and Privacy links lead nowhere.
+- **Privacy policy:** the page is to be supplied. Until then the footer's Terms and Privacy links lead nowhere. (Supplied with design v9.2, see above.)
 - **About Us is editable:** the opening video and its two buttons, the videos beside "What we do", and the People section's text, buttons and photos can be changed in the admin.
 - **Removed from the admin, with their content,** because the design no longer has them: the Careers section (the job listing is now the "Join us" link), Text with cards (Vision and Mission), Text with picture, the hero's video button, the office line beside the contact form, the news intro and "All articles" button, and the footer's legal line (Terms and Privacy are now the fourth footer column).
 - **News on wide screens:** in the design build the single story collapsed to a thin line on screens wider than 900px, after the 10 December spacing change. On the website the story keeps its height.
+
+# demo-dark-v9.2 · Phone fixes (11 Dec)
+
+- **Intelligence layer caption on phones:** the "Intelligence layer" label no longer sits under the logo among the robots and route lines. It is now pinned to the top of the map image, centred on a dark fade, so it reads clearly. Desktop is unchanged.
+- **News article (press release) paragraphs on phones:** hyphenated words such as "market-ready", "seed-funded" and "cutting-edge" no longer split across two lines, and "Abu Dhabi" always stays on one line. Paragraphs no longer leave a single word alone on their last line, and the title's lines are balanced. The page layout is unchanged.
+- **Brand fonts only (PP Mori and PP Eiko):** every small label (dates, tags, "News", nav numbers, captions, the Intelligence layer caption, form labels) was set in IBM Plex Mono, loaded from Google Fonts. These now use PP Mori, with the same size, spacing and capitals. The Google Fonts link is removed from all four pages. Inter, which was only a backup font, is removed along with its files. All pages now load only PP Mori (Extralight, Regular, Semibold) and PP Eiko Thin, all bundled in assets/fonts, so nothing is missing.
+- **Root font:** the page root also uses PP Mori, so nothing falls back to a browser default font.
+- **Cache:** the CSS and JS links carry a new version (`?v=20261211c`), so browsers that cached the earlier styles load the brand fonts.
 
 # demo-dark-v9.1 · Mobile stability fix (10 Dec)
 

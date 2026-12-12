@@ -78,7 +78,9 @@
     }
     function place() {
       var x = 0, w = el.offsetWidth, h = el.offsetHeight, top0 = 0;
-      if (host !== el) { var hr = host.getBoundingClientRect(), er = el.getBoundingClientRect(); x = er.left - hr.left; w = er.width; h = er.height; top0 = er.top - hr.top; }
+      if (host !== el) { var hr = host.getBoundingClientRect(), er = el.getBoundingClientRect(); x = er.left - hr.left; w = er.width; h = er.height; top0 = er.top - hr.top;
+        /* website: the word may still be rising in its mask when the mark is placed; measure where it will rest */
+        try { var tf = getComputedStyle(el).transform; if (tf && tf !== 'none') { var mt = new DOMMatrix(tf); x -= mt.m41; top0 -= mt.m42; } } catch (err) {} }
       var k = parseFloat(el.getAttribute('data-hl-w')) || (under ? 1.12 : 1.2), sw = w * k, sh = sw * ar;
       // keep the drawing's proportions, but never let an underline hang into the text below: cap its height
       var cap = under ? fs * 1.2 : 1e9;      // underlines run the full width of the phrase; loops wrap the whole word
@@ -109,7 +111,7 @@
       hide(); requestAnimationFrame(function () { requestAnimationFrame(go); });
     }
     if (!reduce) hide();
-    var start = el.closest('.hero2') ? function (fn) { afterLoader(function () { setTimeout(fn, 1500); }); } : function (fn) { whenSeen(el, function () { setTimeout(fn, 300); }, 0.9); };
+    var start = el.closest('.hero2') ? function (fn) { afterLoader(function () { var w = el.closest('.hero2').querySelector('.wi'), a = w && w.getAnimations && w.getAnimations()[0]; setTimeout(fn, a ? Math.max(0, 200 - (Number(a.currentTime) || 0)) : 0); })   /* website: the stroke starts 0.2s into the headline's own animation (1.5s after this script ran, in the build), so it is drawn as the text lands instead of trailing it */; } : function (fn) { whenSeen(el, function () { setTimeout(fn, 300); }, 0.9); };
     start(function () {
       go();
       // replay when the word comes back into view

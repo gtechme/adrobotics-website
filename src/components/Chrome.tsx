@@ -98,7 +98,7 @@ export function Header({ data, onHome, current }: { data: HeaderData; onHome: bo
 
 /**
  * The footer: the closing line, four link columns under solid label bars, a slim row with the office on the left and
- * the social links (as text) on the right, then the logo, the copyright line and "back to top".
+ * the social links (as text) on the right, then the logo and the copyright line. ("Back to top" is ToTop, below.)
  */
 export function Footer({ data, onHome }: { data: FooterData; onHome: boolean }) {
   const icons = socialIcons()
@@ -142,13 +142,23 @@ export function Footer({ data, onHome }: { data: FooterData; onHome: boolean }) 
           <div className="ft3-meta">
             <span>{data.copyright}</span>
           </div>
-          <a className="ft3-up" href="#top" aria-label="Back to top">
-            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M7 12.5V1.5M2.5 6L7 1.5 11.5 6" stroke="currentColor" strokeWidth="1.4"></path>
-            </svg>
-          </a>
         </div>
       </div>
     </footer>
+  )
+}
+
+/**
+ * "Back to top": a round button fixed to the bottom right corner, shown once the visitor has scrolled down a screen
+ * (site.js sets .on). In the design build it is the last thing in the footer's bottom row; the client asked for it to
+ * follow the page instead, with the copyright line taking its place on the right.
+ */
+export function ToTop() {
+  return (
+    <a className="ft3-up to-top" id="toTop" href="#top" aria-label="Back to top">
+      <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M7 12.5V1.5M2.5 6L7 1.5 11.5 6" stroke="currentColor" strokeWidth="1.4"></path>
+      </svg>
+    </a>
   )
 }

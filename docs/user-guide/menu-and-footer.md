@@ -35,6 +35,6 @@ The footer is split into four tabs:
 | Tab | What is in it |
 | --- | --- |
 | **Closing line** | The large line above the footer links. It is a headline, see [Headlines and marks](headlines.md). |
-| **Link columns** | The columns of links, each under its heading. The layout is designed for four: Solutions, Products, Company and Legal. The Terms and Privacy links are in the Legal column. |
-| **Office and social links** | The slim row under the columns: the office line on the left, and the social networks on the right, shown as their names. Remove a network to hide it. |
+| **Link columns** | The columns of links, each under its heading. The layout is designed for four: Solutions, Products, Company and Legal. The Privacy policy link (`/privacy`) is in the Legal column. There is no Terms and conditions page yet; when there is one, add its link here. |
+| **Office and social links** | The slim row under the columns: the office line on the left, and the social networks on the right, shown as their names. Only LinkedIn is listed for now. Add a network to show it, remove one to hide it. |
 | **Copyright** | The copyright line beside the logo at the very bottom. |
