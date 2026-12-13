@@ -420,7 +420,7 @@ body{font-weight:400}
 .ct-office-l dd{margin:8px 0 0;font-size:var(--bodyP);color:#FFFEFA}
 .ct-form.ct-min{align-self:center}
 .ct-form .fld.full{grid-column:1/-1}
-.ct-form textarea{min-height:200px;resize:vertical}
+.ct-form textarea{min-height:200px;max-height:320px;resize:none}
 .fld > span em{font-style:normal;text-transform:none;letter-spacing:0;opacity:.6;margin-left:4px}
 .ct-foot{justify-content:flex-end}
 /* About hero (2 Dec): full-screen like the Solutions banners — the film fills the screen, heading and buttons at the bottom left */
@@ -998,3 +998,27 @@ html.ld-lock .to-top,.menu-on .to-top{opacity:0 !important;pointer-events:none !
   .mnav .mi,.menu-on .mnav .mi{transform:none;transition:opacity var(--t-quick) var(--e-fade)}
   .cc-alert i{animation:none}
 }
+/* Contact, the message box (13 Dec): it keeps the design's 200px and grows as the visitor types past that
+   (site.js), up to 320px, then scrolls. No resize handle. "Optional" is set like the label, only dimmer. */
+.fld > span em{text-transform:uppercase;letter-spacing:.1em;opacity:.55;margin-left:0}
+.fld > span em::before{content:'\00B7';margin:0 .55em 0 .15em}
+/* Contact, messages (14 Dec). A problem is said under the field that has it (.fld-err, filled by site.js); the line
+   beside the button is kept for the whole form: sent, could not be sent, the security check. Those two carry a small
+   mark so they do not rely on colour alone. */
+.fld-err{display:block;font-size:14px;line-height:1.35;color:#E0A06F}
+.fld-err:empty{display:none}
+/* a field whose neighbour shows a message keeps its own height and stays at the top of the row */
+.ct-form .fld{align-self:start;align-content:start}
+/* a message fades in and eases the form open under it (controls fade in place, --t-quick); it leaves at once when the
+   field is fixed. The label's colour changes with it. Reduced motion keeps the fade and drops the easing open. */
+.fld-err{overflow:hidden;animation:fldErrIn var(--t-quick) var(--e-fade)}
+.fld > span{transition:color var(--t-quick) var(--e-fade)}
+.fld:not(.bad) > span{transition:none}
+@keyframes fldErrIn{from{opacity:0;max-height:0;margin-top:-8px}to{opacity:1;max-height:1.35em;margin-top:0}}
+@keyframes fldErrFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fld-err{animation-name:fldErrFade}}
+/* the line beside the button fades in the same way; its place is already reserved, so nothing moves */
+.ct-status.ok,.ct-status.err{animation:fldErrFade var(--t-quick) var(--e-fade)}
+.ct-status.ok::before,.ct-status.err::before{content:'';display:inline-block;width:1.05em;height:1.05em;margin-right:.5em;vertical-align:-.18em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.ct-status.ok::before{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M5 8.3l2.1 2.1L11 6.3'/%3E%3C/svg%3E")}
+.ct-status.err::before{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M8 4.6v4.2M8 10.9v.6'/%3E%3C/svg%3E")}

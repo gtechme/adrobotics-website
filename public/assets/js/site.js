@@ -452,24 +452,42 @@
   // company emails only: personal and free mail providers are refused, unless the server switched the rule off (data-any-email)
   var FREE = ['gmail.com','googlemail.com','yahoo.com','yahoo.co.uk','ymail.com','hotmail.com','hotmail.co.uk','outlook.com','live.com','msn.com','icloud.com','me.com','mac.com','aol.com','proton.me','protonmail.com','gmx.com','gmx.net','mail.com','zoho.com','yandex.com','yandex.ru','qq.com','163.com','126.com','rediffmail.com','tutanota.com','fastmail.com','hey.com'];
   function isFreeMail(v) { if (form && form.hasAttribute('data-any-email')) return false; var d = String(v).split('@')[1]; d = d ? d.trim().toLowerCase() : ''; return FREE.indexOf(d) > -1 || /^(yahoo|hotmail|outlook|live)\./.test(d); }
+  // a complete address, something@domain.tld: the browser alone accepts "name@company". Same pattern as src/lib/freeMail.ts
+  function isEmail(v) { return /^[^\s@]+@([a-z0-9-]+\.)+[a-z0-9-]{2,}$/i.test(String(v).trim()); }
+  function mailProblem(v) { return !v ? '' : !isEmail(v) ? 'Enter a valid email address' : isFreeMail(v) ? 'Use your company email address' : ''; }
   function prefill(reason, industry) {
     if (!form) return;
     if (reason && form.reason) form.reason.value = reason;
     if (industry && form.industry) Q('option', form.industry).forEach(function (o) { if (o.textContent.trim() === industry) form.industry.value = o.textContent; });
   }
   if (form) {
-    form.addEventListener('input', function (e) { var f = e.target.closest('.fld, .ct-consent'); if (f && e.target.checkValidity()) f.classList.remove('bad'); });
+    // what is wrong is said under the field itself (.fld-err); the line beside the button is for the whole form only
+    var say = function (el, text) { var f = el.closest('.fld, .ct-consent'), slot = f && f.querySelector('.fld-err'); if (slot) slot.textContent = text || ''; return !!slot; };
+    var why = function (el) {
+      var mail = el.type === 'email';
+      if (el.validity.valueMissing) return mail ? 'Enter your company email' : el.name === 'name' ? 'Enter your name' : 'This field is required';
+      if (mail && (el.validity.typeMismatch || mailProblem(el.value))) return el.validity.typeMismatch ? 'Enter a valid email address' : mailProblem(el.value);
+      return el.validationMessage || 'Check this field';
+    };
+    form.addEventListener('input', function (e) {
+      var el = e.target, f = el.closest('.fld, .ct-consent'); if (!f || !f.classList.contains('bad')) return;
+      if (el.type === 'email') el.setCustomValidity(mailProblem(el.value));
+      if (el.checkValidity()) { f.classList.remove('bad'); el.removeAttribute('aria-invalid'); say(el, ''); } else say(el, why(el));
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = $('ctMsg'); if (msg && msg.required) msg.setCustomValidity(msg.value.trim() === msg.defaultValue.trim() || !msg.value.trim() ? 'Please add a message' : '');
-      var em = form.email; if (em) em.setCustomValidity(em.value && isFreeMail(em.value) ? 'Please use your company email address' : '');
+      var em = form.email; if (em) em.setCustomValidity(mailProblem(em.value));
       var bad = Q('input, select, textarea', form).filter(function (el) { return el.willValidate && !el.checkValidity(); });
       Q('.bad', form).forEach(function (f) { f.classList.remove('bad'); });
+      Q('.fld-err', form).forEach(function (x) { x.textContent = ''; });
       if (bad.length) {
-        bad.forEach(function (el) { var f = el.closest('.fld, .ct-consent'); if (f) f.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); });
+        var told = true;
+        bad.forEach(function (el) { var f = el.closest('.fld, .ct-consent'); if (f) f.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); if (!say(el, why(el))) told = false; });
         bad[0].focus();
-        status.className = 'ct-status err';
-        status.textContent = bad.some(function (el) { return el.type === 'email' && el.value && isFreeMail(el.value); }) ? 'Please use your company email address.' : bad.some(function (el) { return el.type === 'email' && el.value; }) ? 'Please check the email address.' : 'Please complete the highlighted fields.';
+        // every problem is named under its own field; the general line is only a fallback for a field without a slot
+        status.className = told ? 'ct-status' : 'ct-status err';
+        status.textContent = told ? '' : 'Please complete the highlighted fields.';
         return;
       }
       Q('[aria-invalid]', form).forEach(function (el) { el.removeAttribute('aria-invalid'); });
@@ -878,6 +896,11 @@
   };
   msg.addEventListener('wheel', sync, { passive: true });
   sync();
+  /* the box grows with the text once it is full, up to the max-height in brand.css */
+  var grow = function () { msg.style.height = 'auto'; msg.style.height = (msg.scrollHeight + 2) + 'px'; sync(); };
+  msg.addEventListener('input', grow);
+  if (msg.form) msg.form.addEventListener('reset', function () { setTimeout(grow, 0); });
+  if (msg.value) grow();
 })();
 
 /* ---------- solutions: a banner's text comes in once, as the banner arrives, and stays ----------

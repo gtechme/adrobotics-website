@@ -12,3 +12,11 @@ export function isFreeMail(value: string): boolean {
   const domain = (String(value).split('@')[1] || '').trim().toLowerCase()
   return FREE.includes(domain) || /^(yahoo|hotmail|outlook|live)\./.test(domain)
 }
+
+/**
+ * A complete address: something@domain.tld. Stricter than the browser's own check, which accepts "name@company" with no
+ * ending. The same pattern is in public/assets/js/site.js (isEmail); keep the two in step.
+ */
+export function isEmail(value: string): boolean {
+  return /^[^\s@]+@([a-z0-9-]+\.)+[a-z0-9-]{2,}$/i.test(String(value).trim())
+}

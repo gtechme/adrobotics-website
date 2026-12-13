@@ -3,7 +3,7 @@ import type { CollectionAfterChangeHook, CollectionConfig, Payload, PayloadHandl
 import { enquiryEmail } from '../email/enquiry'
 import { isMailConfigured } from '../email/graph'
 import { recipientDomains } from '../globals/EnquirySettings'
-import { isFreeMail, personalEmailAllowed } from '../lib/freeMail'
+import { isEmail, isFreeMail, personalEmailAllowed } from '../lib/freeMail'
 import { turnstileEnabled, verifyTurnstile } from '../lib/turnstile'
 
 /* ---------- the public endpoint the contact form posts to: POST /api/contact-submissions/submit ---------- */
@@ -148,7 +148,7 @@ export const ContactSubmissions: CollectionConfig = {
       label: 'Company email',
       required: true,
       validate: (value: string | null | undefined) => {
-        if (!value) return 'Please check the email address.'
+        if (!value || !isEmail(value)) return 'Please check the email address.'
         if (!personalEmailAllowed() && isFreeMail(value)) return 'Please use your company email address.'
         return true
       },

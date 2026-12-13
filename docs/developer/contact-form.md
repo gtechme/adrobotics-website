@@ -151,3 +151,22 @@ Payload builds the email adapter once at start-up. Restart the dev server after 
 - **The rate limit is "read, then write"**, so a burst of simultaneous requests can slip one or two past it. For a hard limit at the edge, add a Vercel Firewall rate-limit rule on `/api/contact-submissions/submit` as well.
 - **The CAPTCHA is off until its keys are set.** Check the live form after setting them.
 - **The success message's colour** is light Sage (`.ct-status.ok` in `brand.css`); errors are light Raw Amber.
+
+## The message box
+
+The message box keeps the design's height (`min-height:200px` in `brand.css`) and grows with the text past that, up to 320px, then scrolls (13 December 2026; a three-line start was tried and reverted the same day). The growing is the `grow` function next to the wheel handling at the end of `site.js`; it also runs when the form is reset after a successful send. There is no resize handle. Name and Company email carry a "· required" tag in the same style (hidden from screen readers, which already announce the field as required). The message label reads "Message · optional": the dot is added in CSS (`.fld > span em::before`), the word is in `Blocks.tsx`. The three fields have placeholders, "Your full name", "Your company email" and "How can we help?" (agreed 14 December 2026), written in `Blocks.tsx` and shown at 38% white by the design build's own rule in `v2.css`.
+
+## Messages the visitor sees
+
+A problem with a field is said under that field (14 December 2026), not beside the button. Each required field has an empty `<small class="fld-err">` slot in `Blocks.tsx`, tied to its input with `aria-describedby`; `site.js` fills it on Send (`why` picks the wording, `say` writes it) and clears it as soon as the field is valid again while typing. A message fades in over `--t-quick` (0.3s) while the form eases open under it (`fldErrIn` in `brand.css`); it leaves at once. With reduced motion it only fades.
+
+| Problem | Message |
+| --- | --- |
+| Name empty | Enter your name |
+| Email empty | Enter your company email |
+| Email not a complete address (`jane`, `jane@company`, `jane@company.c`) | Enter a valid email address |
+| Personal address (Gmail and similar), unless that rule is switched off | Use your company email address |
+
+The line beside the button (`#ctStatus`) is for the whole form only: the thank-you, "could not be sent", the server's own refusal, and the security check. The thank-you and the failures carry a small mark (CSS mask in `brand.css`) so they do not rely on colour. They fade in over the same 0.3s (`fldErrFade`). "Please complete the highlighted fields." remains only as a fallback for a field that has no slot.
+
+A complete address means `something@domain.tld` with an ending of two characters or more (14 December 2026). The browser's own check accepts `name@company`, and the server's custom check had replaced Payload's format check, so such an address used to be saved. The rule is `isEmail` in `src/lib/freeMail.ts` (used by the collection) and the same pattern in `site.js`; keep the two in step. `tests/int/email-rule.int.spec.ts` covers it.

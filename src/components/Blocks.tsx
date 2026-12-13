@@ -309,9 +309,9 @@ function Contact({ b }: { b: SectionOf<'contact'> }) {
           <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
             <label>Company website<input name="company_website" type="text" tabIndex={-1} autoComplete="off" /></label>
           </div>
-          <label className="fld"><span>Name</span><input name="name" autoComplete="name" required /></label>
-          <label className="fld"><span>Company email</span><input name="email" type="email" autoComplete="email" inputMode="email" required /></label>
-          <label className="fld full"><span>Message <em>(optional)</em></span><textarea name="message" id="ctMsg" rows={6} maxLength={2000} data-lenis-prevent></textarea></label>
+          <label className="fld"><span>Name <em aria-hidden="true">required</em></span><input name="name" autoComplete="name" placeholder="Your full name" aria-describedby="ctErrName" required /><small className="fld-err" id="ctErrName"></small></label>
+          <label className="fld"><span>Company email <em aria-hidden="true">required</em></span><input name="email" type="email" autoComplete="email" inputMode="email" placeholder="Your company email" aria-describedby="ctErrEmail" required /><small className="fld-err" id="ctErrEmail"></small></label>
+          <label className="fld full"><span>Message <em>optional</em></span><textarea name="message" id="ctMsg" rows={6} placeholder="How can we help?" maxLength={2000} data-lenis-prevent></textarea></label>
           {/* CAPTCHA (Cloudflare Turnstile), only when its keys are set. It stays out of sight unless Cloudflare
               wants the visitor to confirm. Turnstile fills this element itself, so React must not manage it. */}
           {captcha && (
