@@ -1028,3 +1028,12 @@ html.ld-lock .to-top,.menu-on .to-top{opacity:0 !important;pointer-events:none !
 .cp-ccx.go .ccx-feed--main img{animation:none}
 .cp2 .cp-ccx .ccx-clean .ccx-film{object-position:55% 45%}   /* the photo's focus point, so the two sit exactly on top of each other */
 @media (hover:hover) and (min-width:901px){ .ccx-feed--main .ccx-film{transition:opacity .4s var(--e-fade)} }
+/* Robots: the text of an open card rises line by line (client request, 14 Dec). site.js wraps each line as .pl > .pli
+   and sets .lr on the paragraph. The lines start a little after the card begins to open and follow each other a step
+   apart; on closing the text fades quickly and the lines go back down once it is gone. */
+@media (min-width:901px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  .cp-robots .prod .prod-info:has(.lr){transition:grid-template-rows .9s cubic-bezier(.7,0,.2,1),margin-top .9s cubic-bezier(.7,0,.2,1),opacity var(--t-quick) var(--e-fade)}
+  .cp-robots .prod-desc.lr .pl{display:block;overflow:hidden;white-space:nowrap;padding:0 0 .2em;margin:0 0 -.2em}
+  .cp-robots .prod-desc.lr .pli{display:block;transform:translateY(125%);transition:transform 0s var(--t-quick)}
+  .cp-robots .prod-row .prod:hover .prod-desc.lr .pli,.cp-robots .prod-row .prod:focus-within .prod-desc.lr .pli{transform:none;transition:transform var(--t-in) var(--e-in) calc(.3s + var(--i,0) * var(--st,var(--t-step)))}
+}

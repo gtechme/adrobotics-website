@@ -637,6 +637,41 @@
       if (!v.paused && v.readyState > 2) on(); else v.addEventListener('playing', on, { once: true });
     };
     window.__robotsOff = function () { robotCards.forEach(stopFilm); };
+    /* The text of an open card rises line by line (client request, 14 Dec), like the site's other body text. Only where
+       cards open on hover. The text has the width of a fully open card at all times (brand.css), so its lines are
+       known before the card opens: each is wrapped as .pl > .pli (class .lr on the paragraph) and brand.css does the
+       rest on :hover. Cut again after a resize or when the fonts arrive, at the next pointer over the row. */
+    if (matchMedia('(min-width: 901px) and (hover: hover)').matches && !reduce && document.createRange) {
+      var descs = Q('.cp-robots .prod-desc'), descCut = false;
+      descs.forEach(function (p) { p.__txt = p.textContent; });
+      var cutDescs = function () {
+        if (descCut) return;
+        descs.forEach(function (p) {
+          p.classList.remove('lr'); p.textContent = p.__txt;
+          var node = p.firstChild; if (!node || !p.getClientRects().length) return;
+          var range = document.createRange(), lines = [], top = null, re = /\S+/g, m;
+          while ((m = re.exec(p.__txt))) {
+            range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+            var r = range.getClientRects()[0]; if (!r) continue;
+            if (top === null || r.top - top > r.height * .5) { lines.push([]); top = r.top; }
+            lines[lines.length - 1].push(m[0]);
+          }
+          if (!lines.length) return;
+          p.textContent = '';
+          lines.forEach(function (ws, i) {
+            var l = document.createElement('span'), li = document.createElement('span');
+            l.className = 'pl'; li.className = 'pli'; li.textContent = ws.join(' ') + (i < lines.length - 1 ? ' ' : ''); li.style.setProperty('--i', i);
+            l.appendChild(li); p.appendChild(l);
+          });
+          p.style.setProperty('--st', lines.length > 6 ? '50ms' : '80ms');   // the site's steps: quicker for a long text
+          p.classList.add('lr'); descCut = true;
+        });
+      };
+      var descRow = document.querySelector('.cp-robots .prod-row');
+      if (descRow) { descRow.addEventListener('pointerenter', cutDescs); descRow.addEventListener('focusin', cutDescs); }
+      addEventListener('resize', function () { descCut = false; }, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { descCut = false; cutDescs(); }); else cutDescs();
+    }
     var hoverable = matchMedia('(hover: hover)').matches;
     robotCards.forEach(function (c) {
       if (hoverable) { c.addEventListener('pointerenter', function () { startFilm(c); }); c.addEventListener('pointerleave', function () { stopFilm(c); }); }
