@@ -48,6 +48,7 @@ pnpm dev -p 4390
 | `CONTACT_ALLOW_PERSONAL_EMAIL` | leave empty | `1` for now | `1` lets the form take personal addresses |
 | `ENQUIRY_RECIPIENT_DOMAINS` | leave empty | set by hand | Limits who can receive enquiries |
 | `COMING_SOON_HOSTS`, `COMING_SOON` | leave empty | set by hand | Show visitors the coming soon page instead of the site: on the listed domains, or with `COMING_SOON=1` everywhere |
+| `SITE_PASSWORD` | leave empty (or a test value to try the page) | Staging only, set by hand; **never on Production** | A shared password in front of the whole site. See [Staging password](deployment.md#staging-password). |
 | `SKIP_LOADER` | `1` if you want | never set | Local only: switches the opening loader off, so a reload shows the page at once. Ignored in production. |
 | `MAIL_FROM_NAME` | optional | optional | Display name on emails |
 

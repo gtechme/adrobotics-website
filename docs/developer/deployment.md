@@ -194,6 +194,19 @@ curl -s -o /dev/null -w "%{time_starttransfer}s\n" https://adrobotics.gtechme.in
 
 Before pushing a change that touches the build or the database, run `pnpm run build:production` locally with the dev server **stopped**; a running dev server rewrites the admin import map while the build reads it.
 
+## Staging password
+
+A shared password in front of Staging, so reviewers need one address and one password and no Vercel account. It is part of the site (`src/proxy.ts` and `src/lib/sitePassword.ts`), not a Vercel feature: Vercel's own password protection is a paid add-on, and Vercel sign-in needs an account.
+
+- **On and off:** it is on wherever `SITE_PASSWORD` is set. Set it on the **Staging** environment in Vercel only (Settings → Environment Variables), then redeploy. Remove the variable and redeploy to switch it off. **Never set it on Production**: the public site would ask visitors for a password.
+- **What it covers:** every page, `/admin`, `/docs` and the API answer with the password page (status 401) until the password has been entered. The site's static files (`/assets`, `/_next/static`) are left out, so that Production serves them straight from the CDN; on Staging someone who knows a file's exact address can still fetch it. Media on Blob has its own public address too.
+- **What the visitor gets:** a cookie (`adr-site-access`, 30 days) holding a hash of the password, not the password. They are sent on to the page they asked for.
+- **Changing the password:** change the variable and redeploy. The hash changes, so everyone is asked again. Do this to end someone's access; there are no individual passwords.
+- **Limits:** it keeps the public and search engines out; anyone given the password can pass it on. A wrong password is answered after a short wait, but there is no lock after repeated attempts, so choose a long one. Link previews (WhatsApp, LinkedIn) and speed-test tools see the password page, not the site.
+- **Uploads:** because the proxy now sees every request, `next.config.ts` raises `experimental.proxyClientMaxBodySize` (Next.js keeps only 10 MB of a request by default), which matters for a video uploaded in the admin locally.
+
+To try it locally, put any value in `SITE_PASSWORD` in `.env`.
+
 ## Coming soon mode
 
 The coming soon page is `src/components/ComingSoon.tsx`. It can always be viewed at `/coming-soon`.
