@@ -219,7 +219,7 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
           <div
             dangerouslySetInnerHTML={{
               __html:
-                feed(2, 'fleet-orchestration', 'fleet-desert-fence', 3.04, 'One of our robots patrolling along a desert fence line') +
+                feed(2, 'fleet-orchestration', 'fleet-desert-fence', 0.8, 'One of our robots patrolling along a desert fence line') +
                 feed(3, 'command-control', 'ccx-light', 0.01, 'One of our robots on a night patrol, city lights behind it'),
             }}
             style={{ display: 'contents' }}
