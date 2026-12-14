@@ -165,10 +165,10 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
     { id: 'command-control', t: b.commandControl },
   ]
   // a tab that shows a video, as on Solutions: the photo is the video's frame at `start` seconds, and the video comes in
-  // over it from that moment when pointed at (site.js, .ccx-feed--main and filmEnter)
+  // over it from that moment while its tab is open and on screen (site.js, .ccx-feed--main and filmEnter)
   const feed = (panel: number, id: string, name: string, start: number, alt: string) =>
     `<div class="cp-panel cp-ccx" data-panel="${panel}" role="tabpanel" aria-labelledby="pt-${id}"><div class="ccx-main">` +
-    `<figure class="ccx-feed ccx-feed--main ccx-clean" tabindex="0" aria-label="${esc(alt)}: hover to play">` +
+    `<figure class="ccx-feed ccx-feed--main ccx-clean">` +
     `<img src="/assets/media/${name}.jpg?v=${V}" alt="${esc(alt)}" loading="lazy">` +
     `<video ${NO_PIP} class="ccx-film" src="/assets/media/${name}.mp4?v=${V}${at(start)}" muted loop playsinline preload="none" aria-hidden="true"></video>` +
     `</figure></div></div>`

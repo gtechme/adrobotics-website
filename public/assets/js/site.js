@@ -204,6 +204,7 @@
       if (k === P_BRAIN) ccStart(); else ccStop();
       if (window.__robotsOff && k !== P_ROBOTS) window.__robotsOff();
       if (window.__ccxStop) window.__ccxStop(k);                                    // the other video tab stops
+      if (window.__ccxSync) window.__ccxSync();                                     // the open tab's video plays if it is on screen
       if (P_FILM(k) && LITE && window.__ccxPlay && !reduce) window.__ccxPlay(k);   // phones: the feed plays the moment its tab opens
     };
     // phones (10 Dec, client request): each product's image or video sits inside its own accordion item, right under
@@ -778,7 +779,8 @@
   /* ---------- full-video lightbox (hero "Full video") ---------- */
   /* ---------- Command and control: the main feed plays its footage on hover (tap on touch) ---------- */
   // one feed per video tab (Fleet orchestration, Command and control); each is driven on its own.
-  // __ccxPlay(k) / __ccxWarm(k) act on the feed of tab k (all of them without k); __ccxStop(k) stops every feed except tab k's.
+  // __ccxPlay(k) / __ccxWarm(k) act on the feed of tab k (all of them without k); __ccxStop(k) stops every feed except tab k's;
+  // __ccxSync() lets each feed decide again (playing: its tab is open and it is on screen).
   var ccxFeeds = Q('.cp-ccx .ccx-feed--main').map(function (ccxMain) {
     var ccxV = ccxMain.querySelector('.ccx-film'), panel = ccxMain.closest('.cp-panel');
     var f = { k: panel ? +panel.getAttribute('data-panel') : -1 };
@@ -788,13 +790,14 @@
     f.stop = function () { f.on = false; filmStop(ccxV); ccxMain.classList.remove('is-playing'); };
     f.warm = function () { filmWarm(ccxV); };
     ccxV.muted = true; ccxV.defaultMuted = true; ccxV.setAttribute('muted', ''); ccxV.setAttribute('playsinline', '');
-    if (matchMedia('(hover: hover)').matches) {
-      ccxMain.addEventListener('pointerenter', f.play); ccxMain.addEventListener('pointerleave', f.stop);
-      ccxMain.addEventListener('focus', f.play); ccxMain.addEventListener('blur', f.stop);
-    } else if ('IntersectionObserver' in window) {
-      // touch screens have no hover: the footage plays on its own while the feed is on screen
-      new IntersectionObserver(function (es) { if (es[0].isIntersecting) f.play(); else f.stop(); }, { rootMargin: '0px 0px 60% 0px', threshold: 0 }).observe(ccxMain);   // starts just before it is on screen
-    } else f.play();
+    // The video plays by itself while its tab is open and the feed is on screen (client request, 14 Dec; before, a
+    // mouse had to be over it). Not under reduced motion: the photo stays.
+    f.sync = function () { if (!reduce && f.vis && panel && panel.classList.contains('on')) { if (!f.on) f.play(); } else if (f.on) f.stop(); };
+    if (reduce) { /* the photo only */ }
+    else if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { f.vis = es[0].isIntersecting; f.sync(); },
+        LITE ? { rootMargin: '0px 0px 60% 0px', threshold: 0 } : { threshold: .25 }).observe(ccxMain);   // phones: starts just before it is on screen
+    } else { f.vis = true; f.sync(); }
     return f;
   });
   if (ccxFeeds.length) {
@@ -802,6 +805,7 @@
     window.__ccxPlay = function (k) { ccxEach('play', function (f) { return k === undefined || f.k === k; }); };
     window.__ccxWarm = function (k) { ccxEach('warm', function (f) { return k === undefined || f.k === k; }); };
     window.__ccxStop = function (k) { ccxEach('stop', function (f) { return f.k !== k; }); };
+    window.__ccxSync = function () { ccxFeeds.forEach(function (f) { f.sync(); }); };   // after a tab change
   }
   var filmBox = $('filmBox'), filmVid = $('filmVid');
   if (filmBox) {

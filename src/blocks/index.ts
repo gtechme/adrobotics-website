@@ -100,12 +100,12 @@ export const ProductsBlock: Block = {
         },
         {
           label: 'Tab 3: Fleet orchestration',
-          description: 'Shows a video that plays when pointed at (on phones it plays by itself). The video is part of the design, so only the tab name and text are edited here.',
+          description: 'Shows a video that plays by itself while the tab is open. The video is part of the design, so only the tab name and text are edited here.',
           fields: [tab('fleetOrchestration', { title: 'Fleet orchestration', description: 'Our robots do not work in isolation. A powerful orchestration layer runs them as one fleet. It coordinates every robot across your sites. Our fleet orchestration system integrates cleanly into workflows your business already runs on.' })],
         },
         {
           label: 'Tab 4: Command and control',
-          description: 'Shows a video that plays when pointed at (on phones it plays by itself). The video is part of the design, so only the tab name and text are edited here.',
+          description: 'Shows a video that plays by itself while the tab is open. The video is part of the design, so only the tab name and text are edited here.',
           fields: [tab('commandControl')],
         },
       ],
