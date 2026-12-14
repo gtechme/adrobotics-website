@@ -240,7 +240,8 @@ async function seed() {
         ] },
         { label: 'Products', links: [
           { label: 'Robots', href: '/#robots' },
-          { label: 'Intelligence layer', href: '/#intelligence-layer' },
+          { label: 'One brain', href: '/#one-brain' },
+          { label: 'Fleet orchestration', href: '/#fleet-orchestration' },
           { label: 'Command and control', href: '/#command-control' },
         ] },
         { label: 'Company', links: [
@@ -285,11 +286,12 @@ async function seed() {
         },
         {
           blockType: 'products',
-          headline: hl('Three robots. One', 'intelligence layer', { shape: 'u3', colour: 'amber', width: 1.04, flatten: 0.3, y: 0.94, bold: 1.1 }, { stop: true }),
+          headline: hl('Put robots', 'to work', { shape: 'u3', colour: 'amber', width: 1.04, flatten: 0.3, y: 0.94, bold: 1.1 }),
           robotCards: robotIds,
-          robots: { title: 'Robots', description: 'Our humanoid, robodog, and delivery bot are designed to do real work. Each takes on a different task, from patrols and inspections to deliveries.' },
-          intelligenceLayer: { title: 'Intelligence layer', description: 'The intelligence layer is the shared AI technology behind our robotic services. It brings together what the robots capture, so your teams have a clearer view of what is happening on site.' },
-          commandControl: { title: 'Command and control', description: 'Robots operate on the ground and send live alerts to the team. Teams monitor what the robots capture, choose how to respond, and can run a mission remotely.' },
+          robots: { title: 'Robots', description: 'Our humanoid, robodog, and delivery bot are designed to do real work. Each takes on a different task, from site patrols and inspections to deliveries.' },
+          intelligenceLayer: { title: 'One brain', description: 'One brain, any robot. Real-world data fuels one shared intelligence behind every robot. The brain turns that data into new skills. The skills carry across every form factor. The robot body can change with the task it’s engineered for, while the brain grows more capable with every deployment.' },
+          fleetOrchestration: { title: 'Fleet orchestration', description: 'Our robots do not work in isolation. A powerful orchestration layer runs them as one fleet. It coordinates every robot across your sites. Our fleet orchestration system integrates cleanly into workflows your business already runs on.' },
+          commandControl: { title: 'Command and control', description: 'Your security team stays in command. As the robots operate on the ground, they stream live observations and alerts to one control layer. Your team monitors what the robots capture, chooses how to respond, and can run any mission remotely.' },
           ctaLabel: 'Tell us about your challenge',
         },
         {

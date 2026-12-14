@@ -7,7 +7,7 @@ These are the items that page sections show in lists. They live under **Content*
 Adding an item does not put it on the site by itself. The section on the page decides which items appear and in what order.
 
 1. Open the page, for example **Pages → Home**.
-2. Open the section, for example **Robots and intelligence layer**, and go to its **Tab 1: Robots** tab.
+2. Open the section, for example **Products**, and go to its **Tab 1: Robots** tab.
 3. In the list field you will see the items shown today.
 
 ![The list of robots inside the section](images/section-list.png)

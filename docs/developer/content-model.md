@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | `hero` | Hero (opening screen) | Once |
 | `solutions` | Solutions | Once |
-| `products` | Robots and intelligence layer | Once |
+| `products` | Products | Once |
 | `news` | News | Once |
 | `social` | Social feed | Once |
 | `contact` | Contact form | Once |
@@ -60,7 +60,7 @@ The fields follow the design build "demo-dark-v9.2" one to one. Nothing is kept 
 | `hero` | headline, text, one button | The photo (`hero-humanoid.jpg`) |
 | `solutions` block | headline, intro, the list, button text | |
 | `solutions` item | name (the panel's heading), `tagline`, text, photo, `stillPosition`, video, `filmPosition`, `filmStart` | `filmStart` ("Video starts at", seconds): see below |
-| `products` | headline, button text, three tabs (title and text each), the robot list. Tab order: Robots, Intelligence layer, Command and control | The diagram and the Command and control photo and video (partials) |
+| `products` | headline, button text, four tabs (title and text each), the robot list. Tab order: Robots, One brain (field `intelligenceLayer`, its name before 14 December 2026), Fleet orchestration, Command and control | The diagram (partial) and the two tab videos with their first-frame photos (`fleet-desert-fence`, `ccx-light` in `public/assets/media`, named in `Blocks.tsx`) |
 | `robots` item | name, optional `tag` ("coming soon"), text, photo, video | |
 | `news` block | headline | |
 | `news` item | Card: title, summary, photo, `externalUrl`. Full article: `headline` (optional, for a highlighted phrase), `lede`, `dateline`, `sections`. Side: date, Featured, `slug` | The article page's layout and its "News" back link |
@@ -134,7 +134,7 @@ Kept to avoid data migrations:
 | In the admin | In the code and database |
 | --- | --- |
 | Solutions block → "Solutions" list | `banners` |
-| "Robots and intelligence layer" block | `products` |
+| "Products" block | `products` |
 | Robot / solution "Video" | `film`, `filmPosition`, `filmPoster` |
 | "Address" / "Link name" | `slug` |
 | "Questions and answers" | `faqs` |

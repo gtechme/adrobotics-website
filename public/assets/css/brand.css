@@ -1022,3 +1022,9 @@ html.ld-lock .to-top,.menu-on .to-top{opacity:0 !important;pointer-events:none !
 .ct-status.ok::before,.ct-status.err::before{content:'';display:inline-block;width:1.05em;height:1.05em;margin-right:.5em;vertical-align:-.18em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .ct-status.ok::before{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M5 8.3l2.1 2.1L11 6.3'/%3E%3C/svg%3E")}
 .ct-status.err::before{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M8 4.6v4.2M8 10.9v.6'/%3E%3C/svg%3E")}
+/* Products, the two video tabs (Fleet orchestration, Command and control): the photo is the video's own frame at its
+   start time, as on Solutions (.sv-held above). So the photo does not zoom, and the video fades in quickly while it
+   is held on that frame; filmFade in site.js is this fade plus a little. */
+.cp-ccx.go .ccx-feed--main img{animation:none}
+.cp2 .cp-ccx .ccx-clean .ccx-film{object-position:55% 45%}   /* the photo's focus point, so the two sit exactly on top of each other */
+@media (hover:hover) and (min-width:901px){ .ccx-feed--main .ccx-film{transition:opacity .4s var(--e-fade)} }

@@ -338,6 +338,10 @@ export interface Page {
           title: string;
           description: string;
         };
+        fleetOrchestration: {
+          title: string;
+          description: string;
+        };
         commandControl: {
           title: string;
           description: string;
@@ -1634,6 +1638,12 @@ export interface PagesSelect<T extends boolean = true> {
                   };
               robotCards?: T;
               intelligenceLayer?:
+                | T
+                | {
+                    title?: T;
+                    description?: T;
+                  };
+              fleetOrchestration?:
                 | T
                 | {
                     title?: T;

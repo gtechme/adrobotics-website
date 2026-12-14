@@ -9,7 +9,7 @@ Every link has a **Text** and a **Link**. The link can be:
 | To link to | Write |
 | --- | --- |
 | A section of the home page | `/#solutions`, `/#products`, `/#news`, `/#social` or `/#contact` |
-| One tab of the Products section | `/#robots`, `/#intelligence-layer` or `/#command-control` |
+| One tab of the Products section | `/#robots`, `/#one-brain`, `/#fleet-orchestration` or `/#command-control` |
 | One solution | `/#security`, using the solution's Link name |
 | A page | `/about`, using the page's Address |
 | Another website | The full address, starting with `https://`. It opens in a new tab. |

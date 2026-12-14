@@ -174,8 +174,12 @@
   /* ---------- products: One Brain · Intelligent Robots · Command & Control ---------- */
   var cp = document.querySelector('.cp2');
   var setProd = function () {};
-  var PROD_KEYS = ['robots', 'intelligence-layer', 'command-control'];   // 1 Dec feedback: Robots first (Products opens here), Intelligence layer second, Command and control last
-  var P_ROBOTS = 0, P_BRAIN = 1, P_CC = 2;
+  // 14 Dec, client request: four tabs. Robots (Products opens here), One brain, Fleet orchestration, Command and control.
+  // The two video tabs (P_FILM) share one behaviour; "intelligence-layer" is the second tab's old address and still opens it.
+  var PROD_KEYS = ['robots', 'one-brain', 'fleet-orchestration', 'command-control'];
+  var PROD_OLD = { 'intelligence-layer': 1 };
+  var P_ROBOTS = 0, P_BRAIN = 1, P_FLEET = 2, P_CC = 3;
+  var P_FILM = function (k) { return k === P_FLEET || k === P_CC; };
   if (cp) {
     var its = Q('.cp-it', cp), pbtn = Q('.cp-it > button', cp), panels = Q('.cp-panel', cp);
     var prodOn = 0, cpVisible = false, anomT = [];
@@ -196,11 +200,11 @@
       if (focus) pbtn[k].focus();
       var r = cp.getBoundingClientRect();
       showAnoms(k === P_CC && (cpVisible || (r.top < innerHeight && r.bottom > 0)));
-      var ccx = cp.querySelector('.cp-ccx');
-      if (ccx) { ccx.classList.remove('go'); if (k === P_CC) { void ccx.offsetWidth; ccx.classList.add('go'); } }
+      Q('.cp-ccx', cp).forEach(function (ccx) { ccx.classList.remove('go'); if (+ccx.getAttribute('data-panel') === k) { void ccx.offsetWidth; ccx.classList.add('go'); } });
       if (k === P_BRAIN) ccStart(); else ccStop();
       if (window.__robotsOff && k !== P_ROBOTS) window.__robotsOff();
-      if (k === P_CC && LITE && window.__ccxPlay && !reduce) window.__ccxPlay();   // phones: the feed plays the moment its tab opens
+      if (window.__ccxStop) window.__ccxStop(k);                                    // the other video tab stops
+      if (P_FILM(k) && LITE && window.__ccxPlay && !reduce) window.__ccxPlay(k);   // phones: the feed plays the moment its tab opens
     };
     // phones (10 Dec, client request): each product's image or video sits inside its own accordion item, right under
     // its heading, instead of in one shared box below all three. The panel elements are moved (not copied) into a
@@ -236,7 +240,7 @@
       }, { rootMargin: '100% 0px 100% 0px' }).observe(cp);
     }
     pbtn.forEach(function (b, i) {
-      if (i === P_CC) b.addEventListener('pointerdown', function () { if (window.__ccxWarm) window.__ccxWarm(); }, { passive: true });
+      if (P_FILM(i)) b.addEventListener('pointerdown', function () { if (window.__ccxWarm) window.__ccxWarm(i); }, { passive: true });
       b.addEventListener('click', function () {
         // phones (10 Dec, client request): tapping the open item closes it, so every item opens and closes
         if (cpNarrow.matches && prodOn === i) { cpClose(i); return; }
@@ -405,7 +409,7 @@
     var id = hash.slice(1), k;
     if ((k = SOL_KEYS.indexOf(id)) > -1) { setSol(k); return document.querySelector('.sols2'); }
     if (id === 'one-brain') id = 'intelligence-layer';
-    if ((k = PROD_KEYS.indexOf(id)) > -1) { setProd(k); return cp; }
+    if ((k = PROD_KEYS.indexOf(id)) > -1 || (k = PROD_OLD[id] === undefined ? -1 : PROD_OLD[id]) > -1) { setProd(k); return cp; }
     if (id === 'capabilities') return cp;
     if (id === 'top') return 'top';
     return document.getElementById(id);
@@ -738,20 +742,31 @@
 
   /* ---------- full-video lightbox (hero "Full video") ---------- */
   /* ---------- Command and control: the main feed plays its footage on hover (tap on touch) ---------- */
-  var ccxMain = $('ccxMain');
-  if (ccxMain) {
-    var ccxV = ccxMain.querySelector('.ccx-film');
-    var ccxPlay = function () { filmPlay(ccxV); var on = function () { ccxMain.classList.add('is-playing'); }; if (!ccxV.paused && ccxV.readyState > 2) on(); else ccxV.addEventListener('playing', on, { once: true }); };
-    var ccxStop = function () { filmStop(ccxV); ccxMain.classList.remove('is-playing'); };
-    window.__ccxPlay = ccxPlay; window.__ccxStop = ccxStop; window.__ccxWarm = function () { filmWarm(ccxV); };
+  // one feed per video tab (Fleet orchestration, Command and control); each is driven on its own.
+  // __ccxPlay(k) / __ccxWarm(k) act on the feed of tab k (all of them without k); __ccxStop(k) stops every feed except tab k's.
+  var ccxFeeds = Q('.cp-ccx .ccx-feed--main').map(function (ccxMain) {
+    var ccxV = ccxMain.querySelector('.ccx-film'), panel = ccxMain.closest('.cp-panel');
+    var f = { k: panel ? +panel.getAttribute('data-panel') : -1 };
+    // as on Solutions: the photo is the video's frame at its start time (#t= on its address); the video is held on
+    // that frame while it fades in, then moves, and every play starts from there again (filmEnter)
+    f.play = function () { f.on = true; filmEnter(ccxV, function () { return f.on; }, function () { if (f.on) ccxMain.classList.add('is-playing'); }); };
+    f.stop = function () { f.on = false; filmStop(ccxV); ccxMain.classList.remove('is-playing'); };
+    f.warm = function () { filmWarm(ccxV); };
     ccxV.muted = true; ccxV.defaultMuted = true; ccxV.setAttribute('muted', ''); ccxV.setAttribute('playsinline', '');
     if (matchMedia('(hover: hover)').matches) {
-      ccxMain.addEventListener('pointerenter', ccxPlay); ccxMain.addEventListener('pointerleave', ccxStop);
-      ccxMain.addEventListener('focus', ccxPlay); ccxMain.addEventListener('blur', ccxStop);
+      ccxMain.addEventListener('pointerenter', f.play); ccxMain.addEventListener('pointerleave', f.stop);
+      ccxMain.addEventListener('focus', f.play); ccxMain.addEventListener('blur', f.stop);
     } else if ('IntersectionObserver' in window) {
       // touch screens have no hover: the footage plays on its own while the feed is on screen
-      new IntersectionObserver(function (es) { if (es[0].isIntersecting) ccxPlay(); else ccxStop(); }, { rootMargin: '0px 0px 60% 0px', threshold: 0 }).observe(ccxMain);   // starts just before it is on screen
-    } else ccxPlay();
+      new IntersectionObserver(function (es) { if (es[0].isIntersecting) f.play(); else f.stop(); }, { rootMargin: '0px 0px 60% 0px', threshold: 0 }).observe(ccxMain);   // starts just before it is on screen
+    } else f.play();
+    return f;
+  });
+  if (ccxFeeds.length) {
+    var ccxEach = function (fn, pick) { ccxFeeds.forEach(function (f) { if (pick(f)) f[fn](); }); };
+    window.__ccxPlay = function (k) { ccxEach('play', function (f) { return k === undefined || f.k === k; }); };
+    window.__ccxWarm = function (k) { ccxEach('warm', function (f) { return k === undefined || f.k === k; }); };
+    window.__ccxStop = function (k) { ccxEach('stop', function (f) { return f.k !== k; }); };
   }
   var filmBox = $('filmBox'), filmVid = $('filmVid');
   if (filmBox) {

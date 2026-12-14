@@ -31,8 +31,7 @@ They are IIFEs with no modules. Each block of code checks that its elements exis
 `src/partials/*.html` holds markup kept verbatim from the static build and read at render time with `partial()`:
 
 - `loader.html`: the loader's SVG. One line of about 115 KB. Do not open or reformat it.
-- `cc-diagram.html`: the intelligence-layer diagram.
-- `command-control.html`: the Command and control panel, a photo that turns into a video when pointed at.
+- `cc-diagram.html`: the diagram of the One brain tab (it still reads "Intelligence layer" in its centre).
 - `pulse-shell.html`: the social feed's controls and card template.
 - `pulse-icons.json`: the social network icons.
 
@@ -61,6 +60,12 @@ The design is delivered as a static build (a zip with `index.html`, `about.html`
    - **`loader.js`**: the build has the loader inline in `index.html`; ours is this file plus `src/partials/loader.html` and the inline gate in `PageView.tsx`.
 3. Compare the markup (`diff` the previous build's pages with the new ones). `Blocks.tsx`, `Chrome.tsx` and `Article.tsx` must produce the same elements, classes and ids as the build's pages. Update `src/partials/` from the build, the copy in `src/seed.ts`, and the tab icons in `public/brand` and `public/favicon.ico`.
 4. Bump `V`, then compare each page with the build side by side, on a wide screen and at phone width.
+
+### Products: four tabs, two of them videos
+
+Since 14 December 2026 (client request) the Products section has four tabs: Robots, One brain, Fleet orchestration, Command and control. The order and the addresses are fixed in two places that must agree: `tabs` in `Products` (`Blocks.tsx`) and `PROD_KEYS` in `site.js`. `/#intelligence-layer`, the second tab's old address, still opens it (`PROD_OLD`).
+
+Fleet orchestration and Command and control each show a video over a photo (`feed()` in `Blocks.tsx`, class `.cp-ccx`). `site.js` drives every `.ccx-feed--main` on its own: it plays when pointed at, and on touch screens while on screen and when its tab opens; opening one tab stops the other's video. Both videos are placeholders supplied by the client (848 by 480, so soft on a large screen): Each video is the client's file ("Desert Fence", "Light 1") without sound, otherwise untouched. They work like the Solutions videos: the address carries a start time (set in `feed()`: 3.04 seconds for Fleet orchestration, 0.01 for Command and control, which is its first frame; the client asked for that one on 14 December 2026), the photo is the video's frame at exactly that moment, and `filmEnter` holds the video on that frame while it fades in, so the hand-over cannot be seen; every play starts from there again. The photo's zoom from the build is switched off for the same reason (end of `brand.css`). Both addresses carry `?v=` (the `V` of `Document.tsx`), so after a swap under the same file name a bump of `V` makes browsers fetch the new photo and video. To replace one, pick a sharp moment, set it in `feed()` and make the photo from that frame (`ffmpeg -i x.mp4 -vf "select=eq(n\,76)" -frames:v 1 x.jpg` for 3.04s at 25 frames a second).
 
 ### Motion: the website's timings
 

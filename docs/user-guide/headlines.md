@@ -19,7 +19,7 @@ For example, "Autonomy at work" is **Autonomy** before the highlight and **at wo
 ## The full stop rule
 
 - A headline that is **one sentence** has no full stop.
-- A headline made of **several sentences** takes a full stop after each one. Type the first ones yourself, and tick the box to add the last one in blue. "Three robots. One intelligence layer." is an example.
+- A headline made of **several sentences** takes a full stop after each one. Type the first ones yourself, and tick the box to add the last one in blue. "Three robots. One intelligence layer." would be an example.
 
 ## The hand-drawn mark
 

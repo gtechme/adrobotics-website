@@ -91,7 +91,7 @@ The page is then live at its address, for example `/privacy`. To link to it from
 | --- | --- |
 | Hero (opening screen) | The full-screen opening with the headline, text and button over the photo. |
 | Solutions | The full-screen panels, one per industry. |
-| Robots and intelligence layer | The three-tab section with the robot cards. |
+| Products | The four-tab section with the robot cards. |
 | News | Up to three news articles, chosen automatically. |
 | Social feed | The sideways-scrolling row of posts. It can be hidden with a tick box, and is hidden today. |
 | Contact form | The headline, text and the form (name, company email and an optional message). |

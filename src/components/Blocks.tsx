@@ -6,6 +6,7 @@ import { delay, esc, href, mediaAlt, mediaUrl, paragraphs, partial, payloadClien
 import { personalEmailAllowed } from '@/lib/freeMail'
 import { turnstileEnabled, turnstileSiteKey } from '@/lib/turnstile'
 import { hasArticle } from './Article'
+import { V } from './Document'
 import { newTab, socialIcons } from './Chrome'
 import { HeadlineText, Highlight, lines } from './Headline'
 
@@ -159,9 +160,18 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
   // tab order and ids are fixed: site.js (PROD_KEYS) and the footer links rely on them
   const tabs = [
     { id: 'robots', t: b.robots },
-    { id: 'intelligence-layer', t: b.intelligenceLayer },
+    { id: 'one-brain', t: b.intelligenceLayer },
+    { id: 'fleet-orchestration', t: b.fleetOrchestration },
     { id: 'command-control', t: b.commandControl },
   ]
+  // a tab that shows a video, as on Solutions: the photo is the video's frame at `start` seconds, and the video comes in
+  // over it from that moment when pointed at (site.js, .ccx-feed--main and filmEnter)
+  const feed = (panel: number, id: string, name: string, start: number, alt: string) =>
+    `<div class="cp-panel cp-ccx" data-panel="${panel}" role="tabpanel" aria-labelledby="pt-${id}"><div class="ccx-main">` +
+    `<figure class="ccx-feed ccx-feed--main ccx-clean" tabindex="0" aria-label="${esc(alt)}: hover to play">` +
+    `<img src="/assets/media/${name}.jpg?v=${V}" alt="${esc(alt)}" loading="lazy">` +
+    `<video ${NO_PIP} class="ccx-film" src="/assets/media/${name}.mp4?v=${V}${at(start)}" muted loop playsinline preload="none" aria-hidden="true"></video>` +
+    `</figure></div></div>`
   return (
     <section className="cp2" id="products" aria-label="Products">
       <span className="sx-anchor" id="capabilities" aria-hidden="true"></span>
@@ -206,7 +216,14 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
               ))}
             </div>
           </div>
-          <div dangerouslySetInnerHTML={{ __html: partial('command-control.html') }} style={{ display: 'contents' }} />
+          <div
+            dangerouslySetInnerHTML={{
+              __html:
+                feed(2, 'fleet-orchestration', 'fleet-desert-fence', 3.04, 'One of our robots patrolling along a desert fence line') +
+                feed(3, 'command-control', 'ccx-light', 0.01, 'One of our robots on a night patrol, city lights behind it'),
+            }}
+            style={{ display: 'contents' }}
+          />
         </div>
       </div>
     </section>

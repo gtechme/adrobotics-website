@@ -28,14 +28,14 @@ const pick = (name: string, relationTo: 'solutions' | 'robots' | 'social-posts' 
 })
 
 /** The name and text of one of the section's three tabs on the site. Sits inside the matching admin tab, so it has no heading of its own. */
-const tab = (name: string): Field => ({
+const tab = (name: string, start?: { title: string; description: string }): Field => ({
   name,
   type: 'group',
   label: false,
   admin: { hideGutter: true },
   fields: [
-    { name: 'title', type: 'text', label: 'Tab name', required: true },
-    { name: 'description', type: 'textarea', label: 'Tab text', required: true },
+    { name: 'title', type: 'text', label: 'Tab name', required: true, defaultValue: start?.title },
+    { name: 'description', type: 'textarea', label: 'Tab text', required: true, defaultValue: start?.description },
   ],
 })
 
@@ -70,7 +70,7 @@ export const SolutionsBlock: Block = {
 
 export const ProductsBlock: Block = {
   slug: 'products',
-  labels: { singular: 'Robots and intelligence layer', plural: 'Robots and intelligence layer' },
+  labels: { singular: 'Products', plural: 'Products' },
   admin: { group: 'Home sections', disableBlockName: true },
   fields: [
     {
@@ -94,13 +94,18 @@ export const ProductsBlock: Block = {
           ],
         },
         {
-          label: 'Tab 2: Intelligence layer',
+          label: 'Tab 2: One brain',
           description: 'Shows the animated diagram. The diagram is an illustration that is part of the design, so only the tab name and text are edited here.',
           fields: [tab('intelligenceLayer')],
         },
         {
-          label: 'Tab 3: Command and control',
-          description: 'Shows a photo that turns into a video when pointed at (on phones it plays by itself). Both are part of the design, so only the tab name and text are edited here.',
+          label: 'Tab 3: Fleet orchestration',
+          description: 'Shows a video that plays when pointed at (on phones it plays by itself). The video is part of the design, so only the tab name and text are edited here.',
+          fields: [tab('fleetOrchestration', { title: 'Fleet orchestration', description: 'Our robots do not work in isolation. A powerful orchestration layer runs them as one fleet. It coordinates every robot across your sites. Our fleet orchestration system integrates cleanly into workflows your business already runs on.' })],
+        },
+        {
+          label: 'Tab 4: Command and control',
+          description: 'Shows a video that plays when pointed at (on phones it plays by itself). The video is part of the design, so only the tab name and text are edited here.',
           fields: [tab('commandControl')],
         },
       ],

@@ -37,7 +37,7 @@ The admin opens dark. To change it, press your picture at the top right to open 
 
 Two ideas explain almost everything in the admin.
 
-**A page is a list of sections.** The Home page, for example, is made of six sections, top to bottom: the opening screen, Solutions, Robots and intelligence layer, News, Social feed and the Contact form. You edit a page by opening one of its sections.
+**A page is a list of sections.** The Home page, for example, is made of six sections, top to bottom: the opening screen, Solutions, Products, News, Social feed and the Contact form. You edit a page by opening one of its sections.
 
 **Some sections show items that are kept elsewhere.** The Solutions section shows the four solutions, but each solution (its headline, text, photo and video) is its own item under **Content → Solutions**. The section decides *which* solutions appear and *in what order*; the item holds *what each one says*.
 
