@@ -114,7 +114,7 @@ async function seed() {
   payload.logger.info('Robots…')
   // the card titles keep a capital; everywhere else the robots' names are lower case (client decision, design v9.2)
   const robots: { name: string; tag?: string; description: string; image: string; alt: string; imagePosition: string; film?: string }[] = [
-    { name: 'Humanoid', tag: 'coming soon', description: 'Our humanoid is designed to work in spaces built for people, taking on repetitive and physically demanding tasks. Coming soon.', image: 'humanoid-head.jpg', alt: 'Our humanoid', imagePosition: '50% 50%' },
+    { name: 'Humanoid', tag: 'coming soon', description: 'Our humanoid is designed to work in spaces built for people, taking on repetitive and physically demanding tasks. Coming soon.', image: 'humanoid-face.jpg', alt: 'Our humanoid', imagePosition: '67% 50%' },
     { name: 'Robodog', description: 'Our robodog patrols and inspects environments from warehouses and industrial sites, to places that are difficult or dangerous for people to enter. It shares what it finds with the teams overseeing operations.', image: 'robodog-nomad.jpg', alt: 'Our robodog', imagePosition: '50% 50%', film: 'robot-robodog.mp4' },
     { name: 'Delivery bot', description: 'Our delivery bot is a wheeled robot that carries deliveries autonomously from a building’s lobby to the resident’s doorstep.', image: 'nm-8378.jpg', alt: 'Our delivery bot', imagePosition: '55% 55%', film: 'robot-dbot.mp4' },
   ]
