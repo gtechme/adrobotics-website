@@ -31,7 +31,7 @@ They are IIFEs with no modules. Each block of code checks that its elements exis
 `src/partials/*.html` holds markup kept verbatim from the static build and read at render time with `partial()`:
 
 - `loader.html`: the loader's SVG. One line of about 115 KB. Do not open or reformat it.
-- `cc-diagram.html`: the diagram of the One brain tab (it still reads "Intelligence layer" in its centre).
+- `cc-diagram.html`: the diagram of the One brain tab (it still reads "Intelligence layer" in its centre). Its humanoid is `cc-humanoid-silhouette.webp` (client request, 15 December 2026): the client's silhouette photo at its full width, with its edges faded to transparent so the whole glow behind the figure stays, as in the photo, dimmed by a third so that it does not outshine the rest of the diagram. The image is wider than the render it replaced, so its floor ring carries `style="width:78%"` to keep the ring the same size. The dev server keeps partials in memory (`partial()` in `src/lib/site.ts`), so restart it to see a change to this file.
 - `pulse-shell.html`: the social feed's controls and card template.
 - `pulse-icons.json`: the social network icons.
 

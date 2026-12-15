@@ -291,7 +291,7 @@ async function seed() {
           robots: { title: 'Robots', description: 'Our humanoid, robodog, and delivery bot are designed to do real work. Each takes on a different task, from site patrols and inspections to deliveries.' },
           intelligenceLayer: { title: 'One brain', description: 'One brain, any robot. Real-world data fuels one shared intelligence behind every robot. The brain turns that data into new skills. The skills carry across every form factor. The robot body can change with the task it’s engineered for, while the brain grows more capable with every deployment.' },
           fleetOrchestration: { title: 'Fleet orchestration', description: 'Our robots do not work in isolation. A powerful orchestration layer runs them as one fleet. It coordinates every robot across your sites. Our fleet orchestration system integrates cleanly into workflows your business already runs on.' },
-          commandControl: { title: 'Command and control', description: 'Your security team stays in command. As the robots operate on the ground, they stream live observations and alerts to one control layer. Your team monitors what the robots capture, chooses how to respond, and can run any mission remotely.' },
+          commandControl: { title: 'Command and control', description: 'As the robots operate on the ground, they stream live observations and alerts to one control layer. Your team monitors what the robots capture, chooses how to respond, and can run any mission remotely.' },
           ctaLabel: 'Tell us about your challenge',
         },
         {
