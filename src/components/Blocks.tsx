@@ -153,6 +153,34 @@ async function Solutions({ b, onHome }: { b: SectionOf<'solutions'> } & Ctx) {
   )
 }
 
+/**
+ * A product's text, as editors type it: an empty line starts a new paragraph, rows that start with "- " make a list,
+ * and **words** show in white. Everything is a span, because the text sits inside the product's <button>.
+ */
+function productText(text: string | null | undefined): React.ReactNode {
+  const white = (line: string, cls?: string) =>
+    line.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b className={cls} key={i}>{part}</b> : part))
+  const out: React.ReactNode[] = []
+  for (const block of (text || '').replace(/\r/g, '').split(/\n\s*\n/)) {
+    let para: string[] = []
+    let rows: string[] = []
+    const flush = () => {
+      // a paragraph that is nothing but **words** is the product's headline
+      if (para.length) out.push(<span className={/^\*\*[^*]+\*\*$/.test(para.join(' ')) ? 'cp-p cp-hd' : 'cp-p'} key={out.length}>{white(para.join(' '), 'cp-lead')}</span>)
+      if (rows.length) out.push(<span className="cp-ul" key={out.length}>{rows.map((r, i) => <span className="cp-li" key={i}>{white(r)}</span>)}</span>)
+      para = []
+      rows = []
+    }
+    for (const line of block.split('\n').map((l) => l.trim()).filter(Boolean)) {
+      const row = /^[-–•]\s+(.*)$/.exec(line)
+      if (row) { if (para.length) flush(); rows.push(row[1]) }
+      else { if (rows.length) flush(); para.push(line) }
+    }
+    flush()
+  }
+  return out
+}
+
 async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
   const payload = await payloadClient()
   const pickedRobots = chosen<Robot>(b.robotCards)
@@ -162,6 +190,7 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
     { id: 'robots', t: b.robots },
     { id: 'one-brain', t: b.intelligenceLayer },
     { id: 'fleet-orchestration', t: b.fleetOrchestration },
+    { id: 'robots-as-a-service', t: b.robotsAsAService },
     { id: 'command-control', t: b.commandControl },
   ]
   // a tab that shows a video, as on Solutions: the photo is the video's frame at `start` seconds, and the video comes in
@@ -172,58 +201,68 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
     `<img src="/assets/media/${name}.jpg?v=${V}" alt="${esc(alt)}" loading="lazy">` +
     `<video ${NO_PIP} class="ccx-film" src="/assets/media/${name}.mp4?v=${V}${at(start)}" muted loop playsinline preload="none" aria-hidden="true"></video>` +
     `</figure></div></div>`
+  // each product's media, in tab order: the robot cards, the diagram, then the three videos
+  const html = (__html: string) => <div className="cp-stage cp-stage-m cp-media" dangerouslySetInnerHTML={{ __html }} />
+  const media = [
+    <div className="cp-stage cp-stage-m cp-media" key="robots">
+            <div className="cp-panel cp-robots on" data-panel="0" role="tabpanel" aria-labelledby="pt-robots">
+              <div className="prod-row" style={{ '--n': robots.length } as React.CSSProperties}>
+                {robots.map((r) => (
+                  <article className="prod" tabIndex={0} aria-label={r.name} key={r.id}>
+                    <div
+                      className="prod-media"
+                      dangerouslySetInnerHTML={{
+                        __html:
+                          `<img decoding="async" src="${esc(mediaUrl(r.image))}" alt="${esc(mediaAlt(r.image) || r.name)}" loading="lazy" style="object-position:${esc(r.imagePosition || '50% 50%')}">` +
+                          film('prod-film', mediaUrl(r.film), r.filmPosition),
+                      }}
+                    />
+                    <div className="prod-shade" aria-hidden="true"></div>
+                    <div className="prod-bot">
+                      <h3 className="prod-name">
+                        {r.name}
+                        {r.tag && (<span className="prod-soon-tag"><span className="prod-soon-dash">: </span>{r.tag}</span>)}
+                      </h3>
+                      <div className="prod-info"><p className="prod-desc">{r.description}</p></div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+    </div>,
+    html(partial('cc-diagram.html')),
+    html(feed(2, 'fleet-orchestration', 'fleet-desert-fence', 0.8, 'One of our robots patrolling along a desert fence line')),
+    html(feed(3, 'robots-as-a-service', 'raas-farm', 0.01, 'Our robodog finding a leaking pipe on a farm')),
+    html(feed(4, 'command-control', 'ccx-light', 0.01, 'One of our robots on a night patrol, city lights behind it')),
+  ]
+  // One screen: the product names are a row of tabs (.cp-idx) and each product (.cp-it) holds its media and its text.
+  // site.js slides the chosen product in; this is the structure it expects (see "Products" in docs/developer/frontend.md).
   return (
-    <section className="cp2" id="products" aria-label="Products">
+    <section className="cp2 cp-hz" id="products" aria-label="Products">
       <span className="sx-anchor" id="capabilities" aria-hidden="true"></span>
       <span className="sx-anchor" id="platform" aria-hidden="true"></span>
       <div className="cp-body">
         <div className="cp-text">
           <h2 className="cp-h"><HeadlineText h={b.headline} /></h2>
-          <ol className="cp-list" role="tablist" aria-label="Products">
+          <div className="cp-idx" role="tablist" aria-label="Products">
             {tabs.map(({ id, t }, i) => (
-              <li className={i === 0 ? 'cp-it on' : 'cp-it'} id={id} role="presentation" key={id}>
-                <button type="button" role="tab" id={`pt-${id}`} aria-selected={i === 0} data-p={i}>
-                  <span className="cp-b"><span className="cp-t"><span className="cp-tx">{t?.title}</span><svg className="cp-ar" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span><span className="cp-d"><span className="cp-di">{t?.description}</span></span></span>
+              <button type="button" role="tab" id={`pt-${id}`} className={i === 0 ? 'on' : undefined} aria-selected={i === 0} tabIndex={i === 0 ? 0 : -1} key={id}>
+                <span className="cp-idx-n">0{i + 1}</span><span className="cp-idx-t">{t?.title}</span>
+              </button>
+            ))}
+          </div>
+          <ol className="cp-list">
+            {tabs.map(({ id, t }, i) => (
+              <li className={i === 0 ? 'cp-it on' : 'cp-it'} id={id} aria-hidden={i !== 0} key={id}>
+                {media[i]}
+                {/* the text sits in a <button> because the design's styles are written for one; it does nothing when pressed */}
+                <button type="button" tabIndex={-1} data-p={i}>
+                  <span className="cp-b"><span className="cp-t"><span className="cp-tx">{t?.title}</span><svg className="cp-ar" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span><span className="cp-d"><span className="cp-di">{productText(t?.description)}</span></span></span>
                 </button>
               </li>
             ))}
           </ol>
           <a className="sq sq-pri cp-cta" href={href('/#contact', onHome)} data-reason="Product demo"><span className="sq-lb">{b.ctaLabel}</span></a>
-        </div>
-        <div className="cp-stage" id="cpStage">
-          <div dangerouslySetInnerHTML={{ __html: partial('cc-diagram.html') }} style={{ display: 'contents' }} />
-          <div className="cp-panel cp-robots on" data-panel="0" role="tabpanel" aria-labelledby="pt-robots">
-            <div className="prod-row" style={{ '--n': robots.length } as React.CSSProperties}>
-              {robots.map((r) => (
-                <article className="prod" tabIndex={0} aria-label={r.name} key={r.id}>
-                  <div
-                    className="prod-media"
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        `<img decoding="async" src="${esc(mediaUrl(r.image))}" alt="${esc(mediaAlt(r.image) || r.name)}" loading="lazy" style="object-position:${esc(r.imagePosition || '50% 50%')}">` +
-                        film('prod-film', mediaUrl(r.film), r.filmPosition),
-                    }}
-                  />
-                  <div className="prod-shade" aria-hidden="true"></div>
-                  <div className="prod-bot">
-                    <h3 className="prod-name">
-                      {r.name}
-                      {r.tag && (<span className="prod-soon-tag"><span className="prod-soon-dash">: </span>{r.tag}</span>)}
-                    </h3>
-                    <div className="prod-info"><p className="prod-desc">{r.description}</p></div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-          <div
-            dangerouslySetInnerHTML={{
-              __html:
-                feed(2, 'fleet-orchestration', 'fleet-desert-fence', 0.8, 'One of our robots patrolling along a desert fence line') +
-                feed(3, 'command-control', 'ccx-light', 0.01, 'One of our robots on a night patrol, city lights behind it'),
-            }}
-            style={{ display: 'contents' }}
-          />
         </div>
       </div>
     </section>

@@ -682,7 +682,7 @@ main > #solutions > .sv-intro{padding-top:max(32px,calc(var(--secGap) - var(--he
     color:var(--ink);background:linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,0) 100%)}
 }
 
-@media (min-width:901px) and (max-height:780px){.ab-do2 .ab-txt-body p{font-size:16px !important;line-height:1.45 !important}.ab-do2 .ab-split-copy{gap:14px}.ab-do2 .ab-split{padding-top:24px}}
+@media (min-width:901px) and (max-height:820px){.ab-do2 .ab-txt-body p{font-size:16px !important;line-height:1.45 !important}.ab-do2 .ab-split-copy{gap:14px}.ab-do2 .ab-split{padding-top:24px}}
 
 /* ---------- Press release page (11 Dec): built from the About page blocks, only a few additions ---------- */
 .pr-intro{padding-top:calc(var(--navH, 80px) + clamp(24px,5vh,64px))}
@@ -1037,3 +1037,242 @@ html.ld-lock .to-top,.menu-on .to-top{opacity:0 !important;pointer-events:none !
   .cp-robots .prod-desc.lr .pli{display:block;transform:translateY(125%);transition:transform 0s var(--t-quick)}
   .cp-robots .prod-row .prod:hover .prod-desc.lr .pli,.cp-robots .prod-row .prod:focus-within .prod-desc.lr .pli{transform:none;transition:transform var(--t-in) var(--e-in) calc(.3s + var(--i,0) * var(--st,var(--t-step)))}
 }
+
+/* ---------- Products, 17 Dec (client copy): five tabs, some with several paragraphs and short lists ----------
+   Same type as before; paragraphs get a small gap, the opening line of "One brain" is set in white as its lead, and
+   the lists are short rows with a dash and the term in white. On desktop the column can now be taller than the media
+   beside it: the media stays in view (sticky) while a long tab is read. */
+.cp2 .cp-p{display:block;margin:0 0 .8em}
+.cp2 .cp-p:last-child{margin-bottom:0}
+.cp2 .cp-lead{font-weight:400;color:#FFFEFA}
+.cp2 .cp-ul{display:grid;gap:.5em;margin:0 0 .8em}
+.cp2 .cp-ul:last-child{margin-bottom:0}
+.cp2 .cp-li{display:block;position:relative;padding-left:18px}
+.cp2 .cp-li::before{content:"";position:absolute;left:0;top:.78em;width:8px;height:1px;background:currentColor;opacity:.75}
+.cp2 .cp-li b{font-weight:400;color:#FFFEFA}
+@media (min-width:901px){
+  .cp2 .cp-d{max-width:50ch !important}
+  .cp2 .cp-body{align-items:start !important}
+  .cp2 .cp-body > .cp-text{align-self:start !important;justify-content:flex-start !important}
+  .cp2 .cp-stage{position:sticky !important;top:calc(var(--navH) + 16px)}
+}
+
+/* 17 Dec: list rows use the square from the menu (5px, #E4E4E1) instead of a dash */
+.faq-a .faq-ul li::before,.faq-a ul li::before,.lg-body li::before,.cp2 .cp-li::before{width:5px !important;height:5px !important;top:.62em !important;background:#E4E4E1 !important;opacity:1 !important;border-radius:0 !important}
+
+/* ---------- Products, 17 Dec (design team): one screen. Product titles in a row of tabs; the chosen product slides in from the
+   right (from the left going back). site.js adds .cp-hz, the tabs (.cp-idx) and a media box per product. ---------- */
+main > #products.cp-hz .cp-body{display:block !important;height:auto !important;padding-top:0 !important}
+main > #products.cp-hz .cp-body > .cp-stage:not(.cp-media){display:none !important}
+main > #products.cp-hz .cp-text{display:grid !important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h cta" "idx idx" "list list";align-items:end;height:auto !important;min-height:0 !important}
+main > #products.cp-hz .cp-h{grid-area:h;margin:0}
+main > #products.cp-hz .cp-cta{grid-area:cta;margin:0 0 .6em !important;align-self:end}
+main > #products.cp-hz .cp-idx{grid-area:idx}
+main > #products.cp-hz .cp-list{grid-area:list}
+/* tabs */
+main > #products.cp-hz .cp-idx{display:flex;margin:clamp(20px,3.6vh,40px) 0 clamp(20px,3.4vh,36px);border-top:1px solid rgba(255,254,250,.14);scrollbar-width:none}
+main > #products.cp-hz .cp-idx::-webkit-scrollbar{display:none}
+main > #products.cp-hz .cp-idx button{flex:1 1 0;min-width:0;display:grid;gap:8px;justify-items:start;text-align:left;padding:16px 20px 4px 0;border:0;background:none;color:rgba(255,254,250,.55);cursor:pointer;position:relative;font:inherit;transition:color .3s}
+main > #products.cp-hz .cp-idx button::before{content:"";position:absolute;left:0;right:20px;top:-1px;height:1px;background:#FFFEFA;transform:scaleX(0);transform-origin:0 50%;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+main > #products.cp-hz .cp-idx button:hover,main > #products.cp-hz .cp-idx button.on{color:#FFFEFA}
+main > #products.cp-hz .cp-idx button.on::before{transform:scaleX(1)}
+main > #products.cp-hz .cp-idx button:focus-visible{outline:none;color:#86AAC3}
+main > #products.cp-hz .cp-idx-n{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#86AAC3}
+main > #products.cp-hz .cp-idx-t{font-size:clamp(16px,1.3vw,21px);line-height:1.2}
+/* slides */
+main > #products.cp-hz .cp-list{position:relative;overflow:hidden;margin:0}
+main > #products.cp-hz .cp-it{position:absolute;inset:0;border:0 !important;padding:0 !important;margin:0;transform:translateX(104%);visibility:hidden;transition:transform .9s cubic-bezier(.7,0,.2,1),visibility 0s .9s}
+main > #products.cp-hz .cp-it.cp-before{transform:translateX(-104%)}
+main > #products.cp-hz .cp-it.on{transform:none;visibility:visible;transition:transform .9s cubic-bezier(.7,0,.2,1),visibility 0s 0s}
+/* a product that is neither leaving nor arriving changes side without moving across the screen (set by site.js) */
+main > #products.cp-hz .cp-it.cp-skip{transition:none !important;visibility:hidden !important}
+main > #products.cp-hz .cp-it::before,main > #products.cp-hz .cp-ar{display:none !important}
+main > #products.cp-hz .cp-it > button{cursor:default;padding:0 !important}
+main > #products.cp-hz .cp-t{color:#FFFEFA !important}
+main > #products.cp-hz .cp-d{display:block !important;max-height:none !important;opacity:1 !important;margin:16px 0 0 !important;max-width:none !important}
+main > #products.cp-hz .cp-di::before{display:none !important}
+main > #products.cp-hz .cp-p,main > #products.cp-hz .cp-ul,main > #products.cp-hz .cp-li{break-inside:avoid}
+main > #products.cp-hz .cp-media{display:block !important;position:relative !important;inset:auto !important;top:auto !important;margin:0 !important;width:100% !important;max-height:none !important;aspect-ratio:auto !important;justify-self:stretch !important}
+main > #products.cp-hz .cp-media > .cp-panel{position:absolute !important;inset:0 !important;display:block !important;opacity:1 !important;visibility:visible !important;height:auto !important;min-height:0 !important;transition:none !important}
+@media (min-width:901px){
+  main > #products.cp-hz{height:100svh !important;min-height:620px !important;max-height:none !important;display:flex !important;flex-direction:column !important;padding-bottom:clamp(24px,4vh,48px) !important;box-sizing:border-box}
+  main > #products.cp-hz .cp-body{flex:1 1 auto !important;min-height:0 !important}
+  main > #products.cp-hz .cp-text{height:100% !important;grid-template-rows:auto auto minmax(0,1fr)}
+  main > #products.cp-hz .cp-idx{margin:clamp(12px,2vh,24px) 0 clamp(24px,3.6vh,40px) !important}
+  main > #products.cp-hz .cp-list{height:100%;min-height:0}
+  main > #products.cp-hz .cp-list{margin-right:calc(var(--gr) * -1) !important}
+  main > #products.cp-hz .cp-it{display:grid !important;grid-template-columns:minmax(0,10fr) minmax(0,15fr);column-gap:clamp(32px,4vw,80px)}
+  main > #products.cp-hz .cp-it > button{grid-column:1;grid-row:1;align-self:start;max-height:100%;overflow-y:auto;scrollbar-width:thin;padding-right:6px !important}
+  main > #products.cp-hz .cp-media{grid-column:2;grid-row:1;height:100% !important;min-height:0 !important}
+  main > #products.cp-hz .cp-t{font-size:clamp(26px,2.3vw,40px) !important;line-height:1.1}
+  main > #products.cp-hz .cp-it > button.cp-ovf:not(.cp-end){-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+}
+@media (max-width:900px){
+  main > #products.cp-hz .cp-text{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "idx" "list" "cta"}
+  main > #products.cp-hz .cp-cta{margin:28px 0 0 !important;justify-self:start}
+  main > #products.cp-hz .cp-idx{position:sticky;top:var(--navH);z-index:6;background:#000;overflow-x:auto;margin:20px calc(var(--gr) * -1) 16px calc(var(--gl) * -1);padding:0 var(--gr) 0 var(--gl);border-top:0;box-shadow:inset 0 1px 0 rgba(255,254,250,.14)}
+  main > #products.cp-hz .cp-idx button{flex:0 0 auto;padding:14px 22px 14px 0}
+  main > #products.cp-hz .cp-idx button::before{right:22px}
+  main > #products.cp-hz .cp-it{position:absolute;top:0;left:0;right:0;bottom:auto;display:block !important}
+  main > #products.cp-hz .cp-it.on{position:relative}
+  main > #products.cp-hz .cp-media{margin:0 0 22px !important}
+  main > #products.cp-hz .cp-media:has(> .cp-ccx){height:46svh !important}
+  main > #products.cp-hz .cp-media > .cp-panel:not(.cp-ccx){position:relative !important}
+  main > #products.cp-hz .cp-t{font-size:clamp(26px,7vw,34px) !important}
+}
+
+/* media bigger than the text and without the frame or grid lines; it runs to the right edge */
+main > #products.cp-hz .cp-media{background:#000 !important;background-image:none !important;border:0 !important;border-radius:0 !important;overflow:hidden;padding:0 !important;box-shadow:none !important}
+main > #products.cp-hz .cp-media::before,main > #products.cp-hz .cp-media::after,main > #products.cp-hz .cp-media > .pc{display:none !important}
+main > #products.cp-hz .cp-media .cp-ccx{padding:0 !important;background:none !important}
+main > #products.cp-hz .cp-media .ccx-main{width:100% !important;height:100% !important}
+main > #products.cp-hz .cp-media .ccx-clean{height:100% !important;min-height:0 !important;border:0 !important;border-radius:0 !important}
+main > #products.cp-hz .cp-media .cp-cc{border:0 !important;border-radius:0 !important}
+@media (max-width:900px){
+  main > #products.cp-hz .cp-media{width:calc(100% + var(--gl) + var(--gr)) !important;margin:0 calc(var(--gr) * -1) 22px calc(var(--gl) * -1) !important}
+}
+/* room between the tabs and the product title */
+main > #products.cp-hz .cp-list{border-top:1px solid rgba(255,254,250,.14) !important}   /* divider between the product names and the product */
+@media (min-width:901px){ main > #products.cp-hz .cp-it{top:clamp(28px,4.2vh,48px) !important} }
+/* Products text 2px smaller so the whole One brain text shows; more room between the heading and the product names */
+main > #products.cp-hz .cp-di{font-size:var(--cp-fs,1em)}   /* set by site.js: the size at which every product's text fits beside its media */
+@media (min-width:901px){
+  main > #products.cp-hz .cp-idx{margin-top:clamp(32px,5.2vh,60px) !important}
+
+  main > #products.cp-hz{padding-bottom:clamp(16px,2.6vh,32px) !important}
+}
+@media (min-width:901px){
+  main > #products.cp-hz .cp-it{top:clamp(22px,3vh,40px) !important}
+}
+@media (min-width:901px){
+  main > #products.cp-hz{padding-top:calc(var(--navH) + clamp(16px,3vh,40px)) !important}
+}
+
+/* numbers removed from the product names for now (17 Dec) */
+main > #products.cp-hz .cp-idx-n{display:none !important}
+main > #products.cp-hz .cp-idx button{padding-top:18px}
+@media (min-width:901px){ main > #products.cp-hz .cp-idx{margin-bottom:clamp(16px,2.6vh,30px) !important} }
+/* desktop: the chosen product's name is already marked in the row above, so its text starts straight away (room for the full text) */
+@media (min-width:901px){
+  main > #products.cp-hz .cp-it .cp-t{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  main > #products.cp-hz .cp-it .cp-d{margin-top:0 !important}
+}
+/* shorter laptop screens: a little less space around the heading and tabs, and a slightly wider One brain column */
+@media (min-width:901px) and (max-height:820px){
+  main > #products.cp-hz .cp-idx{margin-top:clamp(24px,4vh,40px) !important;margin-bottom:14px !important}
+  main > #products.cp-hz .cp-idx button{padding-top:14px}
+  main > #products.cp-hz .cp-it{top:20px !important}
+}
+/* divider under the product names sits inside the page margins, with room above and below it */
+main > #products.cp-hz .cp-list{border-top:0 !important}
+@media (min-width:901px){
+  main > #products.cp-hz .cp-idx{border-bottom:1px solid rgba(255,254,250,.14)}
+  main > #products.cp-hz .cp-idx button{padding-bottom:18px !important}
+}
+@media (min-width:901px) and (max-height:820px){ main > #products.cp-hz .cp-idx button{padding-bottom:14px !important} }
+@media (min-width:901px) and (max-height:820px){
+  main > #products.cp-hz{padding-top:calc(var(--navH) + 8px) !important;padding-bottom:14px !important}
+  main > #products.cp-hz .cp-idx{margin-top:22px !important;margin-bottom:0 !important}
+  main > #products.cp-hz .cp-idx button{padding-top:12px !important;padding-bottom:12px !important}
+  main > #products.cp-hz .cp-it{top:18px !important}
+}
+/* a widened text (One brain) fills the height of its media: first line level with the top, last line with the bottom */
+@media (min-width:901px){
+  main > #products.cp-hz .cp-it.cp-fill > button{height:100%}
+  main > #products.cp-hz .cp-it.cp-fill .cp-b,main > #products.cp-hz .cp-it.cp-fill .cp-d,main > #products.cp-hz .cp-it.cp-fill .cp-di{height:100%}
+  main > #products.cp-hz .cp-it.cp-fill .cp-di{display:flex;flex-direction:column;justify-content:space-between}
+  main > #products.cp-hz .cp-it.cp-fill .cp-di > *{flex:none}
+}
+@media (min-width:901px) and (max-height:820px){ main > #products.cp-hz .cp-list{margin-top:0 !important} }
+@media (min-width:901px){ main > #products.cp-hz .cp-list{margin-top:0 !important;margin-bottom:0 !important} }
+@media (min-width:901px){
+  main > #products.cp-hz .cp-idx{margin-bottom:0 !important}
+  main > #products.cp-hz .cp-it{top:clamp(20px,3vh,32px) !important}
+}
+/* vertical divider between the product names */
+main > #products.cp-hz .cp-idx button + button{padding-left:20px !important}
+main > #products.cp-hz .cp-idx button + button::after{content:"";position:absolute;left:0;top:50%;width:1px;height:1.2em;transform:translateY(-50%);background:rgba(255,254,250,.28);pointer-events:none}
+main > #products.cp-hz .cp-idx button + button::before{left:20px}
+@media (max-width:900px){
+  main > #products.cp-hz .cp-idx button{padding-right:18px !important}
+  main > #products.cp-hz .cp-idx button + button{padding-left:18px !important}
+  main > #products.cp-hz .cp-idx button + button::before{left:18px}
+  main > #products.cp-hz .cp-idx button::before{right:18px}
+}
+/* the vertical dividers run the full height of the tab row and meet the lines above and below it */
+main > #products.cp-hz .cp-idx button + button::after{top:0 !important;bottom:0 !important;height:auto !important;transform:none !important;background:rgba(255,254,250,.14) !important}
+@media (max-width:900px){ main > #products.cp-hz .cp-idx{box-shadow:inset 0 1px 0 rgba(255,254,250,.14),inset 0 -1px 0 rgba(255,254,250,.14) !important} }
+
+/* ---------- Products, 17 Dec (later the same day): one size of media for every product ----------
+   Desktop. The text and media columns are fixed (40% and 60%) instead of being widened by site.js until the longest
+   text fitted, so the media is the same size for all five products at every screen size. The section is at least
+   one screen tall and grows when the longest text (One brain) needs more: the five products share one grid cell, so
+   the list is as tall as the tallest of them and nothing below it moves when the product changes. When the section
+   is taller than the window, the media stays in view while the text scrolls past. */
+@media (min-width:901px){
+  main > #products.cp-hz{height:auto !important;min-height:max(620px,100svh) !important}
+  main > #products.cp-hz .cp-body{display:flex !important;flex-direction:column}
+  main > #products.cp-hz .cp-text{flex:1 1 auto;height:auto !important;grid-template-rows:auto auto 1fr}
+  main > #products.cp-hz .cp-list{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;height:auto;align-self:stretch;overflow:clip;padding-top:clamp(20px,3vh,32px)}
+  main > #products.cp-hz .cp-it{position:relative;inset:auto !important;top:0 !important;grid-area:1 / 1;grid-template-columns:minmax(0,10fr) minmax(0,15fr) !important;grid-template-rows:minmax(0,1fr)}
+  main > #products.cp-hz .cp-it > button{max-height:none;overflow:visible;padding-right:0 !important;-webkit-mask-image:none !important;mask-image:none !important}
+  main > #products.cp-hz .cp-di{font-size:17.5px !important}   /* a little under the site's body size: the longest text (One brain) is then 9px taller than one 1440 by 900 screen (17px fits exactly) */
+  main > #products.cp-hz .cp-media{position:sticky !important;top:calc(var(--navH) + 16px) !important;align-self:start;height:min(100%,calc(100svh - var(--navH) - 32px)) !important}
+  /* the robot cards fill the media box edge to edge, like the videos */
+  main > #products.cp-hz .cp-media > .cp-robots{padding:0 !important}
+  main > #products.cp-hz .cp-media > .cp-robots .prod-row{height:100% !important;margin:0 !important}
+}
+@media (min-width:901px) and (max-height:820px){ main > #products.cp-hz .cp-list{padding-top:18px} }
+
+/* the line above the chosen product name: one line for the row, the full width of that name's column, sliding from
+   name to name (site.js sets --ix and --iw; before it runs the line sits over the first of five equal columns) */
+main > #products.cp-hz .cp-idx{position:relative}
+main > #products.cp-hz .cp-idx button::before{display:none !important}
+main > #products.cp-hz .cp-idx::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:var(--iw,20%);background:#FFFEFA;transform:translateX(var(--ix,0px));transition:transform .9s cubic-bezier(.7,0,.2,1),width .9s cubic-bezier(.7,0,.2,1);pointer-events:none;z-index:1}
+main > #products.cp-hz .cp-idx.cp-idx-still::before{transition:none}
+@media (max-width:900px){
+  main > #products.cp-hz .cp-idx{position:sticky}
+  main > #products.cp-hz .cp-idx::before{top:0;width:var(--iw,0px);left:0}
+}
+@media (prefers-reduced-motion:reduce){ main > #products.cp-hz .cp-idx::before{transition:none} }
+
+/* the arriving product's text rises line by line, like the rest of the site's text (site.js cuts the lines and
+   sets .cp-in on the product that has just been chosen); it starts as the slide is landing */
+main > #products.cp-hz .cp-di .pl{display:block;overflow:hidden;padding:0 0 .2em;margin:0 0 -.2em}
+main > #products.cp-hz .cp-di .pli{display:block;white-space:nowrap}
+main > #products.cp-hz .cp-it.cp-in .cp-di .pli{animation:cp-rise var(--t-in) var(--e-in) both;animation-delay:calc(.35s + var(--i,0) * 45ms)}
+@keyframes cp-rise{from{transform:translateY(125%)}to{transform:none}}
+/* a list row's square rises with the row's first line: once the row is cut into lines (.cp-cut) the square is drawn
+   by that line instead of by the row, and the line's clipping box reaches left to cover it */
+main > #products.cp-hz .cp-li.cp-cut::before{display:none !important}
+main > #products.cp-hz .cp-li.cp-cut > .pl:first-child{margin-left:-18px;padding-left:18px}
+main > #products.cp-hz .cp-li.cp-cut > .pl:first-child > .pli{position:relative}
+main > #products.cp-hz .cp-li.cp-cut > .pl:first-child > .pli::before{content:"";position:absolute;left:-18px;top:.56em;width:7px;height:7px;background:#86AAC3}
+
+/* a product's headline: a first paragraph made only of white words ("One brain, any robot."), set larger on a desktop */
+main > #products.cp-hz .cp-hd{color:#FFFEFA}
+@media (min-width:901px){
+  main > #products.cp-hz .cp-hd{font-size:clamp(22px,1.9vw,28px);line-height:1.2;letter-spacing:-.01em;margin-bottom:.7em}
+}
+
+/* a product's list rows use the footer's Head office marker: the 7px square in the brand blue */
+main > #products.cp-hz .cp-li::before{width:7px !important;height:7px !important;top:.56em !important;background:#86AAC3 !important}
+
+/* One brain diagram: the white corner marks on the three labels follow the label's own rounded corner (6px) */
+.cc-card::before{border-top-left-radius:6px}
+.cc-card::after{border-bottom-right-radius:6px}
+
+/* phones: the row of product names sticks right under the menu (site.js gives the menu's real height in --cp-nav: 72px on phones, 88px on
+   tablets; --navH is larger and left a strip where the page showed through), and the product's media stays beneath the row (the
+   chosen panel's own z-index used to lift it over the names) */
+@media (max-width:900px){
+  main > #products.cp-hz .cp-idx{top:var(--cp-nav,72px) !important}
+  main > #products.cp-hz .cp-list{isolation:isolate}
+}
+
+/* phones and tablets (18 Dec): a Solutions card's video sits inside the page margin, like its text and like the
+   Products media, instead of running to the edges of the screen */
+@media (max-width:900px){
+  .sv-card .sv-media{margin:0 var(--gr) var(--gl) var(--gl) !important}
+}
+

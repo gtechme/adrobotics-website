@@ -69,6 +69,8 @@ These were made deliberately. Check with the project owner before reversing one.
 
 | Decision | Why |
 | --- | --- |
+| A product's text (Products section) is a plain text box with three typing rules (empty line, dash, two stars), not the rich text editor (17 December 2026) | The text sits inside a `<button>` and the design allows only paragraphs, one short list and white words. A plain box cannot produce anything else, needed no change to the existing columns (only two new ones for Robots as a service), and the old one-paragraph texts stay valid. |
+| The Products layout of 17 December 2026 was taken as the design team wrote it, on a standalone HTML copy of the site (`brand.css` copied in whole; `site.js` copied in, then changed the same day so that `Blocks.tsx` renders the structure their script used to build in the browser) | Their copy was made from our files that day, so nothing of ours was lost. To give them a new copy: fetch each page from the running site, remove the Next.js scripts, add plain script tags for lenis, `site.js` and `brand.js`, and make the addresses relative. Compare their files with ours before copying them back. |
 | **Pages are built from blocks**, with `header` and `footer` as the only globals | The usual Payload shape, and it lets editors create new pages without a developer. |
 | **Each block is a fixed design** | The design is bespoke and driven by scripts. A block's layout is not configurable, only its content. Script-driven blocks are limited to one per page. |
 | **The original CSS and scripts are kept as plain files** in `public/assets`, not rewritten as React | The design was signed off round by round. Rewriting it would risk regressions for no visible gain. See [Front end](frontend.md) for the rules this imposes. |

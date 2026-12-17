@@ -174,14 +174,14 @@
   /* ---------- products: One Brain · Intelligent Robots · Command & Control ---------- */
   var cp = document.querySelector('.cp2');
   var setProd = function () {};
-  // 14 Dec, client request: four tabs. Robots (Products opens here), One brain, Fleet orchestration, Command and control.
+  // 17 Dec, client request: five tabs. Our robots (Products opens here), One brain, Fleet orchestration, Robots as a service, Command and control.
   // The two video tabs (P_FILM) share one behaviour; "intelligence-layer" is the second tab's old address and still opens it.
-  var PROD_KEYS = ['robots', 'one-brain', 'fleet-orchestration', 'command-control'];
+  var PROD_KEYS = ['robots', 'one-brain', 'fleet-orchestration', 'robots-as-a-service', 'command-control'];
   var PROD_OLD = { 'intelligence-layer': 1 };
-  var P_ROBOTS = 0, P_BRAIN = 1, P_FLEET = 2, P_CC = 3;
-  var P_FILM = function (k) { return k === P_FLEET || k === P_CC; };
+  var P_ROBOTS = 0, P_BRAIN = 1, P_FLEET = 2, P_RAAS = 3, P_CC = 4;
+  var P_FILM = function (k) { return k === P_FLEET || k === P_RAAS || k === P_CC; };
   if (cp) {
-    var its = Q('.cp-it', cp), pbtn = Q('.cp-it > button', cp), panels = Q('.cp-panel', cp);
+    var its = Q('.cp-it', cp), panels = Q('.cp-panel', cp);
     var prodOn = 0, cpVisible = false, anomT = [];
     var anoms = Q('#cpAnoms li');
     var showAnoms = function (on) {
@@ -195,9 +195,8 @@
       if (k < 0 || k >= panels.length) return;
       prodOn = k;
       its.forEach(function (it, i) { it.classList.toggle('on', i === k); });
-      pbtn.forEach(function (b, i) { b.setAttribute('aria-selected', String(i === k)); b.tabIndex = i === k ? 0 : -1; });
       panels.forEach(function (p) { p.classList.toggle('on', +p.getAttribute('data-panel') === k); });
-      if (focus) pbtn[k].focus();
+      if (focus && cpTabs[k]) cpTabs[k].focus();
       var r = cp.getBoundingClientRect();
       showAnoms(k === P_CC && (cpVisible || (r.top < innerHeight && r.bottom > 0)));
       Q('.cp-ccx', cp).forEach(function (ccx) { ccx.classList.remove('go'); if (+ccx.getAttribute('data-panel') === k) { void ccx.offsetWidth; ccx.classList.add('go'); } });
@@ -207,60 +206,136 @@
       if (window.__ccxSync) window.__ccxSync();                                     // the open tab's video plays if it is on screen
       if (P_FILM(k) && LITE && window.__ccxPlay && !reduce) window.__ccxPlay(k);   // phones: the feed plays the moment its tab opens
     };
-    // phones (10 Dec, client request): each product's image or video sits inside its own accordion item, right under
-    // its heading, instead of in one shared box below all three. The panel elements are moved (not copied) into a
-    // small box in each item, and moved back to the shared box on wider screens.
-    var cpStageEl = cp.querySelector('.cp-stage'), cpNarrow = matchMedia('(max-width: 900px)');
-    var cpBoxes = its.map(function (it) { var d = document.createElement('div'); d.className = 'cp-stage cp-stage-m'; return d; });
-    var cpPlace = function () {
-      panels.forEach(function (p) {
-        var k = +p.getAttribute('data-panel');
-        if (cpNarrow.matches) { if (!cpBoxes[k].parentNode) its[k].appendChild(cpBoxes[k]); cpBoxes[k].appendChild(p); }
-        else if (p.parentNode !== cpStageEl) cpStageEl.appendChild(p);
-      });
-      cp.classList.toggle('cp-inline', cpNarrow.matches);
-    };
-    // phones: close every item (nothing selected); its films and the map animation stop with it
-    var cpClose = function (i) {
-      prodOn = -1;
-      its.forEach(function (it) { it.classList.remove('on'); });
-      pbtn.forEach(function (b, j) { b.setAttribute('aria-selected', 'false'); b.tabIndex = j === i ? 0 : -1; });
-      showAnoms(false); ccStop();
-      if (window.__robotsOff) window.__robotsOff();
-      if (window.__ccxStop) window.__ccxStop();
-      history.replaceState(null, '', location.pathname + location.search);
-    };
-    // going back to a wide screen with everything closed: open the first item again, so the shared box is never empty
-    var cpPlaceAll = function () { cpPlace(); if (!cpNarrow.matches && prodOn < 0) setProd(0); };
-    cpPlace();
-    if (cpNarrow.addEventListener) cpNarrow.addEventListener('change', cpPlaceAll); else if (cpNarrow.addListener) cpNarrow.addListener(cpPlaceAll);
+    /* Products is one screen (design team, 17 Dec 2026; the client's texts now run to four paragraphs and a list).
+       Blocks.tsx renders the whole structure: the row of product names (.cp-idx, the tabs) under the heading, and
+       each product (.cp-it) holding its media (.cp-media, with its panel) and its full text. Choosing a name slides
+       its product in from the right (from the left when going back). The text and media columns are the same for every
+       product and the section is as tall as its longest text needs (brand.css), so nothing is fitted or resized here.
+       On phones the row of names scrolls sideways and a sideways swipe on the product also changes it. */
+    var cpNarrow = matchMedia('(max-width: 900px)');
+    var cpList = cp.querySelector('.cp-list'), cpIdx = cp.querySelector('.cp-idx'), cpTabs = Q('.cp-idx [role="tab"]', cp);
+    var cpInline = function () { cp.classList.toggle('cp-inline', cpNarrow.matches); };
+    // phones and tablets: the row of names sticks right under the menu, whose height differs with the width
+    // (brand.css reads --cp-nav; 72px until this has run)
+    var cpNavH = function () { var n = document.querySelector('.nav'); if (n && n.offsetHeight) cp.style.setProperty('--cp-nav', n.offsetHeight + 'px'); };
+    cpNavH(); addEventListener('resize', cpNavH); addEventListener('load', cpNavH);
+    cpInline();
+    if (cpNarrow.addEventListener) cpNarrow.addEventListener('change', cpInline); else if (cpNarrow.addListener) cpNarrow.addListener(cpInline);
     if (LITE && 'IntersectionObserver' in window) {   // phones: download the Products films while the visitor is still a screen away
       new IntersectionObserver(function (es) {
         if (!es[0].isIntersecting) return;
         Q('.prod-film', cp).forEach(filmWarm); if (window.__ccxWarm) window.__ccxWarm();
       }, { rootMargin: '100% 0px 100% 0px' }).observe(cp);
     }
-    pbtn.forEach(function (b, i) {
-      if (P_FILM(i)) b.addEventListener('pointerdown', function () { if (window.__ccxWarm) window.__ccxWarm(i); }, { passive: true });
-      b.addEventListener('click', function () {
-        // phones (10 Dec, client request): tapping the open item closes it, so every item opens and closes
-        if (cpNarrow.matches && prodOn === i) { cpClose(i); return; }
-        setProd(i); history.replaceState(null, '', '#' + PROD_KEYS[i]);
-        // phones: closing the item above can pull the tapped heading up under the header; bring it back into view
-        // (checked again once the description of the item above has finished closing, ~0.6 s)
-        if (cpNarrow.matches) {
-          var align = function (soft) {
-            var t = b.getBoundingClientRect().top, nb = navBottom() + 12;
-            if (t < nb - 2) { var y = (lenis ? lenis.scroll : scrollY) + t - nb; if (lenis) lenis.scrollTo(y, soft ? { duration: 0.5 } : { immediate: true }); else scrollTo({ top: y, behavior: soft ? 'smooth' : 'auto' }); }
-          };
-          requestAnimationFrame(function () { align(true); }); setTimeout(function () { align(true); }, 700);
-        }
-      });
-      b.addEventListener('keydown', function (e) {
-        var n = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
-        if (n) { e.preventDefault(); setProd((prodOn + n + pbtn.length) % pbtn.length, true); }
+    cpTabs.forEach(function (a, i) {
+      a.addEventListener('click', function () { setProd(i); history.replaceState(null, '', '#' + PROD_KEYS[i]); });
+      a.addEventListener('pointerdown', function () { if (P_FILM(i) && window.__ccxWarm) window.__ccxWarm(i); }, { passive: true });
+      a.addEventListener('keydown', function (e) {
+        var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (n) { e.preventDefault(); setProd((prodOn + n + its.length) % its.length, true); }
       });
     });
+    // the white line above the chosen name: one line for the whole row, as wide as that name's column, which slides
+    // to the next name (brand.css reads --ix and --iw on .cp-idx)
+    var cpLine = function (k) {
+      var t = cpTabs[k < 0 ? 0 : k]; if (!t || !cpIdx) return;
+      cpIdx.style.setProperty('--ix', t.offsetLeft + 'px'); cpIdx.style.setProperty('--iw', t.offsetWidth + 'px');
+    };
+    var cpLineNow = function () { cpIdx.classList.add('cp-idx-still'); cpLine(prodOn); void cpIdx.offsetWidth; cpIdx.classList.remove('cp-idx-still'); };
+    addEventListener('resize', cpLineNow); addEventListener('load', cpLineNow);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(cpLineNow);
+    var cpPrev = -1;
+    var cpSync = function (k) {
+      its.forEach(function (it, i) { it.classList.toggle('cp-before', i < k); it.setAttribute('aria-hidden', String(i !== k)); });
+      cpTabs.forEach(function (t, i) { t.classList.toggle('on', i === k); t.setAttribute('aria-selected', String(i === k)); t.tabIndex = i === k ? 0 : -1; });
+      cpLine(k);
+      // phones: keep the chosen title in view in the row, and bring the product back to its top
+      if (cpNarrow.matches) {
+        var t = cpTabs[k]; cpIdx.scrollTo({ left: t.offsetLeft - 20, behavior: reduce ? 'auto' : 'smooth' });
+        if (cpPrev > -1 && cpPrev !== k) {
+          var top = cpList.getBoundingClientRect().top, want = navBottom() + cpIdx.offsetHeight + 8;
+          if (top < want - 2) { var y = window.scrollY + top - want; if (lenis) lenis.scrollTo(y, { duration: 0.6 }); else scrollTo({ top: y, behavior: 'smooth' }); }
+        }
+      }
+      cpPrev = k;
+    };
+    var setProdBase = setProd;
+    // Only the product that leaves and the one that arrives slide, as if they were neighbours: the others change
+    // side at once (cp-skip switches their transition off). This is settled before the slide starts, so the
+    // arriving product has its transition back when it is told to move.
+    setProd = function (k, focus) {
+      if (k >= 0 && k < its.length && k !== prodOn) {
+        var from = prodOn;
+        its.forEach(function (it, i) { it.classList.toggle('cp-skip', i !== k && i !== from); });
+        void cpList.offsetWidth;
+      }
+      var moved = k >= 0 && k < its.length && k !== prodOn;
+      setProdBase(k, focus); cpSync(k);
+      if (moved && !reduce) { its.forEach(function (it) { it.classList.remove('cp-in'); }); void cpList.offsetWidth; its[k].classList.add('cp-in'); }
+    };
+    // The arriving product's text comes in line by line, like the rest of the site's text. Each paragraph and list
+    // row is cut into the lines it wraps to (.pl > .pli, numbered --i through the product; brand.css raises them when
+    // the product gets .cp-in). The words keep their white <b> markup. Cut again when the width changes.
+    var cpWords = function (bl) {
+      if (bl.__w) return bl.__w;
+      var w = [];
+      [].forEach.call(bl.childNodes, function (n) {
+        var cls = n.nodeType === 1 ? (n.className || '') : null;
+        // a word with hyphens can wrap after each hyphen ("ready-to-" / "use"), so it is cut there too; s: a space follows
+        (n.textContent || '').split(/\s+/).forEach(function (t) {
+          if (!t) return;
+          var parts = t.match(/[^\-\u2010-\u2014\/]+[\-\u2010-\u2014\/]*|[\-\u2010-\u2014\/]+/g) || [t];
+          parts.forEach(function (pt, i) { w.push({ t: pt, b: n.nodeType === 1, c: cls, s: i === parts.length - 1 }); });
+        });
+      });
+      return (bl.__w = w);
+    };
+    var cpSplit = function () {
+      if (reduce || !document.createRange) return;
+      its.forEach(function (it) {
+        var n = 0;
+        Q('.cp-p, .cp-li', it).forEach(function (bl) {
+          var words = cpWords(bl); if (!words.length) return;
+          bl.textContent = '';
+          var probes = words.map(function (w) { var sp = document.createElement('span'); sp.style.whiteSpace = 'nowrap'; sp.textContent = w.t; bl.appendChild(sp); if (w.s) bl.appendChild(document.createTextNode(' ')); return sp; });
+          var lines = [], top = null;
+          probes.forEach(function (sp, i) { var y = sp.offsetTop; if (top === null || y > top + 2) { lines.push([]); top = y; } lines[lines.length - 1].push(words[i]); });
+          bl.textContent = ''; bl.classList.add('cp-cut');   // a list row's square now belongs to its first line (brand.css)
+          lines.forEach(function (ln) {
+            var l = document.createElement('span'), li = document.createElement('span'); l.className = 'pl'; li.className = 'pli'; li.style.setProperty('--i', n++);
+            var run = null;
+            ln.forEach(function (w, i) {
+              if (!run || run.b !== w.b || run.c !== w.c) {
+                run = { b: w.b, c: w.c, el: w.b ? document.createElement('b') : document.createTextNode('') };
+                if (w.b && w.c) run.el.className = w.c;
+                li.appendChild(run.el);
+              }
+              run.el.textContent += w.t + (w.s && i < ln.length - 1 ? ' ' : '');
+            });
+            if (ln[ln.length - 1].s) li.appendChild(document.createTextNode(' '));   // so the words of two lines stay apart when the text is read out or copied
+            l.appendChild(li); bl.appendChild(l);
+          });
+        });
+      });
+    };
+    var cpSplitW = 0;
+    var cpSplitNow = function () { var w = cpList.clientWidth; if (w === cpSplitW) return; cpSplitW = w; cpSplit(); };
+    cpSplitNow();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { cpSplitW = 0; cpSplitNow(); });
+    addEventListener('load', function () { cpSplitW = 0; cpSplitNow(); });
+    addEventListener('resize', function () { clearTimeout(cpSplitNow.t); cpSplitNow.t = setTimeout(cpSplitNow, 150); });
+    cpSync(prodOn < 0 ? 0 : prodOn);
+    // phones: swipe sideways between products
+    var sx = 0, sy = 0, sOn = false;
+    cpList.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; sOn = true; }, { passive: true });
+    cpList.addEventListener('touchend', function (e) {
+      if (!sOn) return; sOn = false;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        var k = prodOn + (dx < 0 ? 1 : -1);
+        if (k >= 0 && k < its.length) { setProd(k); history.replaceState(null, '', '#' + PROD_KEYS[k]); }
+      }
+    }, { passive: true });
 
     /* One Brain map: the original command & control sequence, played on a clock
        (9s) when the panel is on screen, instead of being scrubbed by scroll */

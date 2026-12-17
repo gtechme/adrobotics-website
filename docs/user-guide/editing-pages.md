@@ -91,7 +91,7 @@ The page is then live at its address, for example `/privacy`. To link to it from
 | --- | --- |
 | Hero (opening screen) | The full-screen opening with the headline, text and button over the photo. |
 | Solutions | The full-screen panels, one per industry. |
-| Products | The four-tab section with the robot cards. |
+| Products | The section with five products, each with its own name and text: Our robots (with the robot cards), One brain, Fleet orchestration, Robots as a service, Command and control. |
 | News | Up to three news articles, chosen automatically. |
 | Social feed | The sideways-scrolling row of posts. It can be hidden with a tick box, and is hidden today. |
 | Contact form | The headline, text and the form (name, company email and an optional message). |
@@ -110,3 +110,17 @@ The page is then live at its address, for example `/privacy`. To link to it from
 Some parts are part of the design and are not edited in the admin: the photo in the hero, the animated diagram, the photo and video of the Command and control tab, and the logo.
 
 **Buttons.** Where a section has a **Buttons** list, the first button is the solid one and the second is outlined. A link to another website opens in a new tab.
+
+## Writing a product's text
+
+Each product in the Products section has a "Product name" and a "Product text". The text box takes plain text with three simple rules:
+
+| To get | Type |
+| --- | --- |
+| A new paragraph | Leave an empty line between two paragraphs. |
+| A list | Start each row with a dash and a space, one row per line: `- Dataset Warehouse. Real-world demonstrations and logs.` |
+| Words in white | Put two stars on each side of them: `**One brain, any robot.**` |
+
+To give a product a headline, put two stars around a short phrase and leave it alone on its own line, with an empty line after it. On a computer it then shows in white and larger than the rest of the text.
+
+On a computer a product's text sits beside its picture or video. The section is as tall as the longest of the five texts needs, so a much longer text makes the whole section taller for every product: keep a text to about the length of One brain today (four short paragraphs and three list rows).

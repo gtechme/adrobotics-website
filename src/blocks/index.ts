@@ -34,8 +34,19 @@ const tab = (name: string, start?: { title: string; description: string }): Fiel
   label: false,
   admin: { hideGutter: true },
   fields: [
-    { name: 'title', type: 'text', label: 'Tab name', required: true, defaultValue: start?.title },
-    { name: 'description', type: 'textarea', label: 'Tab text', required: true, defaultValue: start?.description },
+    { name: 'title', type: 'text', label: 'Product name', required: true, defaultValue: start?.title },
+    {
+      name: 'description',
+      type: 'textarea',
+      label: 'Product text',
+      required: true,
+      defaultValue: start?.description,
+      admin: {
+        rows: 8,
+        description:
+          'Leave an empty line between paragraphs. To make a list, start each row with a dash and a space (- ). To show words in white, put two stars on each side of them, like **One brain, any robot.**',
+      },
+    },
   ],
 })
 
@@ -74,38 +85,43 @@ export const ProductsBlock: Block = {
   admin: { group: 'Home sections', disableBlockName: true },
   fields: [
     {
-      // one admin tab per tab of the section on the site; the tabs are unnamed, so the stored data keeps its shape
+      // one admin tab per product of the section on the site; the tabs are unnamed, so the stored data keeps its shape
       type: 'tabs',
       tabs: [
         {
           label: 'Heading',
-          description: 'The headline and button on the left of the section. They stay in place while the visitor switches tabs.',
+          description: 'The headline and button at the top of the section. They stay in place while the visitor switches products.',
           fields: [
             headline(),
             { name: 'ctaLabel', type: 'text', label: 'Button text', defaultValue: 'Tell us about your challenge', admin: { description: 'Opens the contact form.' } },
           ],
         },
         {
-          label: 'Tab 1: Robots',
-          description: 'Opens first and shows the robot cards chosen below.',
+          label: '1: Our robots',
+          description: 'Shows first, with the robot cards chosen below.',
           fields: [
             tab('robots'),
             pick('robotCards', 'robots', 'Robots', 'robot cards', ' Each has its own name, text, photo and video. The layout is designed for three.'),
           ],
         },
         {
-          label: 'Tab 2: One brain',
-          description: 'Shows the animated diagram. The diagram is an illustration that is part of the design, so only the tab name and text are edited here.',
+          label: '2: One brain',
+          description: 'Shows the animated diagram. The diagram is an illustration that is part of the design, so only the name and text are edited here.',
           fields: [tab('intelligenceLayer')],
         },
         {
-          label: 'Tab 3: Fleet orchestration',
-          description: 'Shows a video that plays by itself while the tab is open. The video is part of the design, so only the tab name and text are edited here.',
+          label: '3: Fleet orchestration',
+          description: 'Shows a video that plays by itself while this product is on screen. The video is part of the design, so only the name and text are edited here.',
           fields: [tab('fleetOrchestration', { title: 'Fleet orchestration', description: 'Our robots do not work in isolation. A powerful orchestration layer runs them as one fleet. It coordinates every robot across your sites. Our fleet orchestration system integrates cleanly into workflows your business already runs on.' })],
         },
         {
-          label: 'Tab 4: Command and control',
-          description: 'Shows a video that plays by itself while the tab is open. The video is part of the design, so only the tab name and text are edited here.',
+          label: '4: Robots as a service',
+          description: 'Shows a video that plays by itself while this product is on screen. The video is part of the design, so only the name and text are edited here.',
+          fields: [tab('robotsAsAService', { title: 'Robots as a service', description: 'You can deploy our robots on a robots-as-a-service based model, with no hardware to buy, own, or maintain. It all runs on our own platform, built to manage our robots for you.\n\nThe platform brings different robots and connected devices into one system, so you do not have to run each one separately. It scales from a single robot to a full fleet as your needs change. Our platform fits cleanly into workflows your business already runs on.' })],
+        },
+        {
+          label: '5: Command and control',
+          description: 'Shows a video that plays by itself while this product is on screen. The video is part of the design, so only the name and text are edited here.',
           fields: [tab('commandControl')],
         },
       ],

@@ -328,6 +328,9 @@ export interface Page {
         ctaLabel?: string | null;
         robots: {
           title: string;
+          /**
+           * Leave an empty line between paragraphs. To make a list, start each row with a dash and a space (- ). To show words in white, put two stars on each side of them, like **One brain, any robot.**
+           */
           description: string;
         };
         /**
@@ -336,14 +339,30 @@ export interface Page {
         robotCards?: (number | Robot)[] | null;
         intelligenceLayer: {
           title: string;
+          /**
+           * Leave an empty line between paragraphs. To make a list, start each row with a dash and a space (- ). To show words in white, put two stars on each side of them, like **One brain, any robot.**
+           */
           description: string;
         };
         fleetOrchestration: {
           title: string;
+          /**
+           * Leave an empty line between paragraphs. To make a list, start each row with a dash and a space (- ). To show words in white, put two stars on each side of them, like **One brain, any robot.**
+           */
+          description: string;
+        };
+        robotsAsAService: {
+          title: string;
+          /**
+           * Leave an empty line between paragraphs. To make a list, start each row with a dash and a space (- ). To show words in white, put two stars on each side of them, like **One brain, any robot.**
+           */
           description: string;
         };
         commandControl: {
           title: string;
+          /**
+           * Leave an empty line between paragraphs. To make a list, start each row with a dash and a space (- ). To show words in white, put two stars on each side of them, like **One brain, any robot.**
+           */
           description: string;
         };
         id?: string | null;
@@ -1644,6 +1663,12 @@ export interface PagesSelect<T extends boolean = true> {
                     description?: T;
                   };
               fleetOrchestration?:
+                | T
+                | {
+                    title?: T;
+                    description?: T;
+                  };
+              robotsAsAService?:
                 | T
                 | {
                     title?: T;
