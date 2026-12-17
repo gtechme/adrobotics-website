@@ -1240,7 +1240,9 @@ main > #products.cp-hz .cp-idx.cp-idx-still::before{transition:none}
    sets .cp-in on the product that has just been chosen); it starts as the slide is landing */
 main > #products.cp-hz .cp-di .pl{display:block;overflow:hidden;padding:0 0 .2em;margin:0 0 -.2em}
 main > #products.cp-hz .cp-di .pli{display:block;white-space:nowrap}
-main > #products.cp-hz .cp-it.cp-in .cp-di .pli{animation:cp-rise var(--t-in) var(--e-in) both;animation-delay:calc(.35s + var(--i,0) * 45ms)}
+main > #products.cp-hz .cp-it.cp-in .cp-di .pli{animation:cp-rise var(--t-in) var(--e-in) both;animation-delay:calc(var(--cp-d,.35s) + var(--i,0) * 45ms)}
+/* before the section is first scrolled to, the lines wait below their edges (site.js removes .cp-wait on arrival) */
+main > #products.cp-hz.cp-wait .cp-di .pli{transform:translateY(125%)}
 @keyframes cp-rise{from{transform:translateY(125%)}to{transform:none}}
 /* a list row's square rises with the row's first line: once the row is cut into lines (.cp-cut) the square is drawn
    by that line instead of by the row, and the line's clipping box reaches left to cover it */

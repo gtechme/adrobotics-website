@@ -271,7 +271,8 @@
       }
       var moved = k >= 0 && k < its.length && k !== prodOn;
       setProdBase(k, focus); cpSync(k);
-      if (moved && !reduce) { its.forEach(function (it) { it.classList.remove('cp-in'); }); void cpList.offsetWidth; its[k].classList.add('cp-in'); }
+      // (not while the section is still waiting to be scrolled to: its first arrival plays the text, below)
+      if (moved && !reduce && !cpWait) { its.forEach(function (it) { it.classList.remove('cp-in'); it.style.removeProperty('--cp-d'); }); void cpList.offsetWidth; its[k].classList.add('cp-in'); }
     };
     // The arriving product's text comes in line by line, like the rest of the site's text. Each paragraph and list
     // row is cut into the lines it wraps to (.pl > .pli, numbered --i through the product; brand.css raises them when
@@ -318,6 +319,21 @@
         });
       });
     };
+    // The same rise plays once for the product that is open when the section is first scrolled to. Until then the
+    // section has .cp-wait, which keeps that product's lines down behind their edges (brand.css); a section that is
+    // already on screen when the page opens does not wait.
+    var cpWait = false;
+    if (!reduce && document.createRange && 'IntersectionObserver' in window && !root.classList.contains('in-preview') && cpList.getBoundingClientRect().top > innerHeight) {
+      cpWait = true; cp.classList.add('cp-wait');
+      var cpWaitIO = new IntersectionObserver(function (es) {
+        if (!es.some(function (e) { return e.isIntersecting; })) return;
+        cpWaitIO.disconnect(); cpWait = false;
+        var it = its[prodOn < 0 ? 0 : prodOn];
+        if (it) { it.style.setProperty('--cp-d', '0s'); it.classList.add('cp-in'); }   // no slide to wait for
+        cp.classList.remove('cp-wait');
+      }, { rootMargin: '0px 0px -12% 0px' });
+      cpWaitIO.observe(cpList);
+    }
     var cpSplitW = 0;
     var cpSplitNow = function () { var w = cpList.clientWidth; if (w === cpSplitW) return; cpSplitW = w; cpSplit(); };
     cpSplitNow();

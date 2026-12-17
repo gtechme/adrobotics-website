@@ -289,12 +289,14 @@ async function seed() {
           blockType: 'products',
           headline: hl('Put robots', 'to work', { shape: 'u3', colour: 'amber', width: 1.04, flatten: 0.3, y: 0.94, bold: 1.1 }),
           robotCards: robotIds,
-          robots: { title: 'Our robots', description: 'Our humanoid, robodog, and delivery bot are designed to do real work. Each takes on a different task, from site patrols and inspections to deliveries.' },
-          // an empty line starts a paragraph, "- " a list row, **words** show in white (productText in Blocks.tsx)
+          robots: { title: 'Our robots', description: '**Three robots, built for real work.**\n\nOur humanoid, robodog, and delivery bot are designed to do real work. Each takes on a different task, from site patrols and inspections to deliveries.' },
+          // an empty line starts a paragraph, "- " a list row, **words** show in white, and a paragraph that is only
+          // **words** is the product's headline (productText in Blocks.tsx)
           intelligenceLayer: {
             title: 'One brain',
             description: [
-              '**One brain, any robot.** One shared intelligence fuels every robot form factor. Every robot’s interaction with the real world becomes ready-to-use data. That data trains new models in increasingly realistic environments. The result is new skills.',
+              '**One brain, any robot.**',
+              'One shared intelligence fuels every robot form factor. Every robot’s interaction with the real world becomes ready-to-use data. That data trains new models in increasingly realistic environments. The result is new skills.',
               'These skills carry across every form factor. A skill learned on one robot can run on another. The robot body changes with the task it is engineered for. The brain grows more capable with every deployment.',
               'At the heart of every robot is a common core (robotic kernel). This core gives each robot the same foundation. Simple capabilities combine into complex behaviours, and behaviours into complex missions.',
               'The brain is built on three parts.',
@@ -304,6 +306,7 @@ async function seed() {
           fleetOrchestration: {
             title: 'Fleet orchestration',
             description: [
+              '**Many robots, one fleet.**',
               'Our robots do not work in isolation. A powerful orchestration layer runs them as one fleet. It coordinates every robot across your sites.',
               'Orchestration works in two parts.',
               '- **Our software:** it gathers the data the fleet collects and prepares it for one brain. New and better skills are then deployed back to every robot.\n- **Physical AI:** this is the fleet deployed on real missions. Our robots interact with their environment using the models they already have. What they learn in the field flows back to one brain, where knowledge becomes better skills.',
@@ -313,11 +316,12 @@ async function seed() {
           robotsAsAService: {
             title: 'Robots as a service',
             description: [
+              '**Our robots, no hardware to own.**',
               'You can deploy our robots on a robots-as-a-service based model, with no hardware to buy, own, or maintain. It all runs on our own platform, built to manage our robots for you.',
               'The platform brings different robots and connected devices into one system, so you do not have to run each one separately. It scales from a single robot to a full fleet as your needs change. Our platform fits cleanly into workflows your business already runs on.',
             ].join('\n\n'),
           },
-          commandControl: { title: 'Command and control', description: 'As the robots operate on the ground, they stream live observations and alerts to one control layer. Your team monitors what the robots capture, chooses how to respond, and can run any mission remotely.' },
+          commandControl: { title: 'Command and control', description: '**Every mission, one control layer.**\n\nAs the robots operate on the ground, they stream live observations and alerts to one control layer. Your team monitors what the robots capture, chooses how to respond, and can run any mission remotely.' },
           ctaLabel: 'Tell us about your challenge',
         },
         {
