@@ -321,7 +321,7 @@ async function seed() {
               'The platform brings different robots and connected devices into one system, so you do not have to run each one separately. It scales from a single robot to a full fleet as your needs change. Our platform fits cleanly into workflows your business already runs on.',
             ].join('\n\n'),
           },
-          commandControl: { title: 'Command and control', description: '**Every mission, one control layer.**\n\nAs the robots operate on the ground, they stream live observations and alerts to one control layer. Your team monitors what the robots capture, chooses how to respond, and can run any mission remotely.' },
+          commandControl: { title: 'Command and control', description: '**Live alerts, remote missions.**\n\nAs the robots operate on the ground, they stream live observations and alerts to one control layer. Your team monitors what the robots capture, chooses how to respond, and can run any mission remotely.' },
           ctaLabel: 'Tell us about your challenge',
         },
         {
