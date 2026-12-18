@@ -289,7 +289,7 @@ async function seed() {
           blockType: 'products',
           headline: hl('Put robots', 'to work', { shape: 'u3', colour: 'amber', width: 1.04, flatten: 0.3, y: 0.94, bold: 1.1 }),
           robotCards: robotIds,
-          robots: { title: 'Our robots', description: '**Three robots, built for real work.**\n\nOur humanoid, robodog, and delivery bot are designed to do real work. Each takes on a different task, from site patrols and inspections to deliveries.' },
+          robots: { title: 'Our robots', description: '**Designed for real-world work.**\n\nOur humanoid, robodog, and delivery bot are designed to do real work. Each takes on a different task, from site patrols and inspections to deliveries.' },
           // an empty line starts a paragraph, "- " a list row, **words** show in white, and a paragraph that is only
           // **words** is the product's headline (productText in Blocks.tsx)
           intelligenceLayer: {

@@ -244,6 +244,40 @@
     var cpLineNow = function () { cpIdx.classList.add('cp-idx-still'); cpLine(prodOn); void cpIdx.offsetWidth; cpIdx.classList.remove('cp-idx-still'); };
     addEventListener('resize', cpLineNow); addEventListener('load', cpLineNow);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(cpLineNow);
+    // phones and tablets: an arrow and a fade at each edge the row of names continues past (.cp-more, shown by
+    // .cp-more-on-l / -r on the row); the arrow moves to the product before or after the one on screen
+    var cpMore = function () {
+      if (!cpIdx) return;
+      var max = cpIdx.scrollWidth - cpIdx.clientWidth, x = cpIdx.scrollLeft;
+      cpIdx.classList.toggle('cp-more-on-l', max > 4 && x > 4);
+      cpIdx.classList.toggle('cp-more-on-r', max > 4 && x < max - 4);
+    };
+    if (cpIdx) {
+      cpIdx.addEventListener('scroll', cpMore, { passive: true });
+      addEventListener('resize', cpMore); addEventListener('load', cpMore);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(cpMore);
+      Q('.cp-more', cpIdx).forEach(function (m) {
+        m.addEventListener('click', function () {
+          var k = (prodOn < 0 ? 0 : prodOn) + (m.classList.contains('cp-more-l') ? -1 : 1);
+          if (k < 0 || k >= cpTabs.length) return;
+          setProd(k); history.replaceState(null, '', '#' + PROD_KEYS[k]);
+        });
+      });
+      cpMore();
+    }
+    // desktop, where the section can be taller than the window (small laptops): the row of names fades out over the
+    // last 48px before it would slide under the menu (brand.css reads --cp-idx-o). It never gets there on screens
+    // the section fits.
+    var cpFadeT = 0;
+    var cpFade = function () {
+      cpFadeT = 0; if (!cpIdx) return;
+      var n = document.querySelector('.nav'), o = 1;
+      if (!cpNarrow.matches && n) o = Math.max(0, Math.min(1, (cpIdx.getBoundingClientRect().top - n.offsetHeight + 8) / 48));
+      if (o >= 1) cpIdx.style.removeProperty('--cp-idx-o'); else cpIdx.style.setProperty('--cp-idx-o', o.toFixed(3));
+      cpIdx.classList.toggle('cp-idx-gone', o < 0.3);
+    };
+    var cpFadeSoon = function () { if (!cpFadeT) cpFadeT = requestAnimationFrame(cpFade); };
+    addEventListener('scroll', cpFadeSoon, { passive: true }); addEventListener('resize', cpFadeSoon); cpFade();
     var cpPrev = -1;
     var cpSync = function (k) {
       its.forEach(function (it, i) { it.classList.toggle('cp-before', i < k); it.setAttribute('aria-hidden', String(i !== k)); });
@@ -251,7 +285,7 @@
       cpLine(k);
       // phones: keep the chosen title in view in the row, and bring the product back to its top
       if (cpNarrow.matches) {
-        var t = cpTabs[k]; cpIdx.scrollTo({ left: t.offsetLeft - 20, behavior: reduce ? 'auto' : 'smooth' });
+        var t = cpTabs[k]; cpIdx.scrollTo({ left: t.offsetLeft - (k > 0 ? 40 : 20),   /* past the first name, room for the left arrow */ behavior: reduce ? 'auto' : 'smooth' });
         if (cpPrev > -1 && cpPrev !== k) {
           var top = cpList.getBoundingClientRect().top, want = navBottom() + cpIdx.offsetHeight + 8;
           if (top < want - 2) { var y = window.scrollY + top - want; if (lenis) lenis.scrollTo(y, { duration: 0.6 }); else scrollTo({ top: y, behavior: 'smooth' }); }

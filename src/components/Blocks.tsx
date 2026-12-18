@@ -232,7 +232,7 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
     </div>,
     html(partial('cc-diagram.html')),
     html(feed(2, 'fleet-orchestration', 'fleet-desert-fence', 0.8, 'One of our robots patrolling along a desert fence line')),
-    html(feed(3, 'robots-as-a-service', 'raas-farm', 0.01, 'Our robodog finding a leaking pipe on a farm')),
+    html(feed(3, 'robots-as-a-service', 'raas-farm', 7.58, 'Our robodog finding a leaking pipe on a farm')),
     html(feed(4, 'command-control', 'ccx-light', 0.01, 'One of our robots on a night patrol, city lights behind it')),
   ]
   // One screen: the product names are a row of tabs (.cp-idx) and each product (.cp-it) holds its media and its text.
@@ -250,6 +250,10 @@ async function Products({ b, onHome }: { b: SectionOf<'products'> } & Ctx) {
                 <span className="cp-idx-n">0{i + 1}</span><span className="cp-idx-t">{t?.title}</span>
               </button>
             ))}
+            {/* phones and tablets, where the names do not all fit: an arrow at the edge the row continues past. They are
+                after the tabs so the tabs' own first/next styles hold; site.js shows them and moves to the next product. */}
+            <span className="cp-more cp-more-l" aria-hidden="true"><i><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 5 7.5 10 12.5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></i></span>
+            <span className="cp-more cp-more-r" aria-hidden="true"><i><svg viewBox="0 0 20 20" fill="none"><path d="M7.5 5 12.5 10 7.5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></i></span>
           </div>
           <ol className="cp-list">
             {tabs.map(({ id, t }, i) => (

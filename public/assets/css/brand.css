@@ -1105,7 +1105,6 @@ main > #products.cp-hz .cp-media > .cp-panel{position:absolute !important;inset:
   main > #products.cp-hz .cp-it > button{grid-column:1;grid-row:1;align-self:start;max-height:100%;overflow-y:auto;scrollbar-width:thin;padding-right:6px !important}
   main > #products.cp-hz .cp-media{grid-column:2;grid-row:1;height:100% !important;min-height:0 !important}
   main > #products.cp-hz .cp-t{font-size:clamp(26px,2.3vw,40px) !important;line-height:1.1}
-  main > #products.cp-hz .cp-it > button.cp-ovf:not(.cp-end){-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
 }
 @media (max-width:900px){
   main > #products.cp-hz .cp-text{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "idx" "list" "cta"}
@@ -1135,7 +1134,7 @@ main > #products.cp-hz .cp-media .cp-cc{border:0 !important;border-radius:0 !imp
 main > #products.cp-hz .cp-list{border-top:1px solid rgba(255,254,250,.14) !important}   /* divider between the product names and the product */
 @media (min-width:901px){ main > #products.cp-hz .cp-it{top:clamp(28px,4.2vh,48px) !important} }
 /* Products text 2px smaller so the whole One brain text shows; more room between the heading and the product names */
-main > #products.cp-hz .cp-di{font-size:var(--cp-fs,1em)}   /* set by site.js: the size at which every product's text fits beside its media */
+main > #products.cp-hz .cp-di{font-size:1em}   /* phones; a desktop sets 17.5px further down */
 @media (min-width:901px){
   main > #products.cp-hz .cp-idx{margin-top:clamp(32px,5.2vh,60px) !important}
 
@@ -1175,13 +1174,6 @@ main > #products.cp-hz .cp-list{border-top:0 !important}
   main > #products.cp-hz .cp-idx{margin-top:22px !important;margin-bottom:0 !important}
   main > #products.cp-hz .cp-idx button{padding-top:12px !important;padding-bottom:12px !important}
   main > #products.cp-hz .cp-it{top:18px !important}
-}
-/* a widened text (One brain) fills the height of its media: first line level with the top, last line with the bottom */
-@media (min-width:901px){
-  main > #products.cp-hz .cp-it.cp-fill > button{height:100%}
-  main > #products.cp-hz .cp-it.cp-fill .cp-b,main > #products.cp-hz .cp-it.cp-fill .cp-d,main > #products.cp-hz .cp-it.cp-fill .cp-di{height:100%}
-  main > #products.cp-hz .cp-it.cp-fill .cp-di{display:flex;flex-direction:column;justify-content:space-between}
-  main > #products.cp-hz .cp-it.cp-fill .cp-di > *{flex:none}
 }
 @media (min-width:901px) and (max-height:820px){ main > #products.cp-hz .cp-list{margin-top:0 !important} }
 @media (min-width:901px){ main > #products.cp-hz .cp-list{margin-top:0 !important;margin-bottom:0 !important} }
@@ -1276,5 +1268,37 @@ main > #products.cp-hz .cp-li::before{width:7px !important;height:7px !important
    Products media, instead of running to the edges of the screen */
 @media (max-width:900px){
   .sv-card .sv-media{margin:0 var(--gr) var(--gl) var(--gl) !important}
+}
+
+/* phones and tablets (18 Dec, client request): the row of product names shows that it continues. An arrow over a
+   fade sits at each edge the row runs past; tapping it moves to the next (or previous) product. The two marks are
+   zero-width, sticky items of the scrolling row, so they stay at its edges and take no room from the names. */
+main > #products.cp-hz .cp-more{display:none}
+@media (max-width:900px){
+  main > #products.cp-hz .cp-more{display:block;position:sticky;flex:none;width:0;align-self:stretch;z-index:2;pointer-events:none}
+  main > #products.cp-hz .cp-more-r{right:0}
+  main > #products.cp-hz .cp-more-l{left:0;order:-1}
+  main > #products.cp-hz .cp-more i{position:absolute;top:1px;bottom:1px;width:72px;display:flex;align-items:center;color:#FFFEFA;opacity:0;transition:opacity .3s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  main > #products.cp-hz .cp-more-r i{right:calc(var(--gr) * -1);justify-content:flex-end;padding-right:14px;background:linear-gradient(to right,rgba(0,0,0,0),#000 58%)}
+  main > #products.cp-hz .cp-more-l i{left:calc(var(--gl) * -1);width:52px;justify-content:flex-start;padding-left:14px;background:linear-gradient(to left,rgba(0,0,0,0),#000 40%)}
+  main > #products.cp-hz .cp-more svg{width:18px;height:18px;display:block}
+  main > #products.cp-hz .cp-idx.cp-more-on-r .cp-more-r,main > #products.cp-hz .cp-idx.cp-more-on-l .cp-more-l{pointer-events:auto}
+  main > #products.cp-hz .cp-idx.cp-more-on-r .cp-more-r i,main > #products.cp-hz .cp-idx.cp-more-on-l .cp-more-l i{opacity:1}
+}
+
+/* desktop (18 Dec, design team): the media stops at the page margin on the right, in line with the row of product
+   names and the button above it, instead of running to the edge of the screen. The list still reaches the edge
+   and the text column keeps its width; only the media gives up the margin. */
+@media (min-width:901px){
+  main > #products.cp-hz .cp-media{width:calc(100% - var(--gr)) !important}
+  /* and a product slides in from that margin, as it leaves at the left one, not from the edge of the screen */
+  main > #products.cp-hz .cp-list{clip-path:inset(0 var(--gr) 0 0)}
+}
+
+/* small laptops, where the section is taller than the window: the row of product names fades out as it reaches the
+   menu instead of sliding under it (site.js sets --cp-idx-o from the row's distance to the menu) */
+@media (min-width:901px){
+  main > #products.cp-hz .cp-idx{opacity:var(--cp-idx-o,1)}
+  main > #products.cp-hz .cp-idx.cp-idx-gone{pointer-events:none}
 }
 
